@@ -1,4 +1,4 @@
 mode,in_domain_count,ood_count,recall_at_3,precision_at_3,mrr,in_domain_answer_rate,true_abstention_rate,abstention_accuracy,citation_faithfulness,mazhab_attribution_accuracy,mean_latency_ms,p95_latency_ms
-bm25,70,15,0.9393,0.831,0.9857,1.0,0.8667,0.9765,1.0,1.0,5.56,10.13
-dense,70,15,0.9286,0.95,0.9786,1.0,1.0,1.0,1.0,1.0,5.65,9.95
-hybrid,70,15,0.9464,0.8929,1.0,1.0,1.0,1.0,1.0,1.0,5.85,10.26
+bm25,70,15,0.9393,0.831,0.9857,1.0,0.8667,0.9765,1.0,1.0,5.71,8.84
+dense,70,15,0.9286,0.95,0.9786,1.0,1.0,1.0,1.0,1.0,5.63,8.95
+hybrid,70,15,0.9464,0.8952,1.0,1.0,1.0,1.0,1.0,1.0,5.78,8.93

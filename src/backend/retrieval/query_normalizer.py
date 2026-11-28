@@ -7,7 +7,7 @@ from collections import Counter
 from difflib import SequenceMatcher
 from typing import Dict, List, Set, Tuple
 
-# Formal + colloquial/chat Indonesian fillers filtered during retrieval tokenization.
+# Formal + colloquial/chat Indonesian fillers filtered during tokenization.
 # Semantically critical fiqih terms (e.g., tidak, bukan, tanpa, waktu, masuk, keluar,
 # laki, perempuan, sedikit, banyak, wajib, haram, sunnah, makruh, halal, sah, batal,
 # syarat, rukun, hukum) are intentionally preserved.
@@ -30,11 +30,12 @@ INDONESIAN_STOPWORDS: Set[str] = {
     "tanya", "bertanya", "nny", "maksud", "maksudnya", "emang", "memang", "coba", "minta",
     "kasih", "tau", "tahu", "info", "infonya", "pke", "pake", "pakai", "memakai",
     "menggunakan", "gunakan", "bikin", "buat", "membuat", "jd", "jdi", "jadi", "trs", "trus", "terus",
-    "sdh", "udh", "udah", "blm", "lom", "lg", "lagi", "stlh", "sblm", "tp", "tpi", "jg",
-    "jga", "lwt", "via", "kyk", "kaya", "kayak", "kya", "misal", "misalnya", "contoh",
+    "sdh", "udh", "udah", "blm", "lom", "lg", "lagi", "stlh", "sblm", "tp", "tpi", "tapi", "jg",
+    "jga", "juga", "lwt", "via", "kyk", "kaya", "kayak", "kya", "misal", "misalnya", "contoh",
     "contohnya", "bbrp", "brp", "berapa", "bener", "benar", "terjadi", "melakukan",
     "lakukan", "mengerjakan", "kerjakan", "kena", "terkena", "ga", "gak", "nggak", "gk",
-    "tdk",
+    "tdk", "habis", "temen", "teman", "cuma", "kan", "kok", "mah", "tuh", "pun", "sempat",
+    "terlanjur", "hampir",
 }
 
 FRAMING_META_TOKENS: Set[str] = {
@@ -42,7 +43,7 @@ FRAMING_META_TOKENS: Set[str] = {
     "minhajut", "thalibin", "abu", "syuja", "mughni", "hidayah", "mudawwanah", "majmu",
     "mazhab", "syafii", "hanafi", "maliki", "hanbali", "fatwa", "mui", "dsn",
     "ijtima", "ulama", "fikih", "fiqih", "bab", "fasal", "ketentuan", "pandangan",
-    "pendapat", "islam", "islami", "tahun", "nomor", "no", "2001", "2002", "2003",
+    "pendapat", "islami", "tahun", "nomor", "no", "2001", "2002", "2003",
     "2017", "2018", "2021", "nawawi", "salim", "imam", "syaikh", "kasyifatus", "saja",
 }
 
@@ -58,6 +59,9 @@ GENERIC_LEGAL_MODIFIERS: Set[str] = {
     "hanya", "antara",
 }
 
+# Orthographic / spelling variants safe for BOTH corpus indexing and query normalization.
+# Cross-concept synonyms (e.g., gadai->rahn, utang->qardh, olshop->online) live strictly
+# in QUERY_PHRASE_RULES and QUERY_ABBREVIATION_MAP so corpus documents keep exact meanings.
 FIQH_CANONICAL_MAP: Dict[str, str] = {
     # Shalat & variants
     "solat": "shalat",
@@ -95,6 +99,8 @@ FIQH_CANONICAL_MAP: Dict[str, str] = {
     "bertayammum": "tayamum",
     "hadast": "hadas",
     "hadats": "hadas",
+    "berhadas": "hadas",
+    "berhadats": "hadas",
     "aurot": "aurat",
     "kulah": "qullah",
     "kullah": "qullah",
@@ -113,11 +119,8 @@ FIQH_CANONICAL_MAP: Dict[str, str] = {
     "mens": "haid",
     "menstruasi": "haid",
     "nipas": "nifas",
-    "junub": "mandi",
-    "janabah": "mandi",
-    "ghusl": "mandi",
     "balig": "baligh",
-    # Core legal modifiers / abbreviations
+    # Core legal modifiers & spelling
     "syrat": "syarat",
     "syrt": "syarat",
     "sarat": "syarat",
@@ -137,7 +140,7 @@ FIQH_CANONICAL_MAP: Dict[str, str] = {
     "dikit": "sedikit",
     "byk": "banyak",
     "bnyk": "banyak",
-    # Human & social nouns
+    # Social & bodily actions
     "pria": "laki",
     "cowo": "laki",
     "cowok": "laki",
@@ -154,10 +157,12 @@ FIQH_CANONICAL_MAP: Dict[str, str] = {
     "omong": "berbicara",
     "bicara": "berbicara",
     "ketawa": "tertawa",
-    # Prayer, Fasting, Zakat, Death chapters
+    # Prayer, Fasting, Zakat, Death spelling variants
+    "takbiratul": "takbir",
     "fatikhah": "fatihah",
     "alfatihah": "fatihah",
     "sahui": "sahwi",
+    "abad": "abadh",
     "basmallah": "basmalah",
     "bismillah": "basmalah",
     "kunut": "qunut",
@@ -170,6 +175,8 @@ FIQH_CANONICAL_MAP: Dict[str, str] = {
     "jama": "jamak",
     "jmk": "jamak",
     "menjamak": "jamak",
+    "takdir": "takdir",
+    "takhir": "takhir",
     "jumah": "jumat",
     "jumatan": "jumat",
     "jmt": "jumat",
@@ -198,7 +205,7 @@ FIQH_CANONICAL_MAP: Dict[str, str] = {
     "qodlo": "qadha",
     "jakat": "zakat",
     "zkt": "zakat",
-    # Mazhabs & Scholars
+    # Mazhabs & Kitab spelling variants
     "mzhb": "mazhab",
     "madzhab": "mazhab",
     "madhab": "mazhab",
@@ -217,52 +224,356 @@ FIQH_CANONICAL_MAP: Dict[str, str] = {
     "hanabilah": "hanbali",
     "hambali": "hanbali",
     "hnbli": "hanbali",
-    # Muamalah & Digital Economy
+    # Muamalah & Digital Economy spelling variants
     "khiar": "khiyar",
     "qard": "qardh",
-    "utang": "qardh",
-    "hutang": "qardh",
-    "pinjaman": "qardh",
+    "hutang": "utang",
     "muatah": "muathah",
-    "gadai": "rahn",
-    "sewa": "ijarah",
-    "menyewa": "ijarah",
-    "titipan": "wadiah",
-    "menitipkan": "wadiah",
-    "pinjam": "ariyah",
-    "olshop": "online",
-    "ecommerce": "online",
-    "marketplace": "online",
-    "shopee": "online",
-    "tokped": "online",
+    "hoax": "hoaks",
+    "gibah": "ghibah",
+    "tabayun": "tabayyun",
     "kripto": "cryptocurrency",
     "crypto": "cryptocurrency",
     "bitcoin": "cryptocurrency",
     "btc": "cryptocurrency",
-    "pinjol": "fintech",
-    "emoney": "elektronik",
-    "ewallet": "elektronik",
-    "profesi": "penghasilan",
-    "gaji": "penghasilan",
-    "asuransi": "asuransi",
-    "hoax": "hoaks",
-    "gibah": "ghibah",
-    "tabayun": "tabayyun",
+}
+
+# Query-only colloquial idiom rewrites (never applied during corpus indexing).
+QUERY_PHRASE_RULES: List[Tuple[re.Pattern[str], str]] = [
+    (
+        re.compile(r"\b(?:tidak|tak|ga|gak|nggak|gk|tdk|tanpa)\s+ada\s+air(?:\s+(?:buat|untuk|utk)\s+(?:wudhu|wudu|wudlu|bersuci|mandi))?\b"),
+        "tayamum sebab tidak ada air",
+    ),
+    (re.compile(r"\bmimpi\s+basah\b"), "ihtilam mandi wajib junub"),
+    (re.compile(r"\bkeluar\s+mani\b"), "mani mandi wajib junub"),
+    (re.compile(r"\b(?:datang|dapet|dapat)\s+bulan\b|\bhalangan\s+(?:bulanan|haid)\b"), "haid"),
+    (
+        re.compile(r"\b(?:dijilat|jilat|liur)\s+anjing\b|\bkena\s+(?:air\s+liur\s+)?anjing\b"),
+        "anjing najis mughallazhah suci",
+    ),
+    (
+        re.compile(
+            r"\bkencing\s+bayi(?:\s+(?:cowo|cowok|laki(?:\s*laki)?|pria))?(?:\s+kena\s+(?:baju|pakaian|kain))?\b"
+        ),
+        "kencing bayi laki najis mukhaffafah",
+    ),
+    (re.compile(r"\b(?:jnis|jns|jenis)\s+(?:njs|najis)\b"), "pembagian tingkatan najis"),
+    (re.compile(r"\bair\s+2\s+(?:kulah|kullah|qulah|qullah)\b"), "air dua qullah"),
+    (re.compile(r"\b(?:buang\s+angin|kentut)\b"), "hadas batal"),
+    (re.compile(r"\btidur\s+(?:sambil\s+)?duduk\b"), "tidur duduk batal wudhu"),
+    (
+        re.compile(
+            r"\b(?:sentuh(?:an)?|sntuh|pegang|salaman|bersalaman)\s+(?:kulit\s+)?"
+            r"(?:istri|suami|pasangan|cewe|cewek|wanita|perempuan|lawan\s+jenis|(?:bukan|bkn|non)\s+mahram)\b"
+        ),
+        "sentuhan kulit laki perempuan non mahram batal wudhu",
+    ),
+    (
+        re.compile(
+            r"\b(?:tidak\s+ada\s+tisu.*?\bbatu|\b(?:pakai|pake|pke)\s+batu.*?\bcebok|cebok.*?\bbatu|istinja.*?\bbatu|istnja.*?\bbtu)\b"
+        ),
+        "istinja batu syarat suci",
+    ),
+    (re.compile(r"\b(?:jadi|masuk)\s+islam\b"), "rukun islam"),
+    (re.compile(r"\bwajib\s+diimani(?:\s+(?:oleh\s+)?(?:orang\s+|umat\s+)?islam)?\b"), "rukun iman"),
+    (
+        re.compile(r"\b(?:anak\s+)?(?:dianggap|sudah|tanda)\s+dewasa(?:\s+wajib\s+sh[oa]lat)?\b|\bakil\s+balig(?:h)?\b"),
+        "tanda baligh",
+    ),
+    (
+        re.compile(r"\b(?:batas\s+pakaian|menutup\s+aurat|tutup\s+aurat|pakaian\s+(?:wanita|perempuan|laki|pria))\b"),
+        "batasan aurat",
+    ),
+    (
+        re.compile(r"\b(?:telat\s+(?:ikut\s+|sh[oa]lat\s+)?(?:bareng\s+)?imam|masbuq|sh[oa]lat\s+bareng\s+imam)\b"),
+        "syarat makmum mengikuti imam qudwah",
+    ),
+    (
+        re.compile(
+            r"\b(?:sh[oa]lat\s+(?:pas|ketika|saat)\s+)?(?:perjalanan\s+jauh|bepergian\s+jauh|safar)"
+            r"(?:\s+naik\s+(?:kereta|pesawat|mobil|kapal|bus))?\b"
+        ),
+        "shalat musafir qashar jamak",
+    ),
+    (re.compile(r"\b(?:orang\s+)?(?:meninggal|wafat|mati)\b"), "jenazah mayit kewajiban"),
+    (re.compile(r"\b(?:kurang\s+(?:dari\s+)?40\s+orang|empat\s+puluh\s+orang)\b"), "shalat jumat empat puluh syarat"),
+    (re.compile(r"\b(?:tasyahud\s+awal|sunnah\s+abadh?|snnah\s+abad)\b"), "sunnah abadh sujud sahwi"),
+    (re.compile(r"\b(?:kabar|nikmat)\s+gembira\b|\bsujud\s+syukur\b"), "sujud syukur tilawah"),
+    (
+        re.compile(r"\b(?:waktu\s+(?:dilarang|terlarang|haram)|dilarang\s+(?:mengerjakan\s+)?sh[oa]lat\s+sunnah)\b"),
+        "lima waktu diharamkan shalat sunnah",
+    ),
+    (re.compile(r"\b(?:5|lima)\s+waktu\b"), "shalat lima waktu batas"),
+    (re.compile(r"\blupa\s+(?:baca\s+)?(?:al\s+)?fatihah\b"), "syarat membaca fatihah rukun shalat"),
+    (
+        re.compile(r"\b(?:sakit|tua|hamil|menyusui).*?(?:puasa|ganti)\b|\bganti\s+puasa\b"),
+        "puasa qadha fidyah",
+    ),
+    (
+        re.compile(r"\b(?:makan.*?\bpuasa.*?\blupa|lupa\s+makan.*?\bpuasa|makan\s+(?:dan\s+minum\s+)?(?:karena\s+)?lupa)\b"),
+        "pembatal puasa lupa makan",
+    ),
+    (
+        re.compile(
+            r"\b(?:zakat\s+(?:profesi|gaji|penghasilan)|gaji\s+(?:bulanan\s+)?(?:wajib\s+)?zakat(?:\s+berapa\s+persen)?|"
+            r"penghasilan.*?\bzakat|zkt\s+prfsi(?:\s+gji)?)\b"
+        ),
+        "zakat penghasilan profesi",
+    ),
+    (
+        re.compile(
+            r"\b(?:(?:beli\s+)?barang.*?\bcacat.*?(?:balikin|kembalikan|retur|batal)|"
+            r"(?:barang\s+)?cacat.*?(?:balikin|kembalikan|retur|batal)|(?:balikin|retur)\s+barang(?:\s+cacat)?)\b"
+        ),
+        "khiyar aib cacat barang",
+    ),
+    (
+        re.compile(r"\b(?:minjem|pinjam|pinjem)\s+(?:duit|uang).*?(?:lebih|lebihan|bunga|tambahan)\b|\bminta\s+lebihan\b"),
+        "qardh pinjaman tambahan riba",
+    ),
+    (re.compile(r"\b(?:utang|hutang)\s+piutang\b|\b(?:pinjam|pinjem|minjem)\s+(?:uang|duit)\b"), "qardh utang pinjaman"),
+    (re.compile(r"\b(?:alihin|alhin|mengalihkan|oper|pindah)\s+(?:utang|hutang|utng)\b"), "hiwalah pengalihan utang"),
+    (
+        re.compile(r"\b(?:(?:pinjam|pinjem|pnjm)\s+barang.*?\brusak|(?:pinjam|pinjem|pnjm)\s+(?:pakai|pke)\s+barang)\b"),
+        "ariyah pinjam pakai barang kerusakan",
+    ),
+    (
+        re.compile(r"\b(?:titip|nitip|ttp|titipan)\s+barang(?:\s+ke\s+orang)?(?:\s+terus\s+(?:hilang|rusak))?\b"),
+        "wadiah titipan amanah",
+    ),
+    (
+        re.compile(r"\b(?:minta\s+tolong.*?\bbeliin|perwakilan|mewakilkan|pemberian\s+kuasa|surat\s+kuasa)\b"),
+        "wakalah pemberian kuasa wakil",
+    ),
+    (
+        re.compile(r"\b(?:patungan\s+modal|(?:kerja\s+sama|krj\s+sma)\s+(?:modal|usaha))\b|\bbagi\s+untung\b"),
+        "syirkah mudharabah bagi hasil usaha",
+    ),
+    (
+        re.compile(
+            r"\b(?:jual\s+beli\s+(?:online|onlen|digital)(?:\s+dropship(?:ping)?)?|"
+            r"online\s+shop|belanja\s+online|toko\s+online|dropship(?:ping)?|"
+            r"marketplace|olshop|olshp|e\s*commerce|ecommerce|shopee|tokped|tokopedia|lazada)\b"
+        ),
+        "online shop commerce transaksi",
+    ),
+    (
+        re.compile(r"\b(?:pre\s*order|preorder|jual\s+beli\s+pesanan|pesan\s+barang.*?\bbayar\s+di\s+awal)\b"),
+        "akad salam pesanan",
+    ),
+    (
+        re.compile(
+            r"\b(?:beli\s+(?:di\s+)?(?:minimarket|swalayan|supermarket)|"
+            r"(?:ga|gak|nggak|tidak|tanpa|tnpa)\s+(?:ngucap|ucap|pakai|lafal)?\s*ijab\s*[kq]abul)\b"
+        ),
+        "jual beli muathah tanpa ijab kabul",
+    ),
+    (
+        re.compile(
+            r"\b(?:gadai|gde)\s+(?:motor|mobil|emas|barang|brg|hp|rumah|syariah|syriah)"
+            r"(?:\s+(?:boleh\s+)?(?:dipakai|dipake|manfaatkan))?\b"
+        ),
+        "rahn gadai barang jaminan",
+    ),
+    (
+        re.compile(r"\b(?:sewa|swa)\s+(?:rumah|kos|mobil|barang|brg|jasa|ijrh)\b|\bupah\s+jasa\b|\bbayar\s+tukang\b"),
+        "ijarah sewa barang upah jasa",
+    ),
+    (
+        re.compile(
+            r"(?:\b(?:bayar|pakai|pke|topup|saldo)\s+)*"
+            r"\b(?:(?:ovo|gopay|dana|shopeepay|linkaja|qris|ewallet|emoney|e\s*wallet|e\s*money|dompet\s+digital)"
+            r"(?:\s+|,\s*|\s+atau\s+)?)+"
+        ),
+        "uang elektronik syariah ",
+    ),
+    (
+        re.compile(
+            r"\b(?:(?:share\s+)?berita\s+(?:bohong|palsu)(?:\s+di\s+(?:wa|whatsapp|medsos|sosmed))?|"
+            r"hoaks?\s+(?:di\s+)?(?:wa|whatsapp|medsos|sosmed)|medsos|sosmed|media\s+sosial)\b"
+        ),
+        "hoaks media sosial bermuamalah",
+    ),
+    (re.compile(r"\b(?:pinjol|p2p\s+lending|fintech|fntch)\b"), "fintech pembiayaan syariah"),
+    (re.compile(r"\b(?:kripto|crypto|bitcoin|btc|ethereum|eth)\b"), "cryptocurrency mata uang komoditas"),
+    (re.compile(r"\b(?:asuransi|asrnasi|takaful)\b"), "asuransi syariah takaful tabarru"),
+    (re.compile(r"\b4\s+(?:mazhab|mzhb)\b"), "empat mazhab"),
+    (re.compile(r"\bjbl\b"), "jual beli"),
+]
+
+# Query-only WA/chat abbreviations and informal word aliases (never applied during corpus indexing).
+QUERY_ABBREVIATION_MAP: Dict[str, str] = {
+    "rkun": "rukun",
+    "rkn": "rukun",
+    "syrt": "syarat",
+    "syrat": "syarat",
+    "btl": "batal",
+    "wdu": "wudhu",
+    "wdhu": "wudhu",
+    "shlt": "shalat",
+    "slt": "shalat",
+    "sbh": "subuh",
+    "tymm": "tayamum",
+    "tymum": "tayamum",
+    "mndi": "mandi",
+    "wjb": "wajib",
+    "jnis": "jenis",
+    "jns": "jenis",
+    "njs": "najis",
+    "qsr": "qashar",
+    "msfir": "musafir",
+    "msfr": "musafir",
+    "zkt": "zakat",
+    "ftrh": "fitrah",
+    "mcam2": "macam",
+    "mcm2": "macam",
+    "macam2": "macam",
+    "islm": "islam",
+    "imn": "iman",
+    "tnda": "tanda",
+    "bligh": "baligh",
+    "blig": "baligh",
+    "istnja": "istinja",
+    "btu": "batu",
+    "lrngan": "larangan",
+    "jnub": "junub",
+    "msa": "masa",
+    "nifs": "nifas",
+    "uzr": "uzur",
+    "hdas": "hadas",
+    "bts": "batasan",
+    "tkbiratul": "takbir",
+    "tkbir": "takbir",
+    "tkbr": "takbir",
+    "ihrm": "ihram",
+    "ftihah": "fatihah",
+    "snnah": "sunnah",
+    "snh": "sunnah",
+    "sbb": "sebab",
+    "sjud": "sujud",
+    "sjd": "sujud",
+    "shwi": "sahwi",
+    "wktu": "waktu",
+    "wkt": "waktu",
+    "hram": "haram",
+    "hrm": "haram",
+    "mkmum": "makmum",
+    "imm": "imam",
+    "jmak": "jamak",
+    "jmk": "jamak",
+    "tqdim": "taqdim",
+    "tkhir": "takhir",
+    "jmt": "jumat",
+    "kwjbn": "kewajiban",
+    "thdp": "terhadap",
+    "jnzh": "jenazah",
+    "jnzah": "jenazah",
+    "hrta": "harta",
+    "psa": "puasa",
+    "rmdhn": "ramadhan",
+    "rmdn": "ramadhan",
+    "qdha": "qadha",
+    "fdyah": "fidyah",
+    "tlwh": "tilawah",
+    "sykur": "syukur",
+    "khyr": "khiyar",
+    "mjlis": "majelis",
+    "rba": "riba",
+    "fdl": "fadhl",
+    "nsiah": "nasiah",
+    "akd": "akad",
+    "slm": "salam",
+    "psnan": "pesanan",
+    "qrdh": "qardh",
+    "qrd": "qardh",
+    "utng": "utang",
+    "htng": "utang",
+    "gde": "gadai",
+    "gadai": "rahn",
+    "brg": "barang",
+    "syriah": "syariah",
+    "swa": "sewa",
+    "sewa": "ijarah",
+    "ijrh": "ijarah",
+    "krj": "kerja",
+    "sma": "sama",
+    "syrkh": "syirkah",
+    "bgi": "bagi",
+    "hsil": "hasil",
+    "mdrbh": "mudharabah",
+    "wklh": "wakalah",
+    "alhin": "pengalihan",
+    "alihin": "pengalihan",
+    "hwlh": "hiwalah",
+    "pnjm": "pinjam",
+    "minjem": "pinjam",
+    "pinjem": "pinjam",
+    "aryh": "ariyah",
+    "ttp": "titip",
+    "nitip": "titip",
+    "wdih": "wadiah",
+    "hnf": "hanafi",
+    "hnfi": "hanafi",
+    "mlk": "maliki",
+    "mlki": "maliki",
+    "hnbl": "hanbali",
+    "hnbli": "hanbali",
+    "syf": "syafii",
+    "syfi": "syafii",
+    "syfii": "syafii",
+    "jmaah": "berjamaah",
+    "bsmalah": "basmalah",
+    "ftwa": "fatwa",
+    "uag": "uang",
+    "elktrnk": "elektronik",
+    "prfsi": "profesi",
+    "gji": "gaji",
+    "bkn": "bukan",
+    "tnpa": "tanpa",
+    "sntuh": "sentuhan",
+    "bersihin": "suci",
+    "bersihinnya": "suci",
+    "nyucinya": "suci",
+    "ngapain": "wajib",
+    "diapain": "kewajiban",
+    "balikin": "kembali",
+    "duit": "uang",
 }
 
 
 def normalize_fiqh_text(text: str) -> str:
-    """Normalize Indonesian fiqih spelling, chat slang, and orthographic variants."""
+    """Normalize Indonesian fiqih spelling variants safe for both corpus indexing and queries."""
     cleaned = text.lower().replace("'", "").replace("’", "")
     tokens = re.findall(r"[a-z0-9]+", cleaned)
     mapped = [FIQH_CANONICAL_MAP.get(tok, tok) for tok in tokens]
     return " ".join(mapped)
 
 
+def expand_query_colloquialisms(query: str) -> str:
+    """Expand everyday Indonesian idioms, slang, and WA abbreviations strictly on user queries."""
+    cleaned = query.lower().replace("'", "").replace("’", "")
+    for pattern, replacement in QUERY_PHRASE_RULES:
+        cleaned = pattern.sub(f" {replacement} ", cleaned)
+    tokens = re.findall(r"[a-z0-9]+", cleaned)
+    mapped = [
+        QUERY_ABBREVIATION_MAP.get(tok, FIQH_CANONICAL_MAP.get(tok, tok))
+        for tok in tokens
+    ]
+    return " ".join(mapped)
+
+
 def tokenize_indonesian(text: str) -> List[str]:
-    """Lowercase alphanumeric tokenization with fiqih canonicalization & stopword filtering."""
+    """Lowercase alphanumeric tokenization for corpus indexing and normalized retrieval."""
     normalized = normalize_fiqh_text(text)
     raw_tokens = normalized.split()
+    filtered = [tok for tok in raw_tokens if len(tok) > 1 and tok not in INDONESIAN_STOPWORDS]
+    return filtered if filtered else raw_tokens
+
+
+def tokenize_query(query: str) -> List[str]:
+    """Expand user-side idioms/abbreviations and strip conversational Indonesian stopwords."""
+    expanded = expand_query_colloquialisms(query)
+    raw_tokens = expanded.split()
     filtered = [tok for tok in raw_tokens if len(tok) > 1 and tok not in INDONESIAN_STOPWORDS]
     return filtered if filtered else raw_tokens
 
@@ -320,14 +631,14 @@ class QueryCorrector:
         for suf in ("nya", "kah", "lah", "ku", "mu"):
             if tok.endswith(suf) and len(tok) - len(suf) >= 3:
                 stem = tok[: -len(suf)]
-                mapped = FIQH_CANONICAL_MAP.get(stem, stem)
+                mapped = QUERY_ABBREVIATION_MAP.get(stem, FIQH_CANONICAL_MAP.get(stem, stem))
                 if mapped in self.vocab_freq:
                     return mapped
         # 2. Indonesian prefix stripping (only if stem >= 4 exists in corpus or canonical map)
         for pref in ("ber", "ter", "men", "mem", "me", "di", "ke"):
             if tok.startswith(pref) and len(tok) - len(pref) >= 4:
                 stem = tok[len(pref) :]
-                mapped = FIQH_CANONICAL_MAP.get(stem, stem)
+                mapped = QUERY_ABBREVIATION_MAP.get(stem, FIQH_CANONICAL_MAP.get(stem, stem))
                 if mapped in self.vocab_freq:
                     return mapped
         return None
@@ -341,31 +652,30 @@ class QueryCorrector:
             return affix_hit
 
         ch = tok[0]
-        # 2. Consonant-skeleton recovery (only for >=4 consonant skeletons like jnzh->jenazah)
+        # 2. Consonant-skeleton recovery (e.g., jnzh->jenazah, kwjbn->kewajiban)
         skel = re.sub(r"[aiueo]", "", tok)
         if len(skel) >= 4:
             skel_cands = [
                 cand
                 for cand in self._by_skeleton.get((ch, skel), [])
-                if abs(len(tok) - len(cand)) <= 3
+                if abs(len(tok) - len(cand)) <= 4
             ]
             if skel_cands:
                 return max(skel_cands, key=lambda c: self.vocab_freq[c])
 
-        # 3. Bounded Damerau-Levenshtein recovery (only on longer domain words >= 7 chars
-        #    so common 4-6 letter Indonesian words like 'nasi'/'saham'/'daging' never collide)
+        # 3. Single-typo Damerau-Levenshtein on domain words >= 7 chars (ratio >= 0.84)
+        #    so non-domain OOD terms like 'daging'/'persamaan'/'pencatatan' never mutate.
         if len(tok) < 7:
             return None
-        max_dist = 1 if len(tok) <= 8 else 2
         best_cand: str | None = None
-        best_rank: Tuple[int, int] = (999, -1)  # minimize dist, maximize -freq
+        best_rank: Tuple[int, int] = (999, -1)
         for cand in self._by_initial.get(ch, []):
-            if len(cand) < 7 or abs(len(tok) - len(cand)) > 2:
+            if len(cand) < 7 or abs(len(tok) - len(cand)) > 1:
                 continue
             dist = _damerau_levenshtein(tok, cand)
-            if dist > max_dist:
+            if dist > 1:
                 continue
-            if SequenceMatcher(None, tok, cand).ratio() < 0.80:
+            if SequenceMatcher(None, tok, cand).ratio() < 0.84:
                 continue
             rank = (dist, -self.vocab_freq[cand])
             if rank < best_rank:

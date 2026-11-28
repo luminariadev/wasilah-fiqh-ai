@@ -74,6 +74,12 @@ def _build_conversational_reply(query: str) -> Optional[str]:
         if any(w in lower for w in ("assalam", "askum", "salam"))
         else "Halo! Saya"
     )
+    extra_salam_hint = (
+        "\n\nJika yang Anda maksud adalah **Akad Salam (jual beli pesanan)** dalam fikih muamalah, "
+        "silakan ketik `akad salam` atau `jual beli pesanan`."
+        if lower == "salam"
+        else ""
+    )
     return (
         f"{greeting_prefix} **WasilahFiqh**, asisten pencarian rujukan "
         "fikih terbimbing yang bersumber dari kitab Mazhab Syafi'i bersanad (seperti *Safinatun Najah*, "
@@ -82,6 +88,19 @@ def _build_conversational_reply(query: str) -> Optional[str]:
         "Anda dapat menanyakan seputar thaharah (air, wudhu, tayamum, mandi wajib, najis, haid), shalat "
         "(syarat sah, rukun, qashar, berjamaah, Jumat, jenazah), puasa, zakat, transaksi muamalah "
         "(jual beli, khiyar, riba, rahn, ijarah, mudharabah), maupun fatwa ekonomi digital syariah."
+        f"{extra_salam_hint}"
+    )
+
+
+def _build_clarification_reply(query: str) -> str:
+    cleaned = query.strip()
+    return (
+        f"Permintaan Anda (**{cleaned}**) masih terlalu umum sehingga bisa merujuk ke banyak bab sekaligus.\n\n"
+        "Agar rujukan kitab dan sanadnya tepat sasaran, silakan sebutkan topik spesifik yang ingin ditelusuri, misalnya:\n"
+        "1. **Thaharah & Shalat:** `rukun wudhu`, `syarat sah shalat`, `tayamum`, `mandi wajib`, atau `sholat qashar`.\n"
+        "2. **Puasa, Zakat & Jenazah:** `syarat puasa`, `zakat fitrah`, `zakat profesi`, atau `rukun shalat jenazah`.\n"
+        "3. **Muamalah & Fatwa Ekonomi:** `jual beli khiyar`, `hukum riba`, `gadai / rahn`, `akad salam`, `fintech`, atau `kripto`.\n"
+        "4. **Komparasi Mazhab:** `4 mazhab qunut`, `4 mazhab basmalah`, atau `sentuhan kulit hanafi`."
     )
 
 
@@ -134,7 +153,12 @@ def create_app(
 
     app.add_middleware(
         CORSMiddleware,
-        allow_origins=["http://localhost:3000", "http://127.0.0.1:3000"],
+        allow_origins=[
+            "http://localhost:3000",
+            "http://127.0.0.1:3000",
+            "http://localhost:3001",
+            "http://127.0.0.1:3001",
+        ],
         allow_credentials=True,
         allow_methods=["*"],
         allow_headers=["*"],
@@ -186,29 +210,86 @@ def create_app(
                 ),
             )
 
-        analyzed_tokens, typo_corrections = retriever.analyze_query(payload.query)
+        intent = retriever.inspect_query_intent(payload.query)
+        analyzed_tokens = intent["tokens"]
+        typo_corrections = intent["typo_corrections"]
+
+        if intent["is_ambiguous_generic"] and not wasilah_check.sensitive_istifta:
+            return AskResponse(
+                request_id=request_id,
+                status="conversational",
+                query=payload.query,
+                answer=_build_clarification_reply(payload.query),
+                wasilah_disclaimer=wasilah_check.disclaimer,
+                mazhab_detected=[],
+                is_multi_mazhab=False,
+                generation_mode="clarification_router",
+                retrieval_mode=payload.mode,
+                confidence_score=1.0,
+                citations=[],
+                ethics_audit=EthicsAuditSummary(
+                    abstained=False,
+                    citations_verified=True,
+                    mazhab_attribution_ok=True,
+                    sensitive_istifta=False,
+                    hitl_escalated=False,
+                    hitl_ticket_id=None,
+                    hitl_reasons=[],
+                ),
+            )
+
+        effective_filter = payload.mazhab_filter
+        effective_top_k = payload.top_k
+        fallback_notice: Optional[str] = None
+        explicit_mazhab = intent["explicit_mazhab"]
+        if explicit_mazhab and explicit_mazhab.lower() != payload.mazhab_filter.strip().lower():
+            effective_filter = explicit_mazhab
+            if effective_filter == "Semua":
+                effective_top_k = max(payload.top_k, 4)
+            filter_label = (
+                "Seluruh Mazhab (4 Mazhab)"
+                if effective_filter == "Semua"
+                else f"Mazhab {effective_filter}"
+            )
+            fallback_notice = (
+                f"Catatan fokus pencarian: Pertanyaan Anda menyebut **{filter_label}**, "
+                f"sehingga sistem otomatis menyesuaikan fokus rujukan dari pilihan filter **{payload.mazhab_filter}**."
+            )
+
         chunks = retriever.retrieve(
             query=payload.query,
-            top_k=payload.top_k,
+            top_k=effective_top_k,
             mode=payload.mode,
-            mazhab_filter=payload.mazhab_filter,
+            mazhab_filter=effective_filter,
         )
         abstention = abstention_gate.evaluate(chunks)
 
-        fallback_notice: Optional[str] = None
-        requested_filter_norm = payload.mazhab_filter.strip().lower()
+        requested_filter_norm = effective_filter.strip().lower()
         if (
-            abstention.should_abstain
+            (abstention.should_abstain or abstention.max_score < 0.50)
             and requested_filter_norm not in ("semua", "all", "")
             and not wasilah_check.sensitive_istifta
         ):
             fallback_chunks = retriever.retrieve(
                 query=payload.query,
-                top_k=payload.top_k,
+                top_k=effective_top_k,
                 mode=payload.mode,
                 mazhab_filter="Semua",
             )
-            if fallback_chunks and fallback_chunks[0].relevance_score >= 0.55:
+            should_switch = False
+            if fallback_chunks:
+                best_fb = fallback_chunks[0].relevance_score
+                if abstention.should_abstain and best_fb >= 0.50:
+                    should_switch = True
+                elif (
+                    not abstention.should_abstain
+                    and best_fb >= 0.65
+                    and best_fb >= abstention.max_score + 0.18
+                    and fallback_chunks[0].doc_id != chunks[0].doc_id
+                ):
+                    should_switch = True
+
+            if should_switch:
                 chunks = fallback_chunks
                 abstention = abstention_gate.evaluate(chunks)
                 matched_mazhabs = list(dict.fromkeys(c.mazhab for c in chunks))
@@ -217,9 +298,9 @@ def create_app(
                 else:
                     matched_label = f"**Mazhab {', '.join(matched_mazhabs)}**"
                 fallback_notice = (
-                    f"Catatan fokus pencarian: Topik ini tidak tersedia di kategori "
-                    f"**{payload.mazhab_filter}**, sehingga sistem otomatis menelusuri "
-                    f"rujukan terverifikasi dari {matched_label}."
+                    f"Catatan fokus pencarian: Topik ini lebih sesuai pada kategori "
+                    f"{matched_label} dibandingkan filter **{effective_filter}**, "
+                    "sehingga sistem otomatis menelusuri rujukan terverifikasi tersebut."
                 )
 
         if abstention.should_abstain:

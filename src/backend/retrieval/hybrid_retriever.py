@@ -3,10 +3,11 @@
 from __future__ import annotations
 
 import math
+import re
 import uuid
 from collections import Counter
 from pathlib import Path
-from typing import Dict, List, Literal, Optional, Set, Tuple
+from typing import Any, Dict, List, Literal, Optional, Set, Tuple
 
 import chromadb
 from rank_bm25 import BM25Okapi
@@ -18,9 +19,13 @@ from src.backend.retrieval.query_normalizer import (
     FRAMING_META_TOKENS,
     GENERIC_LEGAL_MODIFIERS,
     INDONESIAN_STOPWORDS,
+    QUERY_ABBREVIATION_MAP,
+    QUERY_PHRASE_RULES,
     QueryCorrector,
+    expand_query_colloquialisms,
     normalize_fiqh_text,
     tokenize_indonesian,
+    tokenize_query,
 )
 from src.ethics_core.models import RetrievedChunk
 
@@ -32,16 +37,25 @@ FOUNDATIONAL_TITLE_MARKERS: Set[str] = {
     "enam", "tujuh", "lima", "empat", "delapan", "sepuluh",
 }
 
+MULTI_MAZHAB_INTENT_RE = re.compile(
+    r"\b(4|empat|perbandingan|lintas|beda)\s+(mazhab|mzhb)\b",
+    re.IGNORECASE,
+)
+
 __all__ = [
     "FIQH_CANONICAL_MAP",
     "FRAMING_META_TOKENS",
     "GENERIC_LEGAL_MODIFIERS",
     "HybridRetriever",
     "INDONESIAN_STOPWORDS",
+    "QUERY_ABBREVIATION_MAP",
+    "QUERY_PHRASE_RULES",
     "QueryCorrector",
     "RetrievalMode",
+    "expand_query_colloquialisms",
     "normalize_fiqh_text",
     "tokenize_indonesian",
+    "tokenize_query",
 ]
 
 
@@ -140,9 +154,44 @@ class HybridRetriever:
         self.collection.upsert(ids=ids, documents=docs_text, metadatas=metadatas)
 
     def analyze_query(self, query: str) -> Tuple[List[str], Dict[str, str]]:
-        """Tokenize, canonicalize, and apply bounded typo recovery against corpus vocabulary."""
-        raw_tokens = tokenize_indonesian(query)
+        """Tokenize, expand colloquialisms, and apply bounded typo recovery against corpus vocabulary."""
+        raw_tokens = tokenize_query(query)
         return self._query_corrector.correct_tokens(raw_tokens)
+
+    def inspect_query_intent(self, query: str) -> Dict[str, Any]:
+        """Extract structured query intent: tokens, core subjects, ambiguity, & explicit mazhab."""
+        tokens, typo_corrections = self.analyze_query(query)
+        dedup_tokens = list(dict.fromkeys(tokens))
+        token_set = set(dedup_tokens)
+        substantive_tokens = {tok for tok in dedup_tokens if tok not in FRAMING_META_TOKENS}
+        core_subject_tokens = {
+            tok for tok in substantive_tokens if tok not in GENERIC_LEGAL_MODIFIERS
+        }
+
+        explicit_mazhab: Optional[str] = None
+        if MULTI_MAZHAB_INTENT_RE.search(query) or MULTI_MAZHAB_INTENT_RE.search(
+            expand_query_colloquialisms(query)
+        ):
+            explicit_mazhab = "Semua"
+        else:
+            for label, key in (
+                ("Hanafi", "hanafi"),
+                ("Maliki", "maliki"),
+                ("Hanbali", "hanbali"),
+            ):
+                others = {"syafii", "hanafi", "maliki", "hanbali"} - {key}
+                if key in token_set and not (token_set & others):
+                    explicit_mazhab = label
+                    break
+
+        return {
+            "tokens": dedup_tokens,
+            "typo_corrections": typo_corrections,
+            "substantive_tokens": substantive_tokens,
+            "core_subject_tokens": core_subject_tokens,
+            "is_ambiguous_generic": bool(dedup_tokens) and len(core_subject_tokens) == 0,
+            "explicit_mazhab": explicit_mazhab,
+        }
 
     def _filter_candidates(self, mazhab_filter: Optional[str]) -> List[Dict]:
         if not mazhab_filter or mazhab_filter.strip().lower() in ("semua", "all"):
@@ -178,8 +227,8 @@ class HybridRetriever:
             len(core_subject_tokens) == 1 and len(query_substantive_set) <= 2
         )
 
-        # Apply typo recoveries onto normalized text so ChromaDB dense search benefits too
-        normalized_words = normalize_fiqh_text(query).split()
+        # Apply typo recoveries onto expanded query text so ChromaDB dense search benefits too
+        normalized_words = expand_query_colloquialisms(query).split()
         dense_query_text = " ".join(typo_changes.get(tok, tok) for tok in normalized_words)
 
         # 1. BM25 scoring across candidate subset
@@ -269,6 +318,16 @@ class HybridRetriever:
                     0.0002 if (is_all_mazhab and doc["mazhab"] == "Syafi'i") else 0.0
                 )
                 title_tokens = self._doc_title_sets[did]
+                title_hit = (
+                    len(query_substantive_set & title_tokens) / max(len(query_substantive_set), 1)
+                    if query_substantive_set
+                    else 0.0
+                )
+                core_title_hit = (
+                    len(core_subject_tokens & title_tokens) / len(core_subject_tokens)
+                    if core_subject_tokens
+                    else 0.0
+                )
                 overview_boost = (
                     0.0018
                     if (
@@ -279,22 +338,22 @@ class HybridRetriever:
                     )
                     else 0.0
                 )
-                rank_score = rrf + syafii_tie_boost + overview_boost + (0.001 * sub_lex)
+                title_rank_boost = (0.0022 * title_hit) + (
+                    0.0012 if (title_hit >= 0.75 and self._doc_is_foundational[did]) else 0.0
+                )
+                rank_score = rrf + syafii_tie_boost + overview_boost + title_rank_boost + (0.001 * sub_lex)
 
                 if subject_mismatch:
                     calibrated = min(0.14, 0.30 * dense_sim)
                 else:
-                    min_dense_gate = 0.15 if len(query_substantive_set) == 1 else 0.25
+                    min_dense_gate = 0.10 if len(query_substantive_set) == 1 else 0.22
                     lex_corroborated = (
-                        sub_lex >= 0.45 and dense_sim >= min_dense_gate and bm25_val > 0
-                    ) or (sub_lex >= 0.80 and bm25_val >= 7.0)
+                        (sub_lex >= 0.45 and dense_sim >= min_dense_gate and bm25_val > 0)
+                        or (sub_lex >= 0.80 and bm25_val >= 3.0)
+                        or (sub_lex >= 0.50 and core_title_hit >= 0.50 and bm25_val >= 3.5)
+                    )
                     if lex_corroborated:
                         dense_scaled = min(1.0, dense_sim / 0.50)
-                        title_hit = (
-                            len(query_substantive_set & title_tokens) / max(len(query_substantive_set), 1)
-                            if query_substantive_set
-                            else 0.0
-                        )
                         calibrated = min(
                             0.98,
                             (0.32 * dense_scaled) + (0.33 * sub_lex) + (0.20 * bm25_sig) + (0.15 * title_hit),
