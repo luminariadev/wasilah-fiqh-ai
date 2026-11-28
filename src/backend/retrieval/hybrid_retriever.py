@@ -1,0 +1,233 @@
+"""Hybrid retrieval engine combining BM25 and ChromaDB dense vector search."""
+
+from __future__ import annotations
+
+import re
+import uuid
+from pathlib import Path
+from typing import Dict, List, Literal, Optional, Set
+
+import chromadb
+from rank_bm25 import BM25Okapi
+
+from src.backend.retrieval.corpus_loader import load_corpus
+from src.backend.retrieval.embeddings import get_embedding_function
+from src.ethics_core.models import RetrievedChunk
+
+
+RetrievalMode = Literal["hybrid", "bm25", "dense"]
+
+INDONESIAN_STOPWORDS: Set[str] = {
+    "apa", "apakah", "bagaimana", "siapa", "kapan", "dimana", "mengapa", "kenapa",
+    "yang", "dan", "atau", "di", "ke", "dari", "untuk", "dengan", "pada", "dalam",
+    "tentang", "saja", "hal", "cara", "menurut", "ada", "tidak", "bila", "jika",
+    "apabila", "itu", "ini", "tersebut", "adalah", "yaitu", "yakni", "oleh", "sebagai",
+    "bagi", "saat", "ketika", "karena", "sebab", "agar", "supaya", "dapat", "bisa",
+    "boleh", "harus", "wajib", "secara", "antara", "satu", "dua", "tiga", "empat",
+    "hukum", "penjelasan", "tolong", "jelaskan", "sebutkan", "perbandingan",
+}
+
+
+def tokenize_indonesian(text: str) -> List[str]:
+    """Lowercase alphanumeric tokenization with Indonesian stopword filtering."""
+    normalized = text.lower().replace("'", "").replace("’", "")
+    raw_tokens = re.findall(r"[a-z0-9]+", normalized)
+    filtered = [tok for tok in raw_tokens if len(tok) > 1 and tok not in INDONESIAN_STOPWORDS]
+    return filtered if filtered else raw_tokens
+
+
+class HybridRetriever:
+    """
+    Hybrid BM25 + ChromaDB retriever with Reciprocal Rank Fusion (RRF)
+    and explicit Mazhab filtering/prioritization.
+    """
+
+    def __init__(
+        self,
+        corpus_dir: str | Path | None = None,
+        persist_directory: str | Path | None = None,
+        collection_name: Optional[str] = None,
+    ) -> None:
+        self.documents, self.corpus_source = load_corpus(corpus_dir=corpus_dir)
+        self.doc_by_id: Dict[str, Dict] = {doc["doc_id"]: doc for doc in self.documents}
+        self.embedding_fn = get_embedding_function()
+
+        if persist_directory is not None:
+            self.client = chromadb.PersistentClient(path=str(persist_directory))
+            col_name = collection_name or "wasilah_fiqh_corpus"
+        else:
+            self.client = chromadb.EphemeralClient()
+            col_name = collection_name or f"wasilah_fiqh_{uuid.uuid4().hex[:8]}"
+
+        self.collection = self.client.get_or_create_collection(
+            name=col_name,
+            embedding_function=self.embedding_fn,
+            metadata={"hnsw:space": "cosine"},
+        )
+        self._index_documents()
+
+    def _build_searchable_text(self, doc: Dict) -> str:
+        keywords = " ".join(doc.get("arabic_keywords", []))
+        return (
+            f"{doc['title']} | {doc['mazhab']} | {doc['book_or_authority']} | "
+            f"{doc['section_or_clause']} | {doc['content_id']} | {keywords}"
+        )
+
+    def _index_documents(self) -> None:
+        ids: List[str] = []
+        docs_text: List[str] = []
+        metadatas: List[Dict[str, str]] = []
+        self._doc_tokens: Dict[str, List[str]] = {}
+        self._doc_token_sets: Dict[str, Set[str]] = {}
+
+        for doc in self.documents:
+            doc_id = doc["doc_id"]
+            full_text = self._build_searchable_text(doc)
+            tokens = tokenize_indonesian(full_text)
+            self._doc_tokens[doc_id] = tokens
+            self._doc_token_sets[doc_id] = set(tokens)
+
+            ids.append(doc_id)
+            docs_text.append(full_text)
+            metadatas.append(
+                {
+                    "doc_id": doc_id,
+                    "mazhab": doc["mazhab"],
+                    "source_type": doc["source_type"],
+                    "book_or_authority": doc["book_or_authority"],
+                    "section_or_clause": doc["section_or_clause"],
+                    "verification_status": doc.get("verification_status", "unverified"),
+                }
+            )
+
+        existing = self.collection.get()
+        if existing and existing.get("ids"):
+            self.collection.delete(ids=existing["ids"])
+
+        self.collection.upsert(ids=ids, documents=docs_text, metadatas=metadatas)
+
+    def _filter_candidates(self, mazhab_filter: Optional[str]) -> List[Dict]:
+        if not mazhab_filter or mazhab_filter.strip().lower() in ("semua", "all"):
+            return list(self.documents)
+
+        target = mazhab_filter.strip().lower().replace("’", "'")
+        matched = [
+            doc
+            for doc in self.documents
+            if doc["mazhab"].lower().replace("’", "'") == target
+            or target in doc["mazhab"].lower().replace("’", "'")
+        ]
+        return matched
+
+    def retrieve(
+        self,
+        query: str,
+        top_k: int = 3,
+        mode: RetrievalMode = "hybrid",
+        mazhab_filter: str = "Syafi'i",
+    ) -> List[RetrievedChunk]:
+        candidates = self._filter_candidates(mazhab_filter)
+        if not candidates:
+            return []
+
+        query_tokens = tokenize_indonesian(query)
+        query_token_set = set(query_tokens)
+
+        # 1. BM25 scoring across candidate subset
+        cand_ids = [doc["doc_id"] for doc in candidates]
+        bm25_corpus = [self._doc_tokens[did] for did in cand_ids]
+        bm25 = BM25Okapi(bm25_corpus)
+        raw_bm25_scores = bm25.get_scores(query_tokens) if query_tokens else [0.0] * len(cand_ids)
+        bm25_by_id = {did: float(max(0.0, score)) for did, score in zip(cand_ids, raw_bm25_scores)}
+
+        bm25_ranked = sorted(cand_ids, key=lambda did: bm25_by_id[did], reverse=True)
+        bm25_rank_map = {did: idx + 1 for idx, did in enumerate(bm25_ranked)}
+
+        # 2. ChromaDB dense vector query
+        dense_sim_by_id: Dict[str, float] = {did: 0.0 for did in cand_ids}
+        where_clause = None
+        if mazhab_filter and mazhab_filter.strip().lower() not in ("semua", "all"):
+            if len({doc["mazhab"] for doc in candidates}) == 1:
+                where_clause = {"mazhab": candidates[0]["mazhab"]}
+
+        chroma_res = self.collection.query(
+            query_texts=[query],
+            n_results=min(len(self.documents), max(len(cand_ids), top_k * 2)),
+            where=where_clause,
+        )
+        res_ids = chroma_res.get("ids", [[]])[0]
+        res_dists = chroma_res.get("distances", [[]])[0]
+        for did, dist in zip(res_ids, res_dists):
+            if did in dense_sim_by_id:
+                dense_sim_by_id[did] = max(0.0, min(1.0, 1.0 - float(dist)))
+
+        dense_ranked = sorted(cand_ids, key=lambda did: dense_sim_by_id[did], reverse=True)
+        dense_rank_map = {did: idx + 1 for idx, did in enumerate(dense_ranked)}
+
+        # 3. Combine scores according to retrieval mode
+        rrf_k = 60.0
+        scored_rows = []
+        is_all_mazhab = not mazhab_filter or mazhab_filter.strip().lower() in ("semua", "all")
+
+        for did in cand_ids:
+            doc = self.doc_by_id[did]
+            lex_overlap = len(query_token_set & self._doc_token_sets[did]) / max(len(query_token_set), 1)
+            bm25_val = bm25_by_id[did]
+            bm25_sig = (bm25_val / (bm25_val + 2.0)) if bm25_val > 0 else 0.0
+            dense_sim = dense_sim_by_id[did]
+
+            if mode == "bm25":
+                rank_score = bm25_val
+                calibrated = min(1.0, 0.60 * lex_overlap + 0.40 * bm25_sig)
+            elif mode == "dense":
+                rank_score = dense_sim
+                calibrated = min(1.0, 0.70 * dense_sim + 0.30 * lex_overlap)
+            else:
+                rrf = (1.0 / (rrf_k + bm25_rank_map[did])) + (1.0 / (rrf_k + dense_rank_map[did]))
+                # Mild tie-breaker prioritizing Syafi'i when comparing all mazhabs
+                syafii_tie_boost = 0.0005 if (is_all_mazhab and doc["mazhab"] == "Syafi'i") else 0.0
+                rank_score = rrf + syafii_tie_boost + (0.01 * lex_overlap)
+                calibrated = min(1.0, (0.45 * dense_sim) + (0.35 * lex_overlap) + (0.20 * bm25_sig))
+
+            scored_rows.append((rank_score, round(calibrated, 4), doc, bm25_val, dense_sim))
+
+        scored_rows.sort(key=lambda item: (item[0], item[1]), reverse=True)
+
+        results: List[RetrievedChunk] = []
+        for rank_score, calibrated, doc, bm25_val, dense_sim in scored_rows[:top_k]:
+            results.append(
+                RetrievedChunk(
+                    doc_id=doc["doc_id"],
+                    source_type=doc["source_type"],
+                    mazhab=doc["mazhab"],
+                    book_or_authority=doc["book_or_authority"],
+                    section_or_clause=doc["section_or_clause"],
+                    title=doc["title"],
+                    content_id=doc["content_id"],
+                    source_reference=doc.get("source_reference", doc["book_or_authority"]),
+                    verification_status=doc.get("verification_status", "unverified"),
+                    relevance_score=calibrated,
+                    bm25_score=round(bm25_val, 4),
+                    dense_score=round(dense_sim, 4),
+                    rrf_score=round(rank_score, 6),
+                )
+            )
+        return results
+
+    def get_document(self, doc_id: str) -> Optional[Dict]:
+        return self.doc_by_id.get(doc_id)
+
+    def stats(self) -> Dict:
+        by_mazhab: Dict[str, int] = {}
+        by_status: Dict[str, int] = {}
+        for doc in self.documents:
+            m = doc["mazhab"]
+            s = doc.get("verification_status", "unverified")
+            by_mazhab[m] = by_mazhab.get(m, 0) + 1
+            by_status[s] = by_status.get(s, 0) + 1
+        return {
+            "total_documents": len(self.documents),
+            "corpus_source": self.corpus_source,
+            "by_mazhab": by_mazhab,
+            "by_verification_status": by_status,
+        }

@@ -1,0 +1,122 @@
+[
+  {
+    "doc_id": "SAF-001",
+    "source_type": "Kitab Fikih",
+    "mazhab": "Syafi'i",
+    "book_or_authority": "Matan Safinatun Najah (Syaikh Salim bin Sumair al-Hadhrami)",
+    "section_or_clause": "Fasal Fardhu / Rukun Wudhu",
+    "title": "Enam Fardhu (Rukun) Wudhu dalam Mazhab Syafi'i",
+    "content_id": "Menurut mazhab Syafi'i dalam kitab Matan Safinatun Najah, fardhu atau rukun wudhu berjumlah enam perkara: (1) Niat, yang dilakukan bersamaan ketika membasuh bagian muka pertama kali; (2) Membasuh wajah; (3) Membasuh kedua tangan hingga kedua siku; (4) Mengusap sebagian kecil dari kepala; (5) Membasuh kedua kaki hingga kedua mata kaki; dan (6) Tertib, yaitu melakukannya secara berurutan sesuai susunan tersebut.",
+    "arabic_keywords": ["فروض الوضوء", "النية", "غسل الوجه", "الترتيب"],
+    "source_reference": "Matan Safinatun Najah fi Ma 'ala al-Abdi li Maulah, Bab Thaharah — Fasal Fardhu Wudhu",
+    "verification_status": "seed-verified-pending-role1"
+  },
+  {
+    "doc_id": "SAF-002",
+    "source_type": "Kitab Fikih",
+    "mazhab": "Syafi'i",
+    "book_or_authority": "Matan Safinatun Najah (Syaikh Salim bin Sumair al-Hadhrami)",
+    "section_or_clause": "Fasal Pembatal Wudhu (Nawaqidhul Wudhu)",
+    "title": "Empat Perkara yang Membatalkan Wudhu dalam Mazhab Syafi'i",
+    "content_id": "Menurut kitab Matan Safinatun Najah (mazhab Syafi'i), hal-hal yang membatalkan wudhu diringkas menjadi empat perkara: (1) Keluar sesuatu dari salah satu dari dua jalan (qubul maupun dubur), baik berupa angin (kentut) atau benda lainnya, kecuali air mani; (2) Hilangnya akal karena tidur atau sebab lainnya, kecuali tidurnya orang yang duduk dalam kondisi menetapkan/mengokohkan tempat duduknya di atas lantai atau tanah; (3) Bersentuhannya kulit laki-laki dan perempuan dewasa yang bukan mahram (ajnabi) secara langsung tanpa adanya penghalang (hail); dan (4) Menyentuh kemaluan (qubul) manusia atau lingkaran dubur dengan telapak tangan atau bagian dalam jari-jari tangan.",
+    "arabic_keywords": ["نواقض الوضوء", "القُبُل", "الدُّبُر", "زوال العقل", "التقاء بشرتي"],
+    "source_reference": "Matan Safinatun Najah, Bab Thaharah — Fasal Pembatal Wudhu",
+    "verification_status": "seed-verified-pending-role1"
+  },
+  {
+    "doc_id": "SAF-003",
+    "source_type": "Kitab Fikih",
+    "mazhab": "Syafi'i",
+    "book_or_authority": "Matan Safinatun Najah (Syaikh Salim bin Sumair al-Hadhrami)",
+    "section_or_clause": "Fasal Fardhu Wudhu — Niat dan Tertib",
+    "title": "Ketentuan Waktu Niat dan Tertib Rukun Wudhu",
+    "content_id": "Dalam fardhu wudhu mazhab Syafi'i sebagaimana dijelaskan dalam Safinatun Najah, niat wudhu wajib dihadirkan di dalam hati bersamaan dengan saat pertama kali membasuh bagian wajah. Adapun rukun tertib mewajibkan anggota wudhu dibasuh dan diusap sesuai urutan dari membasuh wajah, kedua tangan hingga siku, mengusap sebagian kepala, hingga membasuh kedua kaki sampai mata kaki.",
+    "arabic_keywords": ["النية عند غسل أول جزء من الوجه", "الترتيب"],
+    "source_reference": "Matan Safinatun Najah, Fasal Fardhu Wudhu",
+    "verification_status": "seed-verified-pending-role1"
+  },
+  {
+    "doc_id": "SAF-004",
+    "source_type": "Kitab Fikih",
+    "mazhab": "Syafi'i",
+    "book_or_authority": "Matan Safinatun Najah (Syaikh Salim bin Sumair al-Hadhrami)",
+    "section_or_clause": "Fasal Pembatal Wudhu — Tidur Duduk dan Sentuhan Kulit",
+    "title": "Rincian Sentuhan Kulit Laki-laki dan Perempuan Non-Mahram serta Tidur Duduk",
+    "content_id": "Dalam mazhab Syafi'i, bersentuhan kulit secara langsung tanpa penghalang (tabir/hail) antara laki-laki dan perempuan baligh yang bukan mahram (ajnabi) membatalkan wudhu secara mutlak, baik disengaja maupun tidak sengaja, disertai syahwat maupun tanpa syahwat, berdasarkan penafsiran lahiriah QS. Al-Maidah ayat 6 (aw lamastumun nisa). Jika ada penghalang kain atau baju maka tidak batal, dan menyentuh rambut, kuku, atau gigi tidak membatalkan wudhu menurut pendapat yang kuat dalam mazhab Syafi'i. Sementara itu, tidur dalam posisi duduk yang menetapkan tempat duduknya secara kokoh di atas lantai tidak membatalkan wudhu.",
+    "arabic_keywords": ["أو لامستم النساء", "من غير حائل", "ممكن مقعده"],
+    "source_reference": "Matan Safinatun Najah, Fasal Pembatal Wudhu & Penjelasan Fikih Syafi'iyah atas QS. Al-Maidah: 6",
+    "verification_status": "seed-verified-pending-role1"
+  },
+  {
+    "doc_id": "SAF-005",
+    "source_type": "Kitab Fikih",
+    "mazhab": "Syafi'i",
+    "book_or_authority": "Matan Safinatun Najah (Syaikh Salim bin Sumair al-Hadhrami)",
+    "section_or_clause": "Fasal Syarat Sah Shalat",
+    "title": "Delapan Syarat Sah Shalat dalam Mazhab Syafi'i",
+    "content_id": "Dalam kitab Safinatun Najah (mazhab Syafi'i), syarat sah shalat ada delapan perkara: (1) Suci dari hadas kecil maupun hadas besar; (2) Suci badan, pakaian, dan tempat dari najis; (3) Menutup aurat; (4) Menghadap kiblat; (5) Telah masuk waktu shalat; (6) Mengetahui rukun-rukun shalat; (7) Tidak meyakini salah satu rukun shalat sebagai sunnah (mengetahui status fardhu-nya); dan (8) Menjauhi segala hal yang dapat membatalkan shalat.",
+    "arabic_keywords": ["شروط الصلاة", "الطهارة", "ستر العورة", "استقبال القبلة"],
+    "source_reference": "Matan Safinatun Najah, Bab Shalat — Fasal Syarat Sah Shalat",
+    "verification_status": "seed-verified-pending-role1"
+  },
+  {
+    "doc_id": "SAF-006",
+    "source_type": "Kitab Fikih",
+    "mazhab": "Syafi'i",
+    "book_or_authority": "Matan Safinatun Najah (Syaikh Salim bin Sumair al-Hadhrami)",
+    "section_or_clause": "Fasal Rukun Shalat",
+    "title": "Tujuh Belas Rukun Shalat dalam Mazhab Syafi'i",
+    "content_id": "Menurut mazhab Syafi'i dalam kitab Safinatun Najah, rukun shalat berjumlah tujuh belas perkara: (1) Niat; (2) Takbiratul ihram; (3) Berdiri bagi yang mampu pada shalat fardhu; (4) Membaca Surat Al-Fatihah; (5) Ruku'; (6) Thuma'ninah saat ruku'; (7) I'tidal; (8) Thuma'ninah saat i'tidal; (9) Sujud dua kali; (10) Thuma'ninah saat sujud; (11) Duduk di antara dua sujud; (12) Thuma'ninah saat duduk di antara dua sujud; (13) Duduk akhir untuk tasyahud akhir; (14) Membaca tasyahud akhir; (15) Membaca shalawat kepada Nabi Muhammad SAW setelah tasyahud akhir; (16) Mengucapkan salam yang pertama; dan (17) Tertib secara berurutan dari awal hingga akhir.",
+    "arabic_keywords": ["أركان الصلاة", "تكبيرة الإحرام", "الطمأنينة", "التشهد الأخير"],
+    "source_reference": "Matan Safinatun Najah, Bab Shalat — Fasal Rukun Shalat",
+    "verification_status": "seed-verified-pending-role1"
+  },
+  {
+    "doc_id": "MZH-HAN-001",
+    "source_type": "Kitab Komparatif Mazhab",
+    "mazhab": "Hanafi",
+    "book_or_authority": "Fikih Komparatif Empat Mazhab (Rujukan Mazhab Hanafi atas QS. Al-Maidah: 6)",
+    "section_or_clause": "Bab Pembatal Wudhu — Sentuhan Kulit",
+    "title": "Hukum Bersentuhan Kulit Laki-laki dan Perempuan Menurut Mazhab Hanafi",
+    "content_id": "Menurut mazhab Hanafi, bersentuhan kulit antara laki-laki dan perempuan—baik dengan istri maupun wanita non-mahram—tidak membatalkan wudhu secara mutlak, baik disertai syahwat maupun tanpa syahwat, selama tidak keluar sesuatu dari dua jalan (qubul atau dubur). Mazhab Hanafi menafsirkan frasa 'aw lamastumun nisa' dalam QS. Al-Maidah ayat 6 sebagai kiasan (kinayah) bagi hubungan badan (jima'), serta merujuk riwayat hadis Aisyah RA bahwa Nabi SAW mencium istrinya lalu keluar shalat tanpa berwudhu lagi.",
+    "arabic_keywords": ["المذهب الحنفي", "نقض الوضوء باللمس", "كناية عن الجماع"],
+    "source_reference": "Ringkasan Fikih Perbandingan Empat Mazhab — Mazhab Hanafi pada QS. Al-Maidah: 6",
+    "verification_status": "seed-verified-pending-role1"
+  },
+  {
+    "doc_id": "MZH-MAL-001",
+    "source_type": "Kitab Komparatif Mazhab",
+    "mazhab": "Maliki",
+    "book_or_authority": "Fikih Komparatif Empat Mazhab (Rujukan Mazhab Maliki atas QS. Al-Maidah: 6)",
+    "section_or_clause": "Bab Pembatal Wudhu — Sentuhan Kulit",
+    "title": "Hukum Bersentuhan Kulit Laki-laki dan Perempuan Menurut Mazhab Maliki",
+    "content_id": "Menurut mazhab Maliki, sentuhan kulit dengan lawan jenis membatalkan wudhu apabila disertai syahwat atau dimaksudkan untuk mencari kenikmatan (ladzzah). Sebaliknya, apabila bersentuhan kulit terjadi secara tidak sengaja, dalam keadaan darurat seperti berdesakan di keramaian, atau khilaf tanpa ada rasa syahwat sama sekali, maka wudhunya tidak batal.",
+    "arabic_keywords": ["المذهب المالكي", "قصد اللذة", "الشهوة"],
+    "source_reference": "Ringkasan Fikih Perbandingan Empat Mazhab — Mazhab Maliki pada QS. Al-Maidah: 6",
+    "verification_status": "seed-verified-pending-role1"
+  },
+  {
+    "doc_id": "MZH-HANB-001",
+    "source_type": "Kitab Komparatif Mazhab",
+    "mazhab": "Hanbali",
+    "book_or_authority": "Fikih Komparatif Empat Mazhab (Rujukan Mazhab Hanbali atas QS. Al-Maidah: 6)",
+    "section_or_clause": "Bab Pembatal Wudhu — Sentuhan Kulit",
+    "title": "Hukum Bersentuhan Kulit Laki-laki dan Perempuan Menurut Mazhab Hanbali",
+    "content_id": "Menurut pendapat yang dikuatkan dalam mazhab Hanbali, bersentuhan kulit dengan lawan jenis non-mahram membatalkan wudhu jika disertai syahwat. Adapun sentuhan kulit yang terjadi tanpa syahwat dan tidak menimbulkan gairah (seperti bersalaman karena darurat atau sentuhan tidak sengaja) tidak membatalkan wudhu.",
+    "arabic_keywords": ["المذهب الحنبلي", "لمس المرأة بشهوة"],
+    "source_reference": "Ringkasan Fikih Perbandingan Empat Mazhab — Mazhab Hanbali pada QS. Al-Maidah: 6",
+    "verification_status": "seed-verified-pending-role1"
+  },
+  {
+    "doc_id": "MUI-24-2017",
+    "source_type": "Fatwa MUI",
+    "mazhab": "Lintas Mazhab / MUI",
+    "book_or_authority": "Fatwa Majelis Ulama Indonesia (MUI) Nomor 24 Tahun 2017",
+    "section_or_clause": "Ketentuan Hukum dan Pedoman Bermuamalah Melalui Media Sosial",
+    "title": "Larangan Hoaks, Fitnah, Ghibah, Buzzer Destruktif, dan Kewajiban Tabayyun di Media Sosial",
+    "content_id": "Fatwa MUI Nomor 24 Tahun 2017 tentang Hukum dan Pedoman Bermuamalah Melalui Media Sosial menegaskan bahwa grup diskusi daring dan media sosial termasuk ranah publik. Setiap Muslim diharamkan memproduksi dan menyebarkan konten hoaks, ghibah, fitnah, namimah (adu domba), aib, bullying, ujaran kebencian SARA, serta menyebarkan informasi yang belum jelas kebenarannya (tasyabuh). Profesi buzzer penyedia konten hoaks, ghibah, dan fitnah hukumnya haram beserta pihak yang menyuruh atau memfasilitasinya. Setiap penerima informasi wajib melakukan tabayyun (klarifikasi dan verifikasi) sebelum menyebarkan konten.",
+    "arabic_keywords": ["التبين", "الغيبة", "النميمة", "البهتان"],
+    "source_reference": "Fatwa MUI No. 24 Tahun 2017 tentang Hukum dan Pedoman Bermuamalah Melalui Media Sosial",
+    "verification_status": "seed-verified-pending-role1"
+  }
+]
