@@ -200,3 +200,70 @@ def test_feedback_accurate_and_mismatch_auto_escalates_hitl_and_exports(tmp_path
         json={"verdict": "accurate"},
     )
     assert not_found.status_code == 404
+
+
+def test_vercel_services_config_serverless_fallback_and_pwa_assets(
+    tmp_path: Path, monkeypatch
+) -> None:
+    import tempfile
+    from src.backend.retrieval.hybrid_retriever import HybridRetriever
+
+    repo_root = Path(__file__).resolve().parents[2]
+
+    # 1. Verify vercel.json configures Full Vercel Services + /api rewrite before catch-all
+    vercel_cfg = json.loads((repo_root / "vercel.json").read_text(encoding="utf-8"))
+    assert vercel_cfg["services"]["frontend"]["root"] == "src/frontend"
+    assert vercel_cfg["services"]["backend"]["entrypoint"] == "src/backend/main.py"
+    rewrites = vercel_cfg["rewrites"]
+    assert rewrites[0]["source"] == "/api/(.*)"
+    assert rewrites[0]["destination"]["service"] == "backend"
+    assert rewrites[1]["source"] == "/(.*)"
+    assert rewrites[1]["destination"]["service"] == "frontend"
+
+    # 2. Verify Vercel temp SQLite fallback when POSTGRES_URL/DATABASE_URL unset
+    monkeypatch.setenv("VERCEL", "1")
+    monkeypatch.delenv("POSTGRES_URL", raising=False)
+    monkeypatch.delenv("DATABASE_URL", raising=False)
+    monkeypatch.setattr(tempfile, "tempdir", str(tmp_path))
+    vercel_store = HITLStore(db_path=None)
+    assert vercel_store.db_path.parent == tmp_path
+    vercel_store.log_audit(
+        request_id="req-vercel1",
+        query="wudhu",
+        status="grounded",
+        retrieval_mode="hybrid",
+        generation_mode="grounded_extractive",
+        mazhab_filter="Syafi'i",
+        confidence_score=0.83,
+        cited_doc_ids=["SAF-018"],
+        hitl_escalated=False,
+    )
+    assert vercel_store.audit_summary_stats()["total_logs"] == 1
+
+    # 3. Verify exact NumPy cosine fallback works identically when Chroma collection is None
+    retriever = HybridRetriever()
+    retriever.collection = None
+    fallback_res = retriever.retrieve("syarat sah wudhu", top_k=3, mode="hybrid", mazhab_filter="Syafi'i")
+    assert fallback_res and fallback_res[0].doc_id == "SAF-018"
+
+    # 4. Verify PWA manifest, service worker, offline fallback, icons, and clean browser title
+    frontend_root = repo_root / "src" / "frontend"
+    layout_text = (frontend_root / "src" / "app" / "layout.tsx").read_text(encoding="utf-8")
+    assert "WasilahFiqh | Asisten Fikih Bersanad" in layout_text
+    assert "—" not in layout_text
+
+    required_pwa_files = [
+        frontend_root / "src" / "app" / "manifest.ts",
+        frontend_root / "src" / "app" / "icon.svg",
+        frontend_root / "src" / "app" / "apple-icon.png",
+        frontend_root / "public" / "favicon.ico",
+        frontend_root / "public" / "sw.js",
+        frontend_root / "public" / "offline.html",
+        frontend_root / "public" / "icons" / "icon.svg",
+        frontend_root / "public" / "icons" / "icon-192.png",
+        frontend_root / "public" / "icons" / "icon-512.png",
+        frontend_root / "public" / "icons" / "icon-512-maskable.png",
+    ]
+    for pwa_file in required_pwa_files:
+        assert pwa_file.exists() and pwa_file.stat().st_size > 0, f"Missing PWA asset: {pwa_file}"
+

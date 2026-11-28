@@ -1,5 +1,16 @@
-export const API_BASE_URL =
-  process.env.NEXT_PUBLIC_API_URL?.replace(/\/$/, "") || "http://localhost:8000";
+function resolveApiBaseUrl(): string {
+  const explicit = process.env.NEXT_PUBLIC_API_URL?.trim();
+  if (explicit) return explicit.replace(/\/$/, "");
+  if (typeof window !== "undefined") {
+    const host = window.location.hostname;
+    if (host !== "localhost" && host !== "127.0.0.1") {
+      return "/api";
+    }
+  }
+  return "http://localhost:8000";
+}
+
+export const API_BASE_URL = resolveApiBaseUrl();
 
 export type RetrievalMode = "hybrid" | "bm25" | "dense";
 
@@ -146,7 +157,7 @@ export interface AuditFeedbackPayload {
 }
 
 async function fetchJson<T>(path: string, init?: RequestInit): Promise<T> {
-  const res = await fetch(`${API_BASE_URL}${path}`, {
+  const res = await fetch(`${resolveApiBaseUrl()}${path}`, {
     ...init,
     headers: {
       "Content-Type": "application/json",
@@ -185,7 +196,7 @@ export async function streamAskWasilah(
   onDelta: (chunk: string) => void,
   onDone: (finalPayload: AskResponse) => void
 ): Promise<void> {
-  const res = await fetch(`${API_BASE_URL}/ask/stream`, {
+  const res = await fetch(`${resolveApiBaseUrl()}/ask/stream`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(payload),
@@ -284,5 +295,5 @@ export function getAuditExportUrl(
 ): string {
   const sp = new URLSearchParams({ format });
   if (onlyMismatch) sp.set("only_mismatch", "true");
-  return `${API_BASE_URL}/audit/export?${sp.toString()}`;
+  return `${resolveApiBaseUrl()}/audit/export?${sp.toString()}`;
 }

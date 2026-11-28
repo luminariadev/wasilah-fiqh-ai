@@ -9,8 +9,13 @@ from collections import Counter
 from pathlib import Path
 from typing import Any, Dict, List, Literal, Optional, Set, Tuple
 
-import chromadb
+import numpy as np
 from rank_bm25 import BM25Okapi
+
+try:
+    import chromadb
+except Exception:  # pragma: no cover - optional fallback for constrained serverless runtimes
+    chromadb = None  # type: ignore[assignment]
 
 from src.backend.retrieval.corpus_loader import load_corpus
 from src.backend.retrieval.embeddings import get_embedding_function
@@ -74,19 +79,28 @@ class HybridRetriever:
         self.documents, self.corpus_source = load_corpus(corpus_dir=corpus_dir)
         self.doc_by_id: Dict[str, Dict] = {doc["doc_id"]: doc for doc in self.documents}
         self.embedding_fn = get_embedding_function()
+        self.client = None
+        self.collection = None
+        self._doc_dense_vecs: Dict[str, np.ndarray] = {}
 
-        if persist_directory is not None:
-            self.client = chromadb.PersistentClient(path=str(persist_directory))
-            col_name = collection_name or "wasilah_fiqh_corpus"
-        else:
-            self.client = chromadb.EphemeralClient()
-            col_name = collection_name or f"wasilah_fiqh_{uuid.uuid4().hex[:8]}"
+        if chromadb is not None:
+            try:
+                if persist_directory is not None:
+                    self.client = chromadb.PersistentClient(path=str(persist_directory))
+                    col_name = collection_name or "wasilah_fiqh_corpus"
+                else:
+                    self.client = chromadb.EphemeralClient()
+                    col_name = collection_name or f"wasilah_fiqh_{uuid.uuid4().hex[:8]}"
 
-        self.collection = self.client.get_or_create_collection(
-            name=col_name,
-            embedding_function=self.embedding_fn,
-            metadata={"hnsw:space": "cosine"},
-        )
+                self.collection = self.client.get_or_create_collection(
+                    name=col_name,
+                    embedding_function=self.embedding_fn,
+                    metadata={"hnsw:space": "cosine"},
+                )
+            except Exception:  # pragma: no cover
+                self.client = None
+                self.collection = None
+
         self._index_documents()
 
     def _build_searchable_text(self, doc: Dict) -> str:
@@ -147,11 +161,17 @@ class HybridRetriever:
         }
         self._query_corrector = QueryCorrector(self._vocab_freq)
 
-        existing = self.collection.get()
-        if existing and existing.get("ids"):
-            self.collection.delete(ids=existing["ids"])
+        doc_embeddings = self.embedding_fn(docs_text)
+        self._doc_dense_vecs = {
+            did: np.asarray(vec, dtype=np.float32) for did, vec in zip(ids, doc_embeddings)
+        }
 
-        self.collection.upsert(ids=ids, documents=docs_text, metadatas=metadatas)
+        if self.collection is not None:
+            existing = self.collection.get()
+            if existing and existing.get("ids"):
+                self.collection.delete(ids=existing["ids"])
+
+            self.collection.upsert(ids=ids, documents=docs_text, metadatas=metadatas)
 
     def analyze_query(self, query: str) -> Tuple[List[str], Dict[str, str]]:
         """Tokenize, expand colloquialisms, and apply bounded typo recovery against corpus vocabulary."""
@@ -241,23 +261,32 @@ class HybridRetriever:
         bm25_ranked = sorted(cand_ids, key=lambda did: bm25_by_id[did], reverse=True)
         bm25_rank_map = {did: idx + 1 for idx, did in enumerate(bm25_ranked)}
 
-        # 2. ChromaDB dense vector query
+        # 2. Dense vector similarity (ChromaDB primary, exact NumPy cosine fallback)
         dense_sim_by_id: Dict[str, float] = {did: 0.0 for did in cand_ids}
-        where_clause = None
-        if mazhab_filter and mazhab_filter.strip().lower() not in ("semua", "all"):
-            if len({doc["mazhab"] for doc in candidates}) == 1:
-                where_clause = {"mazhab": candidates[0]["mazhab"]}
+        if self.collection is not None:
+            where_clause = None
+            if mazhab_filter and mazhab_filter.strip().lower() not in ("semua", "all"):
+                if len({doc["mazhab"] for doc in candidates}) == 1:
+                    where_clause = {"mazhab": candidates[0]["mazhab"]}
 
-        chroma_res = self.collection.query(
-            query_texts=[dense_query_text or query],
-            n_results=min(len(self.documents), max(len(cand_ids), top_k * 2)),
-            where=where_clause,
-        )
-        res_ids = chroma_res.get("ids", [[]])[0]
-        res_dists = chroma_res.get("distances", [[]])[0]
-        for did, dist in zip(res_ids, res_dists):
-            if did in dense_sim_by_id:
-                dense_sim_by_id[did] = max(0.0, min(1.0, 1.0 - float(dist)))
+            chroma_res = self.collection.query(
+                query_texts=[dense_query_text or query],
+                n_results=min(len(self.documents), max(len(cand_ids), top_k * 2)),
+                where=where_clause,
+            )
+            res_ids = chroma_res.get("ids", [[]])[0]
+            res_dists = chroma_res.get("distances", [[]])[0]
+            for did, dist in zip(res_ids, res_dists):
+                if did in dense_sim_by_id:
+                    dense_sim_by_id[did] = max(0.0, min(1.0, 1.0 - float(dist)))
+        else:
+            q_vec = np.asarray(
+                self.embedding_fn([dense_query_text or query])[0], dtype=np.float32
+            )
+            for did in cand_ids:
+                d_vec = self._doc_dense_vecs.get(did)
+                if d_vec is not None:
+                    dense_sim_by_id[did] = max(0.0, min(1.0, float(np.dot(q_vec, d_vec))))
 
         dense_ranked = sorted(cand_ids, key=lambda did: dense_sim_by_id[did], reverse=True)
         dense_rank_map = {did: idx + 1 for idx, did in enumerate(dense_ranked)}

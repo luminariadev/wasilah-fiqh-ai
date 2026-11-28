@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Plus_Jakarta_Sans } from "next/font/google";
 import AppShell from "@/components/AppShell";
 import { WasilahProvider } from "@/components/WasilahProvider";
@@ -12,9 +12,34 @@ const plusJakarta = Plus_Jakarta_Sans({
 });
 
 export const metadata: Metadata = {
-  title: "WasilahFiqh — Asisten Pencarian Rujukan Fikih Bersanad",
+  applicationName: "WasilahFiqh",
+  title: {
+    default: "WasilahFiqh | Asisten Fikih Bersanad",
+    template: "%s | WasilahFiqh",
+  },
   description:
-    "Asisten AI Fikih Terbimbing Berbasis Kitab Syafi'iyah Bersanad, Komparasi 4 Mazhab, Fatwa MUI, dan Ethics-in-Code.",
+    "Asisten pencarian rujukan fikih bersanad berbasis kitab Mazhab Syafi'i, komparasi empat mazhab, fatwa MUI, dan Ethics-in-Code.",
+  manifest: "/manifest.webmanifest",
+  appleWebApp: {
+    capable: true,
+    statusBarStyle: "default",
+    title: "WasilahFiqh",
+  },
+  icons: {
+    icon: [
+      { url: "/favicon.ico", sizes: "any" },
+      { url: "/icons/icon.svg", type: "image/svg+xml" },
+      { url: "/icons/icon-192.png", sizes: "192x192", type: "image/png" },
+    ],
+    apple: [{ url: "/icons/icon-192.png", sizes: "192x192", type: "image/png" }],
+  },
+};
+
+export const viewport: Viewport = {
+  themeColor: "#7C3AED",
+  width: "device-width",
+  initialScale: 1,
+  viewportFit: "cover",
 };
 
 export default function RootLayout({

@@ -14,6 +14,7 @@ import {
   Sparkles,
 } from "lucide-react";
 import { useWasilah } from "@/components/WasilahProvider";
+import PwaInstallControl from "@/components/PwaManager";
 
 export default function AppShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
@@ -189,6 +190,8 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
               <p className="text-[11px] leading-[1.45] text-ink-500">
                 Alat pencari rujukan bersanad (QS. An-Nahl: 43), bukan mufti independen.
               </p>
+
+              <PwaInstallControl />
             </div>
           </div>
         </div>

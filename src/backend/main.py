@@ -156,6 +156,9 @@ def create_app(
         version="0.3.0",
     )
 
+    extra_origins = [
+        o.strip() for o in os.getenv("CORS_ORIGINS", "").split(",") if o.strip()
+    ]
     app.add_middleware(
         CORSMiddleware,
         allow_origins=[
@@ -163,20 +166,27 @@ def create_app(
             "http://127.0.0.1:3000",
             "http://localhost:3001",
             "http://127.0.0.1:3001",
+            *extra_origins,
         ],
+        allow_origin_regex=r"https://.*\.vercel\.app",
         allow_credentials=True,
         allow_methods=["*"],
         allow_headers=["*"],
     )
 
     root = default_repo_root()
-    resolved_db = Path(db_path) if db_path is not None else Path(
-        os.getenv("HITL_DB_PATH", str(root / "data" / "wasilah_hitl.db"))
-    )
+    if db_path is not None:
+        hitl_store = HITLStore(db_path=Path(db_path))
+    elif os.getenv("POSTGRES_URL") or os.getenv("DATABASE_URL"):
+        hitl_store = HITLStore(db_path=None)
+    elif os.getenv("VERCEL") == "1" and not os.getenv("HITL_DB_PATH"):
+        hitl_store = HITLStore(db_path=None)
+    else:
+        resolved_db = Path(os.getenv("HITL_DB_PATH", str(root / "data" / "wasilah_hitl.db")))
+        hitl_store = HITLStore(db_path=resolved_db)
 
     retriever = HybridRetriever(corpus_dir=corpus_dir, persist_directory=persist_directory)
     llm_service = GroundedLLMService()
-    hitl_store = HITLStore(db_path=resolved_db)
 
     wasilah_guardrail = WasilahGuardrail()
     abstention_gate = AbstentionGate(threshold=abstention_threshold)

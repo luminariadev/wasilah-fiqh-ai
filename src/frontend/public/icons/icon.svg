@@ -1,0 +1,60 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" fill="none">
+  <defs>
+    <linearGradient id="auroraBg" x1="48" y1="32" x2="464" y2="480" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#3B1D8F" />
+      <stop offset="52%" stop-color="#6D28D9" />
+      <stop offset="100%" stop-color="#8B5CF6" />
+    </linearGradient>
+    <radialGradient id="topGlow" cx="0.28" cy="0.2" r="0.65">
+      <stop offset="0%" stop-color="#38BDF8" stop-opacity="0.34" />
+      <stop offset="100%" stop-color="#38BDF8" stop-opacity="0" />
+    </radialGradient>
+    <linearGradient id="goldAccent" x1="256" y1="90" x2="256" y2="430" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FDE68A" />
+      <stop offset="100%" stop-color="#F59E0B" />
+    </linearGradient>
+  </defs>
+
+  <rect x="20" y="20" width="472" height="472" rx="112" fill="url(#auroraBg)" />
+  <rect x="20" y="20" width="472" height="472" rx="112" fill="url(#topGlow)" />
+
+  <g opacity="0.16" stroke="#FFFFFF" stroke-width="5">
+    <rect x="132" y="132" width="248" height="248" rx="18" />
+    <rect x="132" y="132" width="248" height="248" rx="18" transform="rotate(45 256 256)" />
+  </g>
+
+  <path
+    d="M273 116a40 40 0 1 0 38 54 31 31 0 1 1-38-54z"
+    fill="url(#goldAccent)"
+  />
+  <circle cx="294" cy="134" r="6" fill="#FEF3C7" />
+
+  <path
+    d="M94 214c0-14 11-24 25-24h113c11 0 20 6 24 15 4-9 13-15 24-15h113c14 0 25 10 25 24v150c0 12-10 22-22 22H280c-11 0-20 5-24 13-4-8-13-13-24-13H116c-12 0-22-10-22-22V214z"
+    fill="#FFFFFF"
+    fill-opacity="0.18"
+  />
+
+  <path
+    d="M112 204c38-8 92-2 138 22v144c-44-18-96-20-138-12V204z"
+    fill="#FFFFFF"
+  />
+  <path
+    d="M400 204c-38-8-92-2-138 22v144c44-18 96-20 138-12V204z"
+    fill="#F8FAFC"
+  />
+
+  <g stroke="#7C3AED" stroke-opacity="0.34" stroke-width="7" stroke-linecap="round">
+    <line x1="140" y1="242" x2="220" y2="248" />
+    <line x1="140" y1="274" x2="216" y2="279" />
+    <line x1="140" y1="306" x2="206" y2="310" />
+    <line x1="292" y1="248" x2="372" y2="242" />
+    <line x1="296" y1="279" x2="372" y2="274" />
+    <line x1="306" y1="310" x2="372" y2="306" />
+  </g>
+
+  <path
+    d="M245 224h22v176l-11-12-11 12V224z"
+    fill="url(#goldAccent)"
+  />
+</svg>
