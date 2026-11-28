@@ -13,7 +13,11 @@ Program Studi Teknik Informatika, Fakultas Sains dan Teknologi
 
 Penggunaan Large Language Model (LLM) umum pada ranah keagamaan berisiko menimbulkan halusinasi dalil, pencampuran rujukan tanpa sanad, dan otorisasi fatwa sepihak oleh algoritma. **WasilahFiqh** dibangun berdasarkan **Topik A** panduan tugas besar dengan menempatkan AI secara tegas sebagai **alat bantu pencarian (*wasilah*)** — bukan mufti independen — selaras dengan kaidah fikih *al-wasail laha ahkamul maqashid* dan prinsip *Maqashid Syariah* (*Hifz al-Din* dan *Hifz al-Aql*).
 
-Fokus korpus awal dibatasi secara terkurasi pada **25–40 dokumen fatwa primer** yang telah diverifikasi (Fatwa DSN-MUI bidang Ekonomi/Muamalah Digital dan Fatwa MUI terkait Bermuamalah di Media Digital).
+Fokus korpus awal dibatasi secara terkurasi pada **25–40 dokumen rujukan primer terverifikasi**: kitab fikih **mazhab Syafi'iyah** (seperti *Matan Safinatun Najah*) sebagai rujukan utama, dukungan komparatif **empat mazhab** (Syafi'i, Hanafi, Maliki, Hanbali) yang **wajib dikutip eksplisit mazhab dan sumber kitabnya**, serta kompilasi **Fatwa DSN-MUI / MUI** (seperti Fatwa MUI No. 24/2017).
+
+Dokumentasi teknis arsitektur dan API:
+* [docs/architecture.md](docs/architecture.md)
+* [docs/api_spec.md](docs/api_spec.md)
 
 ---
 
