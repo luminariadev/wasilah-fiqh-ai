@@ -4,20 +4,24 @@
 
 Proyek Tugas Besar Mata Kuliah **ICT dan Islam** (`201004-705-03-005`)  
 Program Studi Teknik Informatika, Fakultas Sains dan Teknologi  
-**Universitas Islam Negeri (UIN) Sunan Gunung Djati Bandung** — Tahun Akademik 2026/2027  
+**Universitas Islam Negeri (UIN) Sunan Gunung Djati Bandung**, Tahun Akademik 2026/2027  
 **Kelompok 9 (Kelas D)**
 
 ---
 
 ## 1. Latar Belakang & Prinsip Dasar
 
-Penggunaan Large Language Model (LLM) umum pada ranah keagamaan berisiko menimbulkan halusinasi dalil, pencampuran rujukan tanpa sanad, dan otorisasi fatwa sepihak oleh algoritma. **WasilahFiqh** dibangun berdasarkan **Topik A** panduan tugas besar dengan menempatkan AI secara tegas sebagai **alat bantu pencarian (*wasilah*)** — bukan mufti independen — selaras dengan kaidah fikih *al-wasail laha ahkamul maqashid* dan prinsip *Maqashid Syariah* (*Hifz al-Din* dan *Hifz al-Aql*).
+Penggunaan Large Language Model (LLM) umum pada ranah keagamaan berisiko menimbulkan halusinasi dalil, pencampuran rujukan tanpa sanad (*talfiq*), dan otorisasi fatwa sepihak oleh algoritma. **WasilahFiqh** dibangun berdasarkan **Topik A** panduan tugas besar dengan menempatkan AI secara tegas sebagai **alat bantu pencarian rujukan (*wasilah*)**, bukan mufti independen, selaras dengan kaidah fikih *al-wasail laha ahkamul maqashid* serta prinsip *Maqashid Syariah* (*Hifz al-Din* dan *Hifz al-Aql*).
 
-Fokus korpus awal dibatasi secara terkurasi pada **25–40 dokumen rujukan primer terverifikasi**: kitab fikih **mazhab Syafi'iyah** (seperti *Matan Safinatun Najah*) sebagai rujukan utama, dukungan komparatif **empat mazhab** (Syafi'i, Hanafi, Maliki, Hanbali) yang **wajib dikutip eksplisit mazhab dan sumber kitabnya**, serta kompilasi **Fatwa DSN-MUI / MUI** (seperti Fatwa MUI No. 24/2017).
+Korpus terkurasi sistem saat ini mencakup **84 fasal & fatwa bersanad** lengkap dengan teks Arab asli (`matan_ar`), dalil primer (`primary_dalil`), dan rantai sanad (`sanad_chain`):
+* **Mazhab Syafi'i (58 dokumen):** *Matan Safinatun Najah* (`SAF-001` sampai `SAF-037`), *Matan Abu Syuja' / Fathul Qarib* (`ABSY-001` sampai `ABSY-015`), dan *Minhajut Thalibin*.
+* **Komparatif Empat Mazhab (5 topik x 3 mazhab pembanding = 15 dokumen):** Mazhab **Hanafi (5)**, **Maliki (5)**, dan **Hanbali (5)** yang wajib dipisahkan dan dikutip eksplisit sumber kitabnya.
+* **Fatwa Lintas Mazhab / MUI & DSN-MUI (11 dokumen):** Fatwa MUI dan DSN-MUI seputar fikih muamalah, kesehatan, media sosial, dan ekonomi digital syariah.
 
-Dokumentasi teknis arsitektur dan API:
-* [docs/architecture.md](docs/architecture.md)
-* [docs/api_spec.md](docs/api_spec.md)
+Dokumentasi teknis lengkap:
+* Arsitektur Sistem: [docs/architecture.md](docs/architecture.md)
+* Spesifikasi REST API: [docs/api_spec.md](docs/api_spec.md)
+* Panduan Deploy Vercel: [docs/DEPLOY_VERCEL.md](docs/DEPLOY_VERCEL.md)
 
 ---
 
@@ -26,52 +30,99 @@ Dokumentasi teknis arsitektur dan API:
 | Peran | Anggota | NIM | GitHub | Tanggung Jawab Utama |
 | :--- | :--- | :---: | :--- | :--- |
 | **Role 1:** Project Leader, Sharia Compliance Analyst & QA Lead | **Rizki Maulana** | `1237050088` | [@rizkimauln](https://github.com/rizkimauln) | Manajemen milestone, verifikasi dalil/korpus (`sharia-verified`), *Ethics-in-Code Matrix*, pengujian kepatuhan etika, & koordinasi sidang Q&A |
-| **Role 2:** Lead Software / AI Developer | **Rizkia Nuari Fujiana** | `1237050063` | [@luminariadev](https://github.com/luminariadev) | Arsitektur sistem, *Hybrid Retrieval* (BM25 + ChromaDB), modul `src/ethics_core/`, FastAPI backend & HITL Queue, dokumentasi API, & evaluasi terotomasi |
-| **Role 3:** Data Engineer, UI/UX & Technical Writer | **Rifky Daffa Pratama** | `1237050095` | [@rifkyprataama](https://github.com/rifkyprataama) | Kurasi & skema metadata korpus fatwa, frontend Next.js/React + Tailwind (Chat, Panel Sitasi, Dashboard HITL), grafik & naskah IEEE (8–12 hlm), serta video demo 1080p |
+| **Role 2:** Lead Software / AI Developer | **Rizkia Nuari Fujiana** | `1237050063` | [@luminariadev](https://github.com/luminariadev) | Arsitektur sistem, *Hybrid Retrieval* (BM25 + Dense Vector / ChromaDB), `query_normalizer.py`, modul `src/ethics_core/`, FastAPI backend + HITL & Audit Log, serta evaluasi terotomasi |
+| **Role 3:** Data Engineer, UI/UX & Technical Writer | **Rifky Daffa Pratama** | `1237050095` | [@rifkyprataama](https://github.com/rifkyprataama) | Kurasi & skema metadata korpus fatwa 84 dokumen, frontend Next.js/React + Tailwind (Chat, Panel Sitasi, Pustaka, Dashboard HITL & Audit, PWA), grafik & naskah IEEE (8-12 hlm), serta video demo 1080p |
 
 ---
 
-## 3. Arsitektur *Ethics-in-Code* (`src/ethics_core/`)
+## 3. Arsitektur *Ethics-in-Code* & Fitur Utama
 
-Integrasi etika syariah dirancang eksplisit di dalam kode pada modul terpisah `src/ethics_core/`:
-
-1. **Wasilah Guardrail:** Menyematkan posisi sistem sebagai instrumen penelusuran rujukan (*wasilah*) dan mencegah klaim penetapan hukum mandiri (*istifta/ifta* otomatis).
-2. **Abstention Gate (*Tawaqquf* Otomatis):** Menolak mengarang jawaban apabila skor relevansi *hybrid retrieval* berada di bawah ambang batas (*threshold*), lalu otomatis mengarahkan pertanyaan ke antrean *Human-in-the-Loop*.
-3. **Strict Citation Verifier:** Memvalidasi setiap `citation_id` / nomor fatwa pada keluaran model agar 100% cocok dengan dokumen yang benar-benar terambil dari basis data vektor.
-4. **Human-in-the-Loop (HITL) Escalation Queue:** Mengalihkan pertanyaan berisiko tinggi atau rendah keyakinan ke dasbor reviewer manusia (pakar/ustadz) beserta *audit log* di SQLite.
-
----
-
-## 4. Rencana Stack Teknologi
-
-* **Backend & AI/RAG:** Python 3.11, FastAPI (OpenAPI/Swagger), ChromaDB, `rank-bm25`, `sentence-transformers`, SQLite, dengan mode *fallback* anti-crash.
-* **Frontend:** Next.js (React) + Tailwind CSS.
-* **Pengujian & Evaluasi:** `pytest` (uji fungsional + *ethical compliance tests*), skrip evaluasi `seed=42`, dan `matplotlib` untuk visualisasi metrik laporan IEEE.
+1. **Query Understanding & Normalisasi Bahasa (`src/backend/retrieval/query_normalizer.py`):** Menangani kueri singkat 1 kata, singkatan WhatsApp/harian (`syrt`, `wdhu`, `slt`, `batalin`, `olshop`), salah ketik (*Damerau-Levenshtein* terbatas kata domain `>= 7` huruf), pemulihan imbuhan, *Smart Cross-Filter Fallback*, serta *Clarification Router* untuk pertanyaan yang terlalu umum.
+2. **Hybrid Retrieval (`src/backend/retrieval/hybrid_retriever.py`):** Menggabungkan **BM25 (`rank_bm25.BM25Okapi`)** dan **Dense Vector (`HashingDenseEmbeddingFunction` 384 dimensi)** via *Reciprocal Rank Fusion (RRF)*, penguncian subjek inti (*core-subject grounding*), dan pembobotan IDF. Mendukung ChromaDB untuk lingkungan lokal maupun fallback kosinus NumPy eksak untuk runtime serverless.
+3. **Ethics-in-Code Guardrails (`src/ethics_core/`):**
+   * **Wasilah Guardrail:** Menyematkan disclaimer posisi AI sebagai alat bantu rujukan dan mendeteksi pertanyaan *istifta* sensitif (talak, waris/faraid, takfir, pidana/jinayah).
+   * **Abstention Gate (*Tawaqquf* Otomatis):** Menolak berspekulasi ketika bukti korpus tidak memadai (`relevance_score < 0.25`) dan langsung membuat tiket antrean **Human-in-the-Loop (HITL)**.
+   * **Strict Citation & Anti-Talfiq Verifier:** Memvalidasi setiap tag `[doc_id]` serta memisahkan atribusi mazhab dan nama kitab pada jawaban komparatif.
+4. **Log Audit, Feedback *Sesuai / Tidak Sesuai*, & Ekspor Dataset (`src/backend/hitl/store.py`):** Mencatat seluruh riwayat respons (`/ask` & `/ask/stream`) ke database SQLite atau PostgreSQL (Neon Postgres). Pengguna dapat menekan tombol **Sesuai** atau **Tidak Sesuai** langsung di UI Chat; laporan *Tidak Sesuai* otomatis mengeskalasi tiket HITL (`user_reported_mismatch`) ke halaman `/reviewer`, dan data dapat diunduh dalam format `.jsonl` atau `.csv` (`/audit/export`) untuk evaluasi lanjutan.
+5. **Frontend *Aurora Glassmorphism*, Chat History Lokal, & PWA (`src/frontend/`):** Streaming jawaban SSE (`/ask/stream`), Laci Rujukan & Sanad lengkap dengan *matan* Arab, halaman `/pustaka` (direktori 84 fasal) dan `/reviewer` (Antrean HITL + tab `Log Audit & Data Latih`), penyimpanan **Riwayat Percakapan** di `localStorage` perangkat (`wasilah_chat_sessions_v1`, maks 30 sesi, tanpa profil pribadi di server), serta dukungan **PWA lengkap** (`manifest.webmanifest`, `sw.js`, `offline.html`, ikon kitab-aurora).
 
 ---
 
-## 5. Struktur Repositori
+## 4. Stack Teknologi & Hasil Verifikasi
+
+* **Backend & AI/RAG:** Python, FastAPI, Pydantic, `rank-bm25`, `scikit-learn`, `numpy`, `httpx`, `psycopg[binary]` (`requirements.txt` ramping untuk Vercel serverless; `requirements-dev.txt` menambahkan `chromadb` dan `pytest` untuk pengembangan lokal).
+* **Frontend & PWA:** Next.js 15 (React 19), TypeScript, Tailwind CSS, Service Worker + Web App Manifest.
+* **Penyimpanan:** SQLite (pengembangan lokal atau fallback `/tmp/wasilah_hitl.db` pada serverless) dan PostgreSQL (Neon Postgres via `POSTGRES_URL` / `DATABASE_URL`).
+* **Deploy Produksi:** Satu proyek Vercel menggunakan **Vercel Services (Beta pada seluruh paket Vercel)** sesuai [vercel.json](vercel.json).
+
+**Hasil Evaluasi Reproducible (`experiments/run_eval.py`, `seed=42`, 84 dokumen, 85 pertanyaan [70 *in-domain*, 15 *out-of-domain / adversarial*], mode `hybrid`):**
+* `Recall@3`: `0.9464` | `Precision@3`: `0.8952` | `MRR`: `1.0000`
+* `In-Domain Answer Rate`: `1.0000` | `True Abstention Rate`: `1.0000` | `Abstention Accuracy`: `1.0000`
+* `Citation Faithfulness`: `1.0000` | `Mazhab Attribution`: `1.0000` | `Mean Latency`: `5.78 ms`
+* **Suite Pengujian Fungsional & Etika (`pytest -v`):** `41/41` lulus; build produksi Next.js (`npm run build`) lulus bersih untuk seluruh halaman.
+
+---
+
+## 5. Cara Menjalankan Secara Lokal
+
+### A. Backend (FastAPI + RAG + HITL/Audit Store)
+```bash
+# Dari root repositori wasilah-fiqh-ai
+python -m venv .venv
+# Windows PowerShell: .venv\Scripts\Activate.ps1
+# macOS/Linux: source .venv/bin/activate
+pip install -r requirements-dev.txt
+uvicorn src.backend.main:app --reload --port 8000
+```
+Dokumentasi interaktif Swagger UI tersedia di `http://localhost:8000/docs`.
+
+### B. Frontend (Next.js 15 + PWA)
+```bash
+cd src/frontend
+npm install
+npm run dev
+```
+Buka `http://localhost:3000`. Untuk menguji PWA (*manifest* dan *Service Worker*) dalam mode produksi lokal:
+```bash
+npm run build
+npm run start
+```
+
+### C. Menjalankan Pengujian & Benchmark Evaluasi
+```bash
+# Dari root repositori wasilah-fiqh-ai
+pytest -v
+python experiments/run_eval.py
+```
+
+### D. Deploy Full Vercel (Opsi B: Vercel Services Beta + Neon Postgres)
+Ikuti panduan lengkap di [docs/DEPLOY_VERCEL.md](docs/DEPLOY_VERCEL.md).
+
+---
+
+## 6. Struktur Repositori
 
 ```text
 wasilah-fiqh-ai/
-├── .github/                  # Template Issue & Pull Request + alur review
-├── docs/                     # Proposal, ledger dalil, AI transparency, & panduan Kanban
+├── docs/                     # Arsitektur, spesifikasi API, panduan deploy, dalil, & AI transparency
+├── data/
+│   ├── corpus/               # 84 dokumen fasal kitab & fatwa MUI terkurasi (curated)
+│   ├── corpus_seed/          # Korpus seed awal (fallback pengembangan)
+│   └── golden_eval/          # 85 pertanyaan benchmark reproducible (in-domain + OOD)
+├── experiments/              # Skrip benchmark (seed=42) & hasil metrik/grafik IEEE
 ├── src/
-│   ├── ethics_core/          # Guardrail syariah eksplisit (Wasilah, Abstention, Verifier)
-│   ├── backend/              # FastAPI, Hybrid RAG pipeline, & HITL Queue
-│   └── frontend/             # Aplikasi web Next.js + Tailwind CSS
-├── data/                     # Skema & korpus fatwa terkurasi + golden evaluation set
-├── experiments/              # Skrip benchmark reproducible (seed=42) & output grafik IEEE
-├── tests/
-│   ├── functional/           # Uji integrasi & API
-│   └── ethical_compliance/   # Uji otomatis kepatuhan etika syariah & anti-halusinasi
-├── paper/                    # Naskah ilmiah format IEEE (8–12 halaman)
-└── demo/                     # Storyboard video demo 1080p & Q&A defense playbook
+│   ├── ethics_core/          # Guardrail syariah eksplisit (Wasilah, Abstention, Verifier, HITL Policy)
+│   ├── backend/              # FastAPI, query_normalizer, Hybrid RAG, LLM/Fallback, HITL & Audit Store
+│   └── frontend/             # Aplikasi web Next.js 15 + Tailwind CSS + PWA + Chat History lokal
+├── tests/                    # Uji fungsional, ketahanan kueri, cakupan 84 fasal, audit loop, & etika
+├── requirements.txt          # Dependensi runtime ramping untuk Vercel Serverless
+├── requirements-dev.txt      # Dependensi pengembangan lokal (ChromaDB & pytest)
+└── vercel.json               # Konfigurasi Vercel Services Beta (frontend + backend /api/*)
 ```
 
 ---
 
-## 6. Alur Kerja & Integritas Akademik
+## 7. Alur Kerja & Integritas Akademik
 
 * **Kanban Workflow:** Lihat [docs/KANBAN_WORKFLOW.md](docs/KANBAN_WORKFLOW.md) untuk aturan kolom, *WIP limit*, dan syarat label `sharia-verified`.
-* **Prinsip *Al-Shidq* & Transparansi AI:** Seluruh rujukan dalil wajib tercatat di [docs/sharia_references.md](docs/sharia_references.md) dan setiap penggunaan AI generatif wajib dicatat secara terbuka di [docs/TRANSPARENCY.md](docs/TRANSPARENCY.md) sesuai ketentuan integritas akademik tugas besar.
+* **Prinsip *Al-Shidq* & Transparansi AI:** Seluruh rujukan dalil tercatat di [docs/sharia_references.md](docs/sharia_references.md) dan setiap penggunaan AI generatif beserta hasil verifikasi manusia tercatat terbuka di [docs/TRANSPARENCY.md](docs/TRANSPARENCY.md).

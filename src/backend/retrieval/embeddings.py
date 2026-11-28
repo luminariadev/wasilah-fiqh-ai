@@ -6,8 +6,18 @@ import os
 from typing import Any, Dict, List
 
 import numpy as np
-from chromadb.api.types import Documents, EmbeddingFunction, Embeddings, Space
 from sklearn.feature_extraction.text import HashingVectorizer
+
+try:
+    from chromadb.api.types import Documents, EmbeddingFunction, Embeddings, Space
+except Exception:  # pragma: no cover - optional fallback when chromadb is omitted in serverless
+    Documents = List[str]  # type: ignore[misc,assignment]
+    Embeddings = List[Any]  # type: ignore[misc,assignment]
+    Space = str  # type: ignore[misc,assignment]
+
+    class EmbeddingFunction:  # type: ignore[no-redef]
+        def __class_getitem__(cls, _item: Any) -> Any:
+            return cls
 
 
 class HashingDenseEmbeddingFunction(EmbeddingFunction[Documents]):

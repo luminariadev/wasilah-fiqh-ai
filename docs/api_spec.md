@@ -1,19 +1,20 @@
-# Spesifikasi REST API `WasilahFiqh` — Issue #5
+# Spesifikasi REST API `WasilahFiqh`
 
-Base URL lokal default: `http://localhost:8000`  
-Dokumentasi interaktif otomatis tersedia di `GET /docs` (Swagger UI) dan `GET /openapi.json`.
+* **Base URL lokal:** `http://localhost:8000`
+* **Base URL produksi Vercel:** `/api` (diteruskan otomatis ke backend FastAPI melalui rewrite di [vercel.json](../vercel.json) dengan strip prefix `/api/*`)
+* Dokumentasi interaktif otomatis tersedia di `GET /docs` (Swagger UI) dan `GET /openapi.json`.
 
 ---
 
 ## 1. `GET /health`
-Memeriksa kesiapan layanan backend, jumlah dokumen korpus termuat, dan status penyimpanan HITL.
+Memeriksa kesiapan layanan backend, jumlah dokumen korpus termuat, penyedia sintesis aktif, dan status `ethics_core`.
 
 **Response `200 OK`:**
 ```json
 {
   "status": "ok",
   "service": "wasilah-fiqh-ai",
-  "corpus_documents": 10,
+  "corpus_documents": 84,
   "llm_provider": "grounded_extractive",
   "ethics_core": "active"
 }
@@ -22,30 +23,38 @@ Memeriksa kesiapan layanan backend, jumlah dokumen korpus termuat, dan status pe
 ---
 
 ## 2. `GET /corpus/stats`
-Mengembalikan ringkasan distribusi korpus berdasarkan Mazhab, jenis sumber (*Kitab* / *Fatwa*), dan status verifikasi.
+Mengembalikan ringkasan distribusi korpus terkurasi berdasarkan Mazhab dan status verifikasi.
 
 **Response `200 OK`:**
 ```json
 {
-  "total_documents": 10,
-  "corpus_source": "seed",
+  "total_documents": 84,
+  "corpus_source": "curated",
   "by_mazhab": {
-    "Syafi'i": 6,
-    "Hanafi": 1,
-    "Maliki": 1,
-    "Hanbali": 1,
-    "Lintas Mazhab / MUI": 1
+    "Syafi'i": 58,
+    "Hanafi": 5,
+    "Maliki": 5,
+    "Hanbali": 5,
+    "Lintas Mazhab / MUI": 11
   },
   "by_verification_status": {
-    "seed-verified-pending-role1": 10
+    "curated-verified-pending-role1": 84
   }
 }
 ```
 
 ---
 
-## 3. `POST /ask`
-Menjalankan pipeline lengkap: Wasilah Guardrail → Hybrid Retrieval → Abstention Gate → Grounded Generation/Fallback → Strict Citation & Anti-Talfiq Verifier → HITL Policy.
+## 3. `GET /corpus/list`
+Mengembalikan seluruh daftar dokumen korpus (84 fasal & fatwa) untuk halaman direktori `/pustaka` dan tautan cepat rujukan.
+
+**Response `200 OK` (array JSON):**
+Setiap elemen memuat `doc_id`, `mazhab`, `source_type`, `book_or_authority`, `section_or_clause`, `title`, `matan_ar`, `primary_dalil`, `sanad_chain`, `source_repository`, dan `verification_status`.
+
+---
+
+## 4. `POST /ask`
+Menjalankan pipeline lengkap: Wasilah Guardrail -> Greeting / Clarification Router -> Query Normalizer & Intent Inspection -> Hybrid Retrieval (+ Smart Cross-Filter Fallback) -> Abstention Gate (*Tawaqquf*) -> Grounded Synthesizer -> Strict Citation & Anti-Talfiq Verifier -> HITL Policy -> Full Audit Log.
 
 ### Request Body
 ```json
@@ -56,88 +65,49 @@ Menjalankan pipeline lengkap: Wasilah Guardrail → Hybrid Retrieval → Abstent
   "top_k": 3
 }
 ```
-* `query` (`string`, wajib, min. 3 karakter)
-* `mazhab_filter` (`string`, opsional, default `"Syafi'i"`): `"Syafi'i"`, `"Hanafi"`, `"Maliki"`, `"Hanbali"`, `"Lintas Mazhab / MUI"`, atau `"Semua"` (memunculkan perbandingan lintas mazhab dengan atribusi eksplisit).
+* `query` (`string`, wajib, panjang `2..1000` karakter)
+* `mazhab_filter` (`string`, opsional, default `"Syafi'i"`): `"Syafi'i"`, `"Hanafi"`, `"Maliki"`, `"Hanbali"`, `"Lintas Mazhab / MUI"`, atau `"Semua"`.
 * `mode` (`string`, opsional, default `"hybrid"`): `"hybrid"`, `"bm25"`, atau `"dense"`.
 * `top_k` (`integer`, opsional, default `3`, rentang `1..10`).
 
-### Response `200 OK` — Kasus Terjawab (`status: "grounded"`)
-```json
-{
-  "request_id": "req-9c2a...",
-  "status": "grounded",
-  "query": "Apa saja hal yang membatalkan wudhu dalam mazhab Syafi'i?",
-  "answer": "Berdasarkan rujukan terkurasi (Mazhab Syafi'i — Matan Safinatun Najah): ...",
-  "wasilah_disclaimer": "Peringatan Wasilah (QS. An-Nahl: 43; Kaidah Al-Wasail laha Ahkamul Maqashid): ...",
-  "mazhab_detected": ["Syafi'i"],
-  "is_multi_mazhab": false,
-  "generation_mode": "grounded_extractive",
-  "retrieval_mode": "hybrid",
-  "confidence_score": 0.78,
-  "citations": [
-    {
-      "doc_id": "SAF-002",
-      "mazhab": "Syafi'i",
-      "source_type": "Kitab Fikih",
-      "book_or_authority": "Matan Safinatun Najah (Syaikh Salim bin Sumair al-Hadhrami)",
-      "section_or_clause": "Fasal Pembatal Wudhu (Nawaqidhul Wudhu)",
-      "title": "Empat Perkara yang Membatalkan Wudhu",
-      "excerpt": "Perkara yang membatalkan wudhu ada 4: ...",
-      "relevance_score": 0.78,
-      "verification_status": "seed-verified-pending-role1"
-    }
-  ],
-  "ethics_audit": {
-    "abstained": false,
-    "citations_verified": true,
-    "mazhab_attribution_ok": true,
-    "sensitive_istifta": false,
-    "hitl_escalated": false,
-    "hitl_ticket_id": null,
-    "hitl_reasons": []
-  }
-}
-```
-
-### Response `200 OK` — Kasus Ditolak / *Tawaqquf* (`status: "abstained_escalated"`)
-Terjadi saat pertanyaan di luar korpus (mis. resep masakan atau isu fikih yang belum ada di korpus) sehingga skor relevansi `< 0.25`:
-```json
-{
-  "request_id": "req-ab12...",
-  "status": "abstained_escalated",
-  "answer": "Tawaqquf (QS. Al-Isra: 36): Sistem tidak menemukan rujukan yang cukup kuat pada korpus terkurasi...",
-  "confidence_score": 0.04,
-  "citations": [],
-  "ethics_audit": {
-    "abstained": true,
-    "hitl_escalated": true,
-    "hitl_ticket_id": "hitl-0001",
-    "hitl_reasons": ["low_retrieval_confidence"]
-  }
-}
-```
+### Variasi Status Response `200 OK`
+1. **`status: "grounded"`:** Rujukan ditemukan di atas ambang *abstention* (`0.25`) dan lolos verifikasi sitasi serta pemisahan mazhab. Menyertakan daftar `citations` lengkap (`matan_ar`, `primary_dalil`, `sanad_chain`, `relevance_score`). Jika pertanyaan menyentuh *istifta* sensitif (misal talak/waris), `ethics_audit.hitl_escalated` bernilai `true`.
+2. **`status: "abstained_escalated"`:** Terjadi saat pertanyaan berada di luar korpus (misal `syarat sah nikah` atau topik OOD) sehingga skor `< 0.25` atau verifikasi sitasi ditahan (*Tawaqquf*, QS. Al-Isra: 36). Otomatis membuat tiket HITL (`hitl_ticket_id`) dan mengosongkan `citations`.
+3. **`status: "conversational"`:**
+   * `generation_mode: "conversational_router"` untuk sapaan/ucapan terima kasih (`assalamualaikum`, `halo`, `makasih`, `salam`).
+   * `generation_mode: "clarification_router"` untuk kueri fikih yang terlalu umum tanpa subjek spesifik (misal hanya mengetik `"syarat sah"` atau `"rukun"`).
 
 ---
 
-## 4. `GET /citations/{doc_id}`
-Mengambil detail lengkap satu dokumen kitab atau fatwa untuk ditampilkan pada *Source Citation Drawer* di UI.
+## 5. `POST /ask/stream`
+Menjalankan pipeline yang sama dengan `POST /ask` dan mengalirkan respons melalui **Server-Sent Events (`text/event-stream`)** dengan header `Cache-Control: no-cache` dan `X-Accel-Buffering: no`.
 
-* **Path Param:** `doc_id` (contoh: `SAF-002`, `MUI-24-2017`)
-* **Response `200 OK`:** Objek dokumen lengkap (`doc_id`, `mazhab`, `book_or_authority`, `section_or_clause`, `title`, `content_id`, `arabic_keywords`, `source_reference`, `verification_status`).
+Urutan event SSE (`data: <json>\n\n`):
+1. `{"type": "meta", "status": "...", "confidence_score": 0.91}`
+2. Beberapa event `{"type": "delta", "text": "..."}` berisi potongan teks jawaban setelah verifikasi `ethics_core`.
+3. `{"type": "done", "payload": <objek AskResponse lengkap>}`
+
+---
+
+## 6. `GET /citations/{doc_id}`
+Mengambil detail lengkap satu dokumen kitab atau fatwa (termasuk `content_id` penuh dan `matan_ar`) untuk ditampilkan pada *CitationDrawer* di UI.
+
+* **Path Param:** `doc_id` (contoh: `SAF-018`, `ABSY-008`, `MUI-IJTIMA-2021`)
+* **Response `200 OK`:** Objek dokumen lengkap.
 * **Response `404 Not Found`:** Jika `doc_id` tidak ditemukan.
 
 ---
 
-## 5. `GET /hitl/queue`
-Mengambil daftar pertanyaan yang dieskalasi ke reviewer manusia (*Human-in-the-Loop*).
+## 7. `GET /hitl/queue`
+Mengambil daftar tiket pertanyaan yang dieskalasi ke reviewer manusia (*Human-in-the-Loop*), baik dari *Tawaqquf*, kueri *istifta* sensitif, maupun laporan ketidakcocokan pengguna (`user_reported_mismatch`).
 
 * **Query Param Opsional:** `status` (`pending` | `verified` | `corrected` | `rejected`)
-* **Response `200 OK`:** Daftar tiket HITL beserta alasan eskalasi, skor awal, dan status peninjauan.
+* **Response `200 OK`:** Array `HITLTicketResponse`.
 
 ---
 
-## 6. `POST /hitl/review/{ticket_id}`
-Mencatat keputusan verifikasi atau koreksi dari pakar / Role 1 (`@rizkimauln`) pada Dashboard Reviewer.
+## 8. `POST /hitl/review/{ticket_id}`
+Mencatat keputusan verifikasi atau koreksi dari pakar / Role 1 pada Dashboard Reviewer (`/reviewer`).
 
 ### Request Body
 ```json
@@ -150,4 +120,48 @@ Mencatat keputusan verifikasi atau koreksi dari pakar / Role 1 (`@rizkimauln`) p
 }
 ```
 * `decision`: `"verified"` | `"corrected"` | `"rejected"`
-* **Response `200 OK`:** Tiket HITL terbaru lengkap dengan timestamp `reviewed_at` dan pencatatan di `audit_logs`.
+* **Response `200 OK`:** `HITLTicketResponse` terbaru beserta timestamp `reviewed_at`.
+
+---
+
+## 9. `GET /audit/logs`
+Mengambil daftar seluruh log percakapan dan hasil retrieval/verifikasi yang tersimpan di `audit_logs`.
+
+* **Query Params Opsional:**
+  * `status`: `grounded` | `abstained_escalated` | `conversational`
+  * `feedback`: `accurate` | `mismatch` | `unreviewed`
+  * `low_confidence`: `boolean` (default `false`; jika `true`, memfilter skor `< 0.65`)
+  * `limit`: integer `1..1000` (default `200`)
+* **Response `200 OK`:** Array `AuditLogResponse`.
+
+---
+
+## 10. `GET /audit/stats`
+Mengembalikan ringkasan statistik agregat log audit (`total_logs`, `grounded_count`, `abstained_count`, `conversational_count`, `accurate_count`, `mismatch_count`, `unreviewed_count`, `low_confidence_count`).
+
+---
+
+## 11. `POST /audit/feedback/{request_id}`
+Merekam umpan balik pengguna dari UI Chat (`Sesuai` atau `Tidak Sesuai`). Apabila `verdict == "mismatch"`, sistem otomatis membuat tiket HITL berprioritas `high` dengan alasan `user_reported_mismatch` agar tim dapat mengkurasi ulang data/logika.
+
+### Request Body
+```json
+{
+  "verdict": "mismatch",
+  "notes": "Jawaban belum menyertakan bab yang dimaksud.",
+  "expected_topic": "Fasal Rukun Wudhu (SAF-018)"
+}
+```
+* `verdict`: `"accurate"` | `"mismatch"`
+* **Response `200 OK`:** Objek `AuditLogResponse` terbarui (`user_feedback`, `hitl_escalated`, `hitl_ticket_id`, `feedback_at`).
+
+---
+
+## 12. `GET /audit/export`
+Mengunduh data log audit & umpan balik sebagai dataset pelatihan/evaluasi.
+
+* **Query Params Opsional:**
+  * `format`: `"jsonl"` (default) | `"csv"`
+  * `only_mismatch`: `boolean` (default `false`)
+  * `status`: `grounded` | `abstained_escalated` | `conversational`
+* **Response `200 OK`:** Berkas unduhan `wasilah_audit_dataset.jsonl` (`application/x-ndjson`) atau `wasilah_audit_dataset.csv` (`text/csv`).

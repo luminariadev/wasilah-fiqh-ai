@@ -43,3 +43,6 @@ Thumbs.db
 !.vscode/extensions.json
 .idea/
 *.log
+
+# Vercel
+.vercel
