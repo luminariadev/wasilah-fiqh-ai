@@ -14,9 +14,9 @@ def retriever() -> HybridRetriever:
 
 def test_corpus_loads_curated_multi_kitab_and_four_mazhabs(retriever: HybridRetriever) -> None:
     stats = retriever.stats()
-    assert stats["total_documents"] == 28
+    assert stats["total_documents"] == 35
     assert stats["corpus_source"] == "curated"
-    assert stats["by_mazhab"]["Syafi'i"] == 15
+    assert stats["by_mazhab"]["Syafi'i"] == 22
     assert stats["by_mazhab"]["Hanafi"] == 3
     assert stats["by_mazhab"]["Maliki"] == 3
     assert stats["by_mazhab"]["Hanbali"] == 3
@@ -31,11 +31,24 @@ def test_syafii_wudhu_retrieval_all_modes(retriever: HybridRetriever, mode: str)
         mode=mode,  # type: ignore[arg-type]
         mazhab_filter="Syafi'i",
     )
-    assert len(results) == 3
+    assert 1 <= len(results) <= 3
     assert all(c.mazhab == "Syafi'i" for c in results)
     top_ids = {c.doc_id for c in results[:2]}
     assert "SAF-002" in top_ids or "SAF-004" in top_ids
     assert results[0].relevance_score >= 0.35
+
+
+def test_syarat_sah_solat_regression_no_muamalah_pollution(retriever: HybridRetriever) -> None:
+    results = retriever.retrieve(
+        query="syarat sah solat",
+        top_k=3,
+        mode="hybrid",
+        mazhab_filter="Syafi'i",
+    )
+    assert len(results) >= 1
+    assert results[0].doc_id == "SAF-005"
+    assert results[0].relevance_score >= 0.60
+    assert all(c.doc_id != "ABSY-001" for c in results)
 
 
 def test_four_mazhab_comparative_retrieval(retriever: HybridRetriever) -> None:

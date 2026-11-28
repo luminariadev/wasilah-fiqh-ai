@@ -40,7 +40,7 @@ class EthicsAuditSummary(BaseModel):
 
 class AskResponse(BaseModel):
     request_id: str
-    status: Literal["grounded", "abstained_escalated"]
+    status: Literal["grounded", "abstained_escalated", "conversational"]
     query: str
     answer: str
     wasilah_disclaimer: str

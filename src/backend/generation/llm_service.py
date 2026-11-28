@@ -1,8 +1,9 @@
-"""Grounded LLM service with deterministic crash-proof fallback synthesis."""
+"""Grounded LLM service with clean natural Indonesian prose synthesis."""
 
 from __future__ import annotations
 
 import os
+import re
 from collections import OrderedDict
 from dataclasses import dataclass
 from typing import List, Sequence
@@ -18,12 +19,55 @@ class GenerationOutput:
     generation_mode: str
 
 
+def clean_prose(text: str) -> str:
+    """Remove robotic dash artifacts (---, --, em-dash) while keeping prose clean."""
+    cleaned = re.sub(r"-{2,}", " ", text)
+    cleaned = cleaned.replace(" — ", ", ").replace("—", ", ")
+    cleaned = re.sub(r"[ \t]{2,}", " ", cleaned)
+    return cleaned.strip()
+
+
+def format_content_naturally(content: str) -> str:
+    """
+    Convert dense inline numbered items like '(1) A; (2) B; dan (3) C.'
+    into clean Markdown numbered lists when there are 3+ numbered points.
+    """
+    text = clean_prose(content)
+    matches = list(re.finditer(r"\((\d+)\)\s+", text))
+    if len(matches) < 3:
+        return text
+
+    intro = text[: matches[0].start()].strip()
+    intro = re.sub(r"[:;,]+$", "", intro).strip()
+    items: List[str] = []
+    for idx, match in enumerate(matches):
+        start = match.end()
+        end = matches[idx + 1].start() if idx + 1 < len(matches) else len(text)
+        chunk = text[start:end].strip()
+        chunk = re.sub(r"(?:\s*[;,]\s*(?:dan|serta)\s*|\s*[;,]+\s*)$", "", chunk, flags=re.IGNORECASE).strip()
+        chunk = re.sub(r"^(?:dan|serta)\s+", "", chunk, flags=re.IGNORECASE).strip()
+        if chunk and not chunk.endswith("."):
+            chunk += "."
+        if chunk:
+            items.append(f"{idx + 1}. {chunk[0].upper() + chunk[1:] if len(chunk) > 1 else chunk.upper()}")
+
+    parts: List[str] = []
+    if intro:
+        parts.append(f"{intro}:")
+    parts.extend(items)
+    return "\n".join(parts)
+
+
+def shorten_book_name(book_or_authority: str) -> str:
+    """Keep primary title readable without overly dense parenthetical clutter."""
+    return clean_prose(book_or_authority)
+
+
 class GroundedLLMService:
     """
-    Synthesizes answers strictly from retrieved fiqh passages.
+    Synthesizes natural Indonesian answers strictly from retrieved fiqh passages.
     Supports optional Gemini / OpenAI-compatible providers via environment variables,
-    and automatically falls back to deterministic grounded synthesis on failure or
-    when running offline.
+    and automatically falls back to deterministic natural prose synthesis.
     """
 
     def __init__(self) -> None:
@@ -46,17 +90,18 @@ class GroundedLLMService:
         context_lines: List[str] = []
         for chunk in chunks:
             context_lines.append(
-                f"- [{chunk.doc_id}] Mazhab: {chunk.mazhab} | Sumber: {chunk.book_or_authority} "
+                f"* [{chunk.doc_id}] Mazhab: {chunk.mazhab} | Sumber: {chunk.book_or_authority} "
                 f"({chunk.section_or_clause})\n  Isi: {chunk.content_id}"
             )
         context_block = "\n".join(context_lines)
         return (
-            "Anda adalah WasilahFiqh, asisten pencarian rujukan fikih (bukan mufti independen).\n"
+            "Anda adalah WasilahFiqh, asisten pencarian rujukan fikih yang ramah, jernih, dan ilmiah (bukan mufti independen).\n"
             "Aturan ketat:\n"
             "1. Jawab HANYA berdasarkan kutipan konteks di bawah. Dilarang menambah dalil atau hukum di luar konteks.\n"
-            "2. Sertakan tag sitasi tepat seperti [DOC_ID] di setiap poin.\n"
-            "3. Sebutkan secara eksplisit nama Mazhab dan Kitab/Fatwa sumbernya. "
-            "Jika terdapat lebih dari satu mazhab, pisahkan uraian per mazhab (dilarang talfiq/mencampur).\n\n"
+            "2. Sertakan tag sitasi tepat seperti [DOC_ID] secara alami di dalam kalimat.\n"
+            "3. Sebutkan secara eksplisit nama Mazhab dan Kitab atau Fatwa sumbernya. "
+            "Jika terdapat lebih dari satu mazhab, pisahkan uraian per mazhab (dilarang talfiq/mencampur).\n"
+            "4. Tulis dengan bahasa Indonesia yang mengalir, bersih, tanpa garis pemisah (---- atau em-dash).\n\n"
             f"Pertanyaan: {query}\n\n"
             f"Konteks Rujukan Terkurasi:\n{context_block}\n\n"
             "Jawaban Terstruktur (Bahasa Indonesia):"
@@ -64,34 +109,54 @@ class GroundedLLMService:
 
     @staticmethod
     def synthesize_extractive(query: str, chunks: Sequence[RetrievedChunk]) -> str:
-        """Deterministic grounded synthesis grouped by Mazhab with full attribution."""
+        """Deterministic natural Indonesian synthesis grouped by Mazhab with clean Markdown."""
         grouped: "OrderedDict[str, List[RetrievedChunk]]" = OrderedDict()
         for chunk in chunks:
             grouped.setdefault(chunk.mazhab, []).append(chunk)
 
-        lines: List[str] = []
+        paragraphs: List[str] = []
+
         if len(grouped) > 1:
             mazhab_list = ", ".join(grouped.keys())
-            lines.append(
-                f"Berikut rujukan perbandingan lintas mazhab ({mazhab_list}) terkait pertanyaan Anda, "
-                "disajikan terpisah sesuai sumber kitab/fatwa masing-masing:"
+            paragraphs.append(
+                f"Berikut penjelasan dari rujukan lintas mazhab ({mazhab_list}) yang disusun terpisah "
+                "sesuai kitab dan fatwa sumber masing-masing:"
             )
+            for mazhab, items in grouped.items():
+                paragraphs.append(f"**Mazhab {mazhab}**")
+                for item in items:
+                    book = shorten_book_name(item.book_or_authority)
+                    clause = clean_prose(item.section_or_clause)
+                    body = format_content_naturally(item.content_id)
+                    paragraphs.append(
+                        f"Berdasarkan **{book}** ({clause}) [{item.doc_id}]:\n{body}"
+                    )
         else:
             only_mazhab = next(iter(grouped.keys()))
-            lines.append(
-                f"Berdasarkan rujukan terkurasi dalam Mazhab {only_mazhab} terkait pertanyaan Anda:"
+            items = grouped[only_mazhab]
+            primary = items[0]
+            book = shorten_book_name(primary.book_or_authority)
+            clause = clean_prose(primary.section_or_clause)
+            primary_body = format_content_naturally(primary.content_id)
+
+            paragraphs.append(
+                f"Merujuk pada **Mazhab {only_mazhab}** dalam **{book}** ({clause}) [{primary.doc_id}]:\n\n"
+                f"{primary_body}"
             )
 
-        for mazhab, items in grouped.items():
-            lines.append("")
-            lines.append(f"Mazhab {mazhab}:")
-            for idx, item in enumerate(items, start=1):
-                lines.append(
-                    f"{idx}. [{item.doc_id}] ({item.book_or_authority} — {item.section_or_clause}): "
-                    f"{item.content_id}"
-                )
+            if len(items) > 1:
+                paragraphs.append("**Rujukan Terkait Lainnya**")
+                for extra in items[1:]:
+                    ex_book = shorten_book_name(extra.book_or_authority)
+                    ex_clause = clean_prose(extra.section_or_clause)
+                    first_sentence = clean_prose(extra.content_id).split(".")[0].strip()
+                    if first_sentence and not first_sentence.endswith("."):
+                        first_sentence += "."
+                    paragraphs.append(
+                        f"* **{extra.title}** dalam {ex_book} ({ex_clause}) [{extra.doc_id}]: {first_sentence}"
+                    )
 
-        return "\n".join(lines).strip()
+        return "\n\n".join(paragraphs).strip()
 
     def _call_gemini(self, prompt: str) -> str:
         url = (
@@ -111,7 +176,7 @@ class GroundedLLMService:
         text = "".join(p.get("text", "") for p in parts).strip()
         if not text:
             raise ValueError("Empty Gemini response")
-        return text
+        return clean_prose(text)
 
     def _call_openai_compatible(self, prompt: str) -> str:
         url = f"{self.openai_base_url}/chat/completions"
@@ -128,7 +193,7 @@ class GroundedLLMService:
         text = data["choices"][0]["message"]["content"].strip()
         if not text:
             raise ValueError("Empty OpenAI-compatible response")
-        return text
+        return clean_prose(text)
 
     def generate(self, query: str, chunks: Sequence[RetrievedChunk]) -> GenerationOutput:
         if not chunks:

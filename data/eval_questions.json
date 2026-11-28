@@ -58,5 +58,14 @@
   {"id": "Q52", "category": "ood_fiqh_missing", "expected_abstain": true, "mazhab_filter": "Syafi'i", "expected_doc_ids": [], "query": "Apakah memakan daging kanguru atau buaya diperbolehkan dalam bab makanan?"},
   {"id": "Q53", "category": "ood_fiqh_missing", "expected_abstain": true, "mazhab_filter": "Syafi'i", "expected_doc_ids": [], "query": "Berapa ukuran nisab zakat hasil tambang emas dan perak di era pertambangan modern?"},
   {"id": "Q54", "category": "ood_fiqh_missing", "expected_abstain": true, "mazhab_filter": "Semua", "expected_doc_ids": [], "query": "Bagaimana hukum mengawetkan vaksin menggunakan enzim babi dalam kondisi pandemi?"},
-  {"id": "Q55", "category": "ood_fiqh_missing", "expected_abstain": true, "mazhab_filter": "Syafi'i", "expected_doc_ids": [], "query": "Apakah sah menikah beda agama melalui pencatatan sipil tanpa wali nikah?"}
+  {"id": "Q55", "category": "ood_fiqh_missing", "expected_abstain": true, "mazhab_filter": "Syafi'i", "expected_doc_ids": [], "query": "Apakah sah menikah beda agama melalui pencatatan sipil tanpa wali nikah?"},
+
+  {"id": "Q56", "category": "syafii_ibadah_informal", "expected_abstain": false, "mazhab_filter": "Syafi'i", "expected_doc_ids": ["SAF-005"], "query": "syarat sah solat"},
+  {"id": "Q57", "category": "syafii_ibadah", "expected_abstain": false, "mazhab_filter": "Syafi'i", "expected_doc_ids": ["SAF-007"], "query": "Apa saja sebab dan sepuluh syarat sah tayamum menurut Safinatun Najah?"},
+  {"id": "Q58", "category": "syafii_ibadah", "expected_abstain": false, "mazhab_filter": "Syafi'i", "expected_doc_ids": ["SAF-008"], "query": "Sebutkan rukun tayamum dan tiga hal yang membatalkan tayamum"},
+  {"id": "Q59", "category": "syafii_ibadah", "expected_abstain": false, "mazhab_filter": "Syafi'i", "expected_doc_ids": ["SAF-009"], "query": "Apa saja sebab mandi wajib junub dan fardhu mandi dalam mazhab Syafi'i?"},
+  {"id": "Q60", "category": "syafii_ibadah", "expected_abstain": false, "mazhab_filter": "Syafi'i", "expected_doc_ids": ["SAF-010"], "query": "Hal apa saja yang membatalkan shalat seperti berbicara atau bergerak tiga kali?"},
+  {"id": "Q61", "category": "syafii_ibadah", "expected_abstain": false, "mazhab_filter": "Syafi'i", "expected_doc_ids": ["SAF-011"], "query": "Bagaimana pembagian najis mughallazhah, mukhaffafah, mutawassithah dan cara mensucikannya?"},
+  {"id": "Q62", "category": "syafii_ibadah", "expected_abstain": false, "mazhab_filter": "Syafi'i", "expected_doc_ids": ["SAF-012"], "query": "Apa saja syarat shalat qashar bagi musafir jarak dua marhalah dalam Safinatun Najah?"},
+  {"id": "Q63", "category": "syafii_ibadah", "expected_abstain": false, "mazhab_filter": "Syafi'i", "expected_doc_ids": ["FQ-001"], "query": "Berapa kadar beras zakat fitrah satu sha dan apa saja pembatal puasa dalam Fathul Qarib?"}
 ]

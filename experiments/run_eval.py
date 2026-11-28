@@ -232,11 +232,13 @@ def main() -> None:
 
     chart_path = write_chart(results, out_dir)
 
+    in_n = sum(1 for q in questions if not q["expected_abstain"])
+    ood_n = sum(1 for q in questions if q["expected_abstain"])
     md_lines = [
         "# Hasil Evaluasi Reproducible WasilahFiqh (`seed=42`)",
         "",
         f"- **Total Dokumen Korpus:** {retriever.stats()['total_documents']} (`{retriever.stats()['corpus_source']}`)",
-        f"- **Total Pertanyaan Uji:** {len(questions)} (40 *in-domain*, 15 *out-of-domain / adversarial*)",
+        f"- **Total Pertanyaan Uji:** {len(questions)} ({in_n} *in-domain*, {ood_n} *out-of-domain / adversarial*)",
         f"- **Abstention Threshold:** `{ABSTENTION_THRESHOLD}` | **Top-K:** `{TOP_K}`",
         "",
         "| Mode | Recall@3 | Precision@3 | MRR | In-Domain Answer | True Abstention | Abstention Acc | Citation Faith. | Mazhab Attr. | Mean Latency (ms) |",

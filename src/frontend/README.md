@@ -1,10 +1,14 @@
-# `src/frontend/` — Antarmuka Web Next.js + Tailwind CSS
+# `src/frontend/` — Antarmuka Web Next.js + Aurora Glassmorphism
 
-Direktori aplikasi web interaktif **WasilahFiqh** berbasis **Next.js (App Router) + TypeScript + Tailwind CSS**.
+Aplikasi web interaktif **WasilahFiqh** berbasis **Next.js (App Router) + TypeScript + Tailwind CSS**, mengadaptasi desain *Soft Pastel Glassmorphism & Aurora Mesh* yang disesuaikan khusus untuk penelusuran fikih bersanad.
 
 ## Halaman & Fitur
-1. **Asisten Pencarian Fikih (`/`):** Antarmuka tanya-jawab dengan banner prinsip *wasilah*, filter fokus mazhab (*Syafi'i Utama*, *Semua 4 Mazhab + MUI*, Hanafi, Maliki, Hanbali, MUI), pilihan mode *retrieval* (Hybrid/BM25/Dense), indikator kepatuhan `ethics_core`, dan panel bukti kutipan lengkap dengan **Dalil Utama** serta **Rantai Sanad Keilmuan**.
-2. **Dashboard Reviewer HITL (`/reviewer`):** Daftar antrean pertanyaan eskalasi (*Tawaqquf* / *istifta sensitif*) beserta formulir verifikasi/koreksi untuk pakar atau Role 1.
+1. **Smart Chat Fikih (`/`):**
+   - Tampilan awal dengan *iridescent AI orb*, sapaan hangat, dan 4 kartu topik fikih siap klik.
+   - Percakapan multi-giliran (*multi-turn chat*) dengan *progressive streaming* (`POST /ask/stream`) seperti asisten AI modern.
+   - Tombol *Salin*, badge status verifikasi etika, serta *drawer* **Rujukan & Sanad** yang menampilkan kitab/fatwa, dalil utama, dan rantai sanad keilmuan.
+2. **Dashboard Reviewer HITL (`/reviewer`):** Antrean tinjauan pertanyaan *Tawaqquf* atau *istifta sensitif* dengan formulir keputusan pakar.
+3. **Pustaka Kitab & Fatwa (Modal di Sidebar):** Menampilkan seluruh 35 dokumen rujukan bersanad dengan filter per mazhab.
 
 ## Menjalankan Secara Lokal
 ```powershell

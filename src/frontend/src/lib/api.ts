@@ -37,7 +37,7 @@ export interface EthicsAuditSummary {
 
 export interface AskResponse {
   request_id: string;
-  status: "grounded" | "abstained_escalated";
+  status: "grounded" | "abstained_escalated" | "conversational";
   query: string;
   answer: string;
   wasilah_disclaimer: string;
@@ -63,6 +63,19 @@ export interface CorpusStatsResponse {
   corpus_source: string;
   by_mazhab: Record<string, number>;
   by_verification_status: Record<string, number>;
+}
+
+export interface CorpusListItem {
+  doc_id: string;
+  mazhab: string;
+  source_type: string;
+  book_or_authority: string;
+  section_or_clause: string;
+  title: string;
+  primary_dalil: string;
+  sanad_chain: string;
+  source_repository: string;
+  verification_status: string;
 }
 
 export interface HITLTicket {
@@ -116,11 +129,69 @@ export function getCorpusStats(): Promise<CorpusStatsResponse> {
   return fetchJson<CorpusStatsResponse>("/corpus/stats");
 }
 
+export function getCorpusList(): Promise<CorpusListItem[]> {
+  return fetchJson<CorpusListItem[]>("/corpus/list");
+}
+
 export function askWasilah(payload: AskRequest): Promise<AskResponse> {
   return fetchJson<AskResponse>("/ask", {
     method: "POST",
     body: JSON.stringify(payload),
   });
+}
+
+export async function streamAskWasilah(
+  payload: AskRequest,
+  onDelta: (chunk: string) => void,
+  onDone: (finalPayload: AskResponse) => void
+): Promise<void> {
+  const res = await fetch(`${API_BASE_URL}/ask/stream`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(payload),
+    cache: "no-store",
+  });
+
+  if (!res.ok || !res.body) {
+    const fallback = await askWasilah(payload);
+    onDone(fallback);
+    return;
+  }
+
+  const reader = res.body.getReader();
+  const decoder = new TextDecoder("utf-8");
+  let buffer = "";
+  let gotDone = false;
+
+  while (true) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    buffer += decoder.decode(value, { stream: true });
+
+    const parts = buffer.split("\n\n");
+    buffer = parts.pop() || "";
+
+    for (const block of parts) {
+      const lines = block.split("\n");
+      for (const line of lines) {
+        if (!line.startsWith("data: ")) continue;
+        const jsonStr = line.slice(6).trim();
+        if (!jsonStr) continue;
+        const evt = JSON.parse(jsonStr);
+        if (evt.type === "delta" && typeof evt.text === "string") {
+          onDelta(evt.text);
+        } else if (evt.type === "done" && evt.payload) {
+          gotDone = true;
+          onDone(evt.payload as AskResponse);
+        }
+      }
+    }
+  }
+
+  if (!gotDone) {
+    const fallback = await askWasilah(payload);
+    onDone(fallback);
+  }
 }
 
 export function getHitlQueue(status?: string): Promise<HITLTicket[]> {

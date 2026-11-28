@@ -2,13 +2,17 @@
 
 from __future__ import annotations
 
+import asyncio
+import json
 import os
+import re
 import uuid
 from pathlib import Path
-from typing import List, Optional
+from typing import AsyncGenerator, List, Optional
 
 from fastapi import FastAPI, HTTPException, Query
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import StreamingResponse
 
 from src.backend.generation.llm_service import GroundedLLMService
 from src.backend.hitl.store import HITLStore
@@ -28,8 +32,75 @@ from src.ethics_core import (
     AbstentionGate,
     CitationVerifier,
     HITLPolicy,
+    WasilahCheckResult,
     WasilahGuardrail,
 )
+
+
+GREETING_PATTERN = re.compile(
+    r"^(assalamu['’]?alaikum|salam|halo|hai|hello|hi|selamat\s+(pagi|siang|sore|malam)|"
+    r"terima\s+kasih|makasih|syukron|siapa\s+kamu|kamu\s+siapa|apa\s+itu\s+wasilahfiqh|"
+    r"kamu\s+bisa\s+apa|bisa\s+bantu\s+apa)[\s!?.]*$",
+    re.IGNORECASE,
+)
+
+FIQH_TOPIC_CUES = re.compile(
+    r"\b(hukum|fikih|fiqih|halal|haram|wajib|sunnah|makruh|mubah|batal|sah|rukun|syarat|"
+    r"shalat|sholat|solat|wudhu|wudu|tayamum|tayammum|mandi|junub|najis|qashar|puasa|"
+    r"zakat|fitrah|jual|beli|khiyar|riba|salam|qardh|qard|muathah|mazhab|syafii|hanafi|"
+    r"maliki|hanbali|fatwa|mui|dsn|fintech|kripto|cryptocurrency|talak|cerai|rujuk|waris|"
+    r"faraid|nikah|kurban|haji|umrah|vaksin|transplantasi|donor)\b",
+    re.IGNORECASE,
+)
+
+
+def _build_conversational_reply(query: str) -> Optional[str]:
+    cleaned = query.strip()
+    if not GREETING_PATTERN.match(cleaned):
+        return None
+    lower = cleaned.lower()
+    if any(w in lower for w in ("terima kasih", "makasih", "syukron")):
+        return (
+            "Sama-sama. Jika Anda ingin menelusuri rujukan fikih lainnya dari kitab Mazhab Syafi'i, "
+            "perbandingan empat mazhab, atau fatwa DSN-MUI, silakan ketikkan pertanyaan Anda kapan saja."
+        )
+    return (
+        "Wa'alaikumussalam warahmatullahi wabarakatuh. Saya **WasilahFiqh**, asisten pencarian rujukan "
+        "fikih terbimbing yang bersumber dari kitab Mazhab Syafi'i bersanad (seperti *Safinatun Najah*, "
+        "*Matan Abu Syuja' / Fathul Qarib*, dan *Minhajut Thalibin*), perbandingan empat mazhab, serta "
+        "fatwa MUI dan DSN-MUI.\n\n"
+        "Anda dapat menanyakan seputar thaharah (wudhu, tayamum, mandi wajib, najis), shalat dan qashar, "
+        "puasa dan zakat fitrah, transaksi muamalah (jual beli, khiyar, riba, salam, qardh), maupun "
+        "ekonomi digital syariah."
+    )
+
+
+def _build_friendly_abstention_message(
+    query: str,
+    wasilah_check: WasilahCheckResult,
+    ticket_id: str,
+) -> str:
+    has_fiqh_cue = bool(FIQH_TOPIC_CUES.search(query)) or wasilah_check.sensitive_istifta
+    if has_fiqh_cue:
+        return (
+            "Mohon maaf, saya menerapkan prinsip kehati-hatian (*Tawaqquf*, QS. Al-Isra: 36) karena topik "
+            "tersebut belum tersedia di dalam korpus kitab dan fatwa yang sudah terverifikasi sanadnya di "
+            "sistem kami saat ini, atau menyangkut persoalan *istifta* yang memerlukan pertimbangan langsung ulama.\n\n"
+            f"Agar tidak berspekulasi dalam urusan hukum agama, pertanyaan Anda telah diteruskan ke antrean "
+            f"peninjauan pakar (*Human-in-the-Loop*) dengan nomor tiket **{ticket_id}**."
+        )
+
+    return (
+        "Sepertinya pertanyaan ini berada di luar cakupan kajian fikih Islam dan fatwa ekonomi syariah "
+        "yang menjadi spesialisasi saya, atau berupa teks yang belum dapat dikenali sebagai pertanyaan fikih.\n\n"
+        "Sebagai **WasilahFiqh**, saya difokuskan untuk menelusuri rujukan bersanad dari kitab Mazhab Syafi'i "
+        "(*Safinatun Najah*, *Matan Abu Syuja' / Fathul Qarib*, *Minhajut Thalibin*), perbandingan empat mazhab, "
+        "serta fatwa DSN-MUI dan MUI. Anda dapat mencoba menanyakan hal seperti:\n"
+        "1. Syarat sah shalat, pembatal wudhu, tayamum, mandi wajib, najis, atau shalat qashar.\n"
+        "2. Ketentuan jual beli, khiyar, larangan riba, akad salam, atau utang piutang (qardh).\n"
+        "3. Perbandingan pendapat empat mazhab atau fatwa DSN-MUI tentang uang elektronik dan fintech syariah.\n\n"
+        f"Permintaan ini tetap tercatat pada log tinjauan sistem dengan kode **{ticket_id}**."
+    )
 
 
 def create_app(
@@ -44,7 +115,7 @@ def create_app(
             "Asisten AI Pencarian Rujukan Fikih Terbimbing (Hybrid RAG + "
             "Mazhab Attribution + Ethics-in-Code + Human-in-the-Loop)"
         ),
-        version="0.2.0",
+        version="0.3.0",
     )
 
     app.add_middleware(
@@ -72,24 +143,35 @@ def create_app(
     app.state.retriever = retriever
     app.state.hitl_store = hitl_store
 
-    @app.get("/health", response_model=HealthResponse)
-    def health() -> HealthResponse:
-        return HealthResponse(
-            status="ok",
-            service="wasilah-fiqh-ai",
-            corpus_documents=len(retriever.documents),
-            llm_provider=llm_service.active_provider_name(),
-            ethics_core="active",
-        )
-
-    @app.get("/corpus/stats", response_model=CorpusStatsResponse)
-    def corpus_stats() -> CorpusStatsResponse:
-        return CorpusStatsResponse(**retriever.stats())
-
-    @app.post("/ask", response_model=AskResponse)
-    def ask(payload: AskRequest) -> AskResponse:
+    def _process_ask(payload: AskRequest) -> AskResponse:
         request_id = f"req-{uuid.uuid4().hex[:10]}"
         wasilah_check = wasilah_guardrail.inspect_query(payload.query)
+
+        conversational_reply = _build_conversational_reply(payload.query)
+        if conversational_reply is not None:
+            return AskResponse(
+                request_id=request_id,
+                status="conversational",
+                query=payload.query,
+                answer=conversational_reply,
+                wasilah_disclaimer=wasilah_check.disclaimer,
+                mazhab_detected=[],
+                is_multi_mazhab=False,
+                generation_mode="conversational_router",
+                retrieval_mode=payload.mode,
+                confidence_score=1.0,
+                citations=[],
+                ethics_audit=EthicsAuditSummary(
+                    abstained=False,
+                    citations_verified=True,
+                    mazhab_attribution_ok=True,
+                    sensitive_istifta=False,
+                    hitl_escalated=False,
+                    hitl_ticket_id=None,
+                    hitl_reasons=[],
+                ),
+            )
+
         chunks = retriever.retrieve(
             query=payload.query,
             top_k=payload.top_k,
@@ -122,11 +204,14 @@ def create_app(
                 hitl_escalated=True,
                 hitl_ticket_id=ticket["ticket_id"],
             )
+            friendly_msg = _build_friendly_abstention_message(
+                payload.query, wasilah_check, ticket["ticket_id"]
+            )
             return AskResponse(
                 request_id=request_id,
                 status="abstained_escalated",
                 query=payload.query,
-                answer=abstention.abstention_message or "",
+                answer=friendly_msg,
                 wasilah_disclaimer=wasilah_check.disclaimer,
                 mazhab_detected=[],
                 is_multi_mazhab=False,
@@ -177,8 +262,9 @@ def create_app(
                 status="abstained_escalated",
                 query=payload.query,
                 answer=(
-                    "Tawaqquf (QS. Al-Isra: 36): Draf jawaban tidak lolos verifikasi sitasi/atribusi "
-                    "mazhab sehingga ditahan otomatis dan diteruskan ke antrean Human-in-the-Loop (HITL)."
+                    "Draf jawaban tidak lolos pemeriksaan kesesuaian sitasi atau pemisahan mazhab "
+                    "sehingga ditahan otomatis demi menjaga keaslian rujukan (*Tawaqquf*, QS. Al-Isra: 36). "
+                    f"Pertanyaan ini telah diteruskan ke antrean reviewer dengan kode **{ticket['ticket_id']}**."
                 ),
                 wasilah_disclaimer=wasilah_check.disclaimer,
                 mazhab_detected=[],
@@ -267,6 +353,71 @@ def create_app(
                 hitl_ticket_id=hitl_ticket_id,
                 hitl_reasons=decision.reasons,
             ),
+        )
+
+    @app.get("/health", response_model=HealthResponse)
+    def health() -> HealthResponse:
+        return HealthResponse(
+            status="ok",
+            service="wasilah-fiqh-ai",
+            corpus_documents=len(retriever.documents),
+            llm_provider=llm_service.active_provider_name(),
+            ethics_core="active",
+        )
+
+    @app.get("/corpus/stats", response_model=CorpusStatsResponse)
+    def corpus_stats() -> CorpusStatsResponse:
+        return CorpusStatsResponse(**retriever.stats())
+
+    @app.get("/corpus/list")
+    def corpus_list() -> List[dict]:
+        return [
+            {
+                "doc_id": doc["doc_id"],
+                "mazhab": doc["mazhab"],
+                "source_type": doc["source_type"],
+                "book_or_authority": doc["book_or_authority"],
+                "section_or_clause": doc["section_or_clause"],
+                "title": doc["title"],
+                "primary_dalil": doc.get("primary_dalil", ""),
+                "sanad_chain": doc.get("sanad_chain", ""),
+                "source_repository": doc.get("source_repository", ""),
+                "verification_status": doc.get("verification_status", "unverified"),
+            }
+            for doc in retriever.documents
+        ]
+
+    @app.post("/ask", response_model=AskResponse)
+    def ask(payload: AskRequest) -> AskResponse:
+        return _process_ask(payload)
+
+    @app.post("/ask/stream")
+    async def ask_stream(payload: AskRequest) -> StreamingResponse:
+        result = _process_ask(payload)
+
+        async def event_generator() -> AsyncGenerator[str, None]:
+            meta_evt = {
+                "type": "meta",
+                "status": result.status,
+                "confidence_score": result.confidence_score,
+            }
+            yield f"data: {json.dumps(meta_evt, ensure_ascii=False)}\n\n"
+
+            # Stream natural token groups progressively after ethics_core verification
+            tokens = re.findall(r"\S+\s*", result.answer)
+            step = 3
+            for i in range(0, len(tokens), step):
+                chunk_text = "".join(tokens[i : i + step])
+                yield f"data: {json.dumps({'type': 'delta', 'text': chunk_text}, ensure_ascii=False)}\n\n"
+                await asyncio.sleep(0.015)
+
+            done_evt = {"type": "done", "payload": result.model_dump()}
+            yield f"data: {json.dumps(done_evt, ensure_ascii=False)}\n\n"
+
+        return StreamingResponse(
+            event_generator(),
+            media_type="text/event-stream",
+            headers={"Cache-Control": "no-cache", "X-Accel-Buffering": "no"},
         )
 
     @app.get("/citations/{doc_id}")

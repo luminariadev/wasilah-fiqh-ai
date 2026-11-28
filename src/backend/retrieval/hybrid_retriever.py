@@ -33,14 +33,98 @@ FRAMING_META_TOKENS: Set[str] = {
     "mazhab", "syafii", "hanafi", "maliki", "hanbali", "fatwa", "mui", "dsn",
     "ijtima", "ulama", "fikih", "fiqih", "bab", "fasal", "ketentuan", "pandangan",
     "pendapat", "islam", "islami", "tahun", "nomor", "no", "2017", "2018", "2021",
-    "nawawi", "salim", "imam", "syaikh",
+    "nawawi", "salim", "imam", "syaikh", "kasyifatus", "saja",
+}
+
+FIQH_CANONICAL_MAP: Dict[str, str] = {
+    "solat": "shalat",
+    "sholat": "shalat",
+    "salat": "shalat",
+    "sembahyang": "shalat",
+    "shalah": "shalat",
+    "wudu": "wudhu",
+    "wudlu": "wudhu",
+    "berwudhu": "wudhu",
+    "berwudu": "wudhu",
+    "tayammum": "tayamum",
+    "bertayamum": "tayamum",
+    "bertayammum": "tayamum",
+    "hadast": "hadas",
+    "hadats": "hadas",
+    "aurot": "aurat",
+    "fardu": "fardhu",
+    "fardlu": "fardhu",
+    "membatalkan": "batal",
+    "pembatal": "batal",
+    "dibatalkan": "batal",
+    "batalnya": "batal",
+    "mubthilat": "batal",
+    "bathilatus": "batal",
+    "syafiiyah": "syafii",
+    "syafiiyyah": "syafii",
+    "syafiyah": "syafii",
+    "safii": "syafii",
+    "safinah": "safinatun",
+    "safinatunnajah": "safinatun",
+    "hanafiyah": "hanafi",
+    "malikiyah": "maliki",
+    "hanabilah": "hanbali",
+    "hambali": "hanbali",
+    "ramadan": "ramadhan",
+    "shaum": "puasa",
+    "shiyam": "puasa",
+    "berpuasa": "puasa",
+    "kunut": "qunut",
+    "qasar": "qashar",
+    "qosor": "qashar",
+    "kosor": "qashar",
+    "mengqashar": "qashar",
+    "jama": "jamak",
+    "menjamak": "jamak",
+    "khiar": "khiyar",
+    "qard": "qardh",
+    "utang": "qardh",
+    "hutang": "qardh",
+    "pinjaman": "qardh",
+    "muatah": "muathah",
+    "kripto": "cryptocurrency",
+    "crypto": "cryptocurrency",
+    "bitcoin": "cryptocurrency",
+    "hoax": "hoaks",
+    "gibah": "ghibah",
+    "tabayun": "tabayyun",
+    "jakat": "zakat",
+    "bersuci": "suci",
+    "thaharah": "suci",
+    "toharoh": "suci",
+    "mensucikan": "suci",
+    "menyucikan": "suci",
+    "disucikan": "suci",
+    "sentuh": "sentuhan",
+    "bersentuhan": "sentuhan",
+    "menyentuh": "sentuhan",
+    "diperjualbelikan": "jual",
+    "berjualan": "jual",
+    "junub": "mandi",
+    "janabah": "mandi",
+    "ghusl": "mandi",
+    "solatnya": "shalat",
+    "shalatnya": "shalat",
 }
 
 
+def normalize_fiqh_text(text: str) -> str:
+    """Normalize common Indonesian fiqih spelling variants for consistent dense & BM25 matching."""
+    cleaned = text.lower().replace("'", "").replace("’", "")
+    tokens = re.findall(r"[a-z0-9]+", cleaned)
+    mapped = [FIQH_CANONICAL_MAP.get(tok, tok) for tok in tokens]
+    return " ".join(mapped)
+
+
 def tokenize_indonesian(text: str) -> List[str]:
-    """Lowercase alphanumeric tokenization with Indonesian stopword filtering."""
-    normalized = text.lower().replace("'", "").replace("’", "")
-    raw_tokens = re.findall(r"[a-z0-9]+", normalized)
+    """Lowercase alphanumeric tokenization with Indonesian fiqih normalization & stopword filtering."""
+    normalized = normalize_fiqh_text(text)
+    raw_tokens = normalized.split()
     filtered = [tok for tok in raw_tokens if len(tok) > 1 and tok not in INDONESIAN_STOPWORDS]
     return filtered if filtered else raw_tokens
 
@@ -77,10 +161,11 @@ class HybridRetriever:
 
     def _build_searchable_text(self, doc: Dict) -> str:
         keywords = " ".join(doc.get("arabic_keywords", []))
-        return (
+        raw = (
             f"{doc['title']} | {doc['mazhab']} | {doc['book_or_authority']} | "
             f"{doc['section_or_clause']} | {doc['content_id']} | {keywords}"
         )
+        return normalize_fiqh_text(raw)
 
     def _index_documents(self) -> None:
         ids: List[str] = []
@@ -166,7 +251,7 @@ class HybridRetriever:
                 where_clause = {"mazhab": candidates[0]["mazhab"]}
 
         chroma_res = self.collection.query(
-            query_texts=[query],
+            query_texts=[normalize_fiqh_text(query)],
             n_results=min(len(self.documents), max(len(cand_ids), top_k * 2)),
             where=where_clause,
         )
@@ -206,9 +291,9 @@ class HybridRetriever:
                 calibrated = min(1.0, 0.70 * dense_sim + 0.30 * sub_lex)
             else:
                 rrf = (1.0 / (rrf_k + bm25_rank_map[did])) + (1.0 / (rrf_k + dense_rank_map[did]))
-                # Mild tie-breaker prioritizing Syafi'i when comparing all mazhabs
-                syafii_tie_boost = 0.0005 if (is_all_mazhab and doc["mazhab"] == "Syafi'i") else 0.0
-                rank_score = rrf + syafii_tie_boost + (0.01 * lex_overlap)
+                # Mild tie-breaker prioritizing Syafi'i when comparing all mazhabs without overriding RRF rank
+                syafii_tie_boost = 0.0002 if (is_all_mazhab and doc["mazhab"] == "Syafi'i") else 0.0
+                rank_score = rrf + syafii_tie_boost + (0.001 * sub_lex)
                 calibrated = min(1.0, (0.45 * dense_sim) + (0.35 * sub_lex) + (0.20 * bm25_sig))
 
             scored_rows.append((rank_score, round(calibrated, 4), doc, bm25_val, dense_sim))
@@ -216,7 +301,13 @@ class HybridRetriever:
         scored_rows.sort(key=lambda item: (item[0], item[1]), reverse=True)
 
         results: List[RetrievedChunk] = []
-        for rank_score, calibrated, doc, bm25_val, dense_sim in scored_rows[:top_k]:
+        top_calibrated = scored_rows[0][1] if scored_rows else 0.0
+        min_secondary = max(0.28, top_calibrated * 0.55) if is_all_mazhab else max(0.32, top_calibrated * 0.68)
+
+        for idx, (rank_score, calibrated, doc, bm25_val, dense_sim) in enumerate(scored_rows[:top_k]):
+            # Keep rank #1 for AbstentionGate evaluation; drop weak secondary matches so unrelated docs don't pollute answers
+            if idx > 0 and top_calibrated >= 0.25 and calibrated < min_secondary:
+                continue
             results.append(
                 RetrievedChunk(
                     doc_id=doc["doc_id"],

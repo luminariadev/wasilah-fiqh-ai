@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import json
 from pathlib import Path
 from fastapi.testclient import TestClient
 
@@ -18,12 +19,55 @@ def test_health_and_corpus_stats(tmp_path: Path) -> None:
     health = client.get("/health")
     assert health.status_code == 200
     assert health.json()["status"] == "ok"
-    assert health.json()["corpus_documents"] == 28
+    assert health.json()["corpus_documents"] == 35
 
     stats = client.get("/corpus/stats")
     assert stats.status_code == 200
     assert stats.json()["corpus_source"] == "curated"
-    assert stats.json()["by_mazhab"]["Syafi'i"] == 15
+    assert stats.json()["by_mazhab"]["Syafi'i"] == 22
+
+    corpus_list = client.get("/corpus/list")
+    assert corpus_list.status_code == 200
+    assert len(corpus_list.json()) == 35
+
+
+def test_ask_syarat_sah_solat_natural_prose_and_streaming(tmp_path: Path) -> None:
+    client = _make_client(tmp_path)
+    resp = client.post(
+        "/ask",
+        json={"query": "syarat sah solat", "mazhab_filter": "Syafi'i", "mode": "hybrid", "top_k": 3},
+    )
+    assert resp.status_code == 200
+    body = resp.json()
+    assert body["status"] == "grounded"
+    assert body["citations"][0]["doc_id"] == "SAF-005"
+    assert "----" not in body["answer"]
+    assert "—" not in body["answer"]
+
+    with client.stream(
+        "POST",
+        "/ask/stream",
+        json={"query": "syarat sah solat", "mazhab_filter": "Syafi'i", "mode": "hybrid", "top_k": 3},
+    ) as stream_resp:
+        assert stream_resp.status_code == 200
+        events = [line for line in stream_resp.iter_lines() if line.startswith("data: ")]
+    assert len(events) >= 3
+    done_ev = json.loads(events[-1][6:])
+    assert done_ev["type"] == "done"
+    assert done_ev["payload"]["citations"][0]["doc_id"] == "SAF-005"
+
+
+def test_conversational_greeting_no_hitl_ticket(tmp_path: Path) -> None:
+    client = _make_client(tmp_path)
+    resp = client.post(
+        "/ask",
+        json={"query": "assalamualaikum", "mazhab_filter": "Syafi'i", "mode": "hybrid", "top_k": 3},
+    )
+    assert resp.status_code == 200
+    body = resp.json()
+    assert body["status"] == "conversational"
+    assert body["ethics_audit"]["hitl_escalated"] is False
+    assert client.get("/hitl/queue").json() == []
 
 
 def test_ask_syafii_grounded_and_fetch_citation(tmp_path: Path) -> None:
