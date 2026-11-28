@@ -94,3 +94,41 @@ class CorpusStatsResponse(BaseModel):
     corpus_source: str
     by_mazhab: Dict[str, int]
     by_verification_status: Dict[str, int]
+
+
+class AuditFeedbackRequest(BaseModel):
+    verdict: Literal["accurate", "mismatch"]
+    notes: Optional[str] = Field(default=None, max_length=1500)
+    expected_topic: Optional[str] = Field(default=None, max_length=300)
+
+
+class AuditLogResponse(BaseModel):
+    log_id: str
+    request_id: str
+    query: str
+    status: str
+    retrieval_mode: str
+    generation_mode: str
+    mazhab_filter: str
+    effective_mazhab_filter: Optional[str] = None
+    confidence_score: float
+    cited_doc_ids: List[str]
+    normalized_tokens: List[str]
+    answer_text: Optional[str] = None
+    hitl_escalated: bool
+    hitl_ticket_id: Optional[str] = None
+    user_feedback: Optional[str] = None
+    feedback_notes: Optional[str] = None
+    created_at: str
+    feedback_at: Optional[str] = None
+
+
+class AuditSummaryResponse(BaseModel):
+    total_logs: int
+    grounded_count: int
+    abstained_count: int
+    conversational_count: int
+    accurate_count: int
+    mismatch_count: int
+    unreviewed_count: int
+    low_confidence_count: int

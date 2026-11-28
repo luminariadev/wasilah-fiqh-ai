@@ -3,6 +3,8 @@
 from __future__ import annotations
 
 import asyncio
+import csv
+import io
 import json
 import os
 import re
@@ -12,7 +14,7 @@ from typing import AsyncGenerator, List, Optional
 
 from fastapi import FastAPI, HTTPException, Query
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import StreamingResponse
+from fastapi.responses import Response, StreamingResponse
 
 from src.backend.generation.llm_service import GroundedLLMService
 from src.backend.hitl.store import HITLStore
@@ -22,6 +24,9 @@ from src.backend.retrieval.query_normalizer import normalize_fiqh_text
 from src.backend.schemas import (
     AskRequest,
     AskResponse,
+    AuditFeedbackRequest,
+    AuditLogResponse,
+    AuditSummaryResponse,
     CitationItem,
     CorpusStatsResponse,
     EthicsAuditSummary,
@@ -187,6 +192,21 @@ def create_app(
 
         conversational_reply = _build_conversational_reply(payload.query)
         if conversational_reply is not None:
+            hitl_store.log_audit(
+                request_id=request_id,
+                query=payload.query,
+                status="conversational",
+                retrieval_mode=payload.mode,
+                generation_mode="conversational_router",
+                mazhab_filter=payload.mazhab_filter,
+                confidence_score=1.0,
+                cited_doc_ids=[],
+                hitl_escalated=False,
+                hitl_ticket_id=None,
+                answer_text=conversational_reply,
+                normalized_tokens=[],
+                effective_mazhab_filter=payload.mazhab_filter,
+            )
             return AskResponse(
                 request_id=request_id,
                 status="conversational",
@@ -215,11 +235,27 @@ def create_app(
         typo_corrections = intent["typo_corrections"]
 
         if intent["is_ambiguous_generic"] and not wasilah_check.sensitive_istifta:
+            clarification_reply = _build_clarification_reply(payload.query)
+            hitl_store.log_audit(
+                request_id=request_id,
+                query=payload.query,
+                status="conversational",
+                retrieval_mode=payload.mode,
+                generation_mode="clarification_router",
+                mazhab_filter=payload.mazhab_filter,
+                confidence_score=1.0,
+                cited_doc_ids=[],
+                hitl_escalated=False,
+                hitl_ticket_id=None,
+                answer_text=clarification_reply,
+                normalized_tokens=analyzed_tokens,
+                effective_mazhab_filter=payload.mazhab_filter,
+            )
             return AskResponse(
                 request_id=request_id,
                 status="conversational",
                 query=payload.query,
-                answer=_build_clarification_reply(payload.query),
+                answer=clarification_reply,
                 wasilah_disclaimer=wasilah_check.disclaimer,
                 mazhab_detected=[],
                 is_multi_mazhab=False,
@@ -315,6 +351,9 @@ def create_app(
                 draft_answer=None,
                 cited_doc_ids=[],
             )
+            friendly_msg = _build_friendly_abstention_message(
+                payload.query, wasilah_check, ticket["ticket_id"]
+            )
             hitl_store.log_audit(
                 request_id=request_id,
                 query=payload.query,
@@ -326,9 +365,9 @@ def create_app(
                 cited_doc_ids=[],
                 hitl_escalated=True,
                 hitl_ticket_id=ticket["ticket_id"],
-            )
-            friendly_msg = _build_friendly_abstention_message(
-                payload.query, wasilah_check, ticket["ticket_id"]
+                answer_text=friendly_msg,
+                normalized_tokens=analyzed_tokens,
+                effective_mazhab_filter=effective_filter,
             )
             return AskResponse(
                 request_id=request_id,
@@ -368,6 +407,11 @@ def create_app(
                 draft_answer=gen_output.answer,
                 cited_doc_ids=citation_audit.cited_doc_ids,
             )
+            blocked_msg = (
+                "Draf jawaban tidak lolos pemeriksaan kesesuaian sitasi atau pemisahan mazhab "
+                "sehingga ditahan otomatis demi menjaga keaslian rujukan (*Tawaqquf*, QS. Al-Isra: 36). "
+                f"Pertanyaan ini telah diteruskan ke antrean reviewer dengan kode **{ticket['ticket_id']}**."
+            )
             hitl_store.log_audit(
                 request_id=request_id,
                 query=payload.query,
@@ -379,16 +423,15 @@ def create_app(
                 cited_doc_ids=[],
                 hitl_escalated=True,
                 hitl_ticket_id=ticket["ticket_id"],
+                answer_text=blocked_msg,
+                normalized_tokens=analyzed_tokens,
+                effective_mazhab_filter=effective_filter,
             )
             return AskResponse(
                 request_id=request_id,
                 status="abstained_escalated",
                 query=payload.query,
-                answer=(
-                    "Draf jawaban tidak lolos pemeriksaan kesesuaian sitasi atau pemisahan mazhab "
-                    "sehingga ditahan otomatis demi menjaga keaslian rujukan (*Tawaqquf*, QS. Al-Isra: 36). "
-                    f"Pertanyaan ini telah diteruskan ke antrean reviewer dengan kode **{ticket['ticket_id']}**."
-                ),
+                answer=blocked_msg,
                 wasilah_disclaimer=wasilah_check.disclaimer,
                 mazhab_detected=[],
                 is_multi_mazhab=False,
@@ -463,6 +506,9 @@ def create_app(
             cited_doc_ids=citation_audit.cited_doc_ids,
             hitl_escalated=decision.escalate,
             hitl_ticket_id=hitl_ticket_id,
+            answer_text=final_answer,
+            normalized_tokens=analyzed_tokens,
+            effective_mazhab_filter=effective_filter,
         )
 
         return AskResponse(
@@ -581,6 +627,103 @@ def create_app(
         if not updated:
             raise HTTPException(status_code=404, detail=f"HITL ticket '{ticket_id}' not found")
         return HITLTicketResponse(**updated)
+
+    @app.get("/audit/logs", response_model=List[AuditLogResponse])
+    def list_audit_logs(
+        status: Optional[str] = Query(
+            default=None, pattern="^(grounded|abstained_escalated|conversational)$"
+        ),
+        feedback: Optional[str] = Query(
+            default=None, pattern="^(accurate|mismatch|unreviewed)$"
+        ),
+        low_confidence: bool = False,
+        limit: int = Query(default=200, ge=1, le=1000),
+    ) -> List[AuditLogResponse]:
+        logs = hitl_store.list_audit_logs(
+            status=status,
+            feedback=feedback,
+            max_confidence=0.65 if low_confidence else None,
+            limit=limit,
+        )
+        return [AuditLogResponse(**row) for row in logs]
+
+    @app.get("/audit/stats", response_model=AuditSummaryResponse)
+    def audit_stats() -> AuditSummaryResponse:
+        return AuditSummaryResponse(**hitl_store.audit_summary_stats())
+
+    @app.post("/audit/feedback/{request_id}", response_model=AuditLogResponse)
+    def submit_audit_feedback(
+        request_id: str, payload: AuditFeedbackRequest
+    ) -> AuditLogResponse:
+        updated = hitl_store.record_feedback(
+            request_id=request_id,
+            verdict=payload.verdict,
+            notes=payload.notes,
+            expected_topic=payload.expected_topic,
+        )
+        if not updated:
+            raise HTTPException(status_code=404, detail=f"Audit log '{request_id}' not found")
+        return AuditLogResponse(**updated)
+
+    @app.get("/audit/export")
+    def export_audit_dataset(
+        format: str = Query(default="jsonl", pattern="^(jsonl|csv)$"),
+        only_mismatch: bool = False,
+        status: Optional[str] = Query(
+            default=None, pattern="^(grounded|abstained_escalated|conversational)$"
+        ),
+    ) -> Response:
+        rows = hitl_store.list_audit_logs(
+            status=status,
+            feedback="mismatch" if only_mismatch else None,
+            limit=1000,
+        )
+        filename = f"wasilah_audit_dataset.{format}"
+        headers = {"Content-Disposition": f'attachment; filename="{filename}"'}
+
+        if format == "csv":
+            buf = io.StringIO()
+            fieldnames = [
+                "log_id",
+                "request_id",
+                "created_at",
+                "query",
+                "status",
+                "confidence_score",
+                "mazhab_filter",
+                "effective_mazhab_filter",
+                "normalized_tokens",
+                "cited_doc_ids",
+                "hitl_escalated",
+                "hitl_ticket_id",
+                "user_feedback",
+                "feedback_notes",
+                "answer_text",
+            ]
+            writer = csv.DictWriter(buf, fieldnames=fieldnames)
+            writer.writeheader()
+            for r in rows:
+                writer.writerow(
+                    {
+                        **{k: r.get(k) for k in fieldnames},
+                        "normalized_tokens": " ".join(r.get("normalized_tokens") or []),
+                        "cited_doc_ids": ";".join(r.get("cited_doc_ids") or []),
+                    }
+                )
+            return Response(
+                content=buf.getvalue(),
+                media_type="text/csv; charset=utf-8",
+                headers=headers,
+            )
+
+        jsonl_body = "\n".join(json.dumps(r, ensure_ascii=False) for r in rows)
+        if jsonl_body:
+            jsonl_body += "\n"
+        return Response(
+            content=jsonl_body,
+            media_type="application/x-ndjson; charset=utf-8",
+            headers=headers,
+        )
 
     return app
 

@@ -107,6 +107,44 @@ export interface HITLReviewPayload {
   approved_reference?: string;
 }
 
+export interface AuditLogItem {
+  log_id: string;
+  request_id: string;
+  query: string;
+  status: "grounded" | "abstained_escalated" | "conversational" | string;
+  retrieval_mode: string;
+  generation_mode: string;
+  mazhab_filter: string;
+  effective_mazhab_filter: string | null;
+  confidence_score: number;
+  cited_doc_ids: string[];
+  normalized_tokens: string[];
+  answer_text: string | null;
+  hitl_escalated: boolean;
+  hitl_ticket_id: string | null;
+  user_feedback: "accurate" | "mismatch" | null;
+  feedback_notes: string | null;
+  created_at: string;
+  feedback_at: string | null;
+}
+
+export interface AuditSummaryStats {
+  total_logs: number;
+  grounded_count: number;
+  abstained_count: number;
+  conversational_count: number;
+  accurate_count: number;
+  mismatch_count: number;
+  unreviewed_count: number;
+  low_confidence_count: number;
+}
+
+export interface AuditFeedbackPayload {
+  verdict: "accurate" | "mismatch";
+  notes?: string;
+  expected_topic?: string;
+}
+
 async function fetchJson<T>(path: string, init?: RequestInit): Promise<T> {
   const res = await fetch(`${API_BASE_URL}${path}`, {
     ...init,
@@ -209,4 +247,42 @@ export function submitHitlReview(
     method: "POST",
     body: JSON.stringify(payload),
   });
+}
+
+export function getAuditLogs(params?: {
+  status?: string;
+  feedback?: string;
+  low_confidence?: boolean;
+  limit?: number;
+}): Promise<AuditLogItem[]> {
+  const sp = new URLSearchParams();
+  if (params?.status) sp.set("status", params.status);
+  if (params?.feedback) sp.set("feedback", params.feedback);
+  if (params?.low_confidence) sp.set("low_confidence", "true");
+  if (params?.limit) sp.set("limit", String(params.limit));
+  const qs = sp.toString();
+  return fetchJson<AuditLogItem[]>(`/audit/logs${qs ? `?${qs}` : ""}`);
+}
+
+export function getAuditStats(): Promise<AuditSummaryStats> {
+  return fetchJson<AuditSummaryStats>("/audit/stats");
+}
+
+export function submitAuditFeedback(
+  requestId: string,
+  payload: AuditFeedbackPayload
+): Promise<AuditLogItem> {
+  return fetchJson<AuditLogItem>(`/audit/feedback/${encodeURIComponent(requestId)}`, {
+    method: "POST",
+    body: JSON.stringify(payload),
+  });
+}
+
+export function getAuditExportUrl(
+  format: "jsonl" | "csv",
+  onlyMismatch = false
+): string {
+  const sp = new URLSearchParams({ format });
+  if (onlyMismatch) sp.set("only_mismatch", "true");
+  return `${API_BASE_URL}/audit/export?${sp.toString()}`;
 }

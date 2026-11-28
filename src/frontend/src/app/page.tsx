@@ -11,12 +11,15 @@ import {
   Coins,
   Copy,
   Droplets,
+  Flag,
   GitBranch,
   Scale,
   Send,
   ShieldAlert,
   ShieldCheck,
   Sparkles,
+  ThumbsDown,
+  ThumbsUp,
 } from "lucide-react";
 import MarkdownMessage from "@/components/MarkdownMessage";
 import { useWasilah } from "@/components/WasilahProvider";
@@ -25,6 +28,7 @@ import {
   CitationItem,
   RetrievalMode,
   streamAskWasilah,
+  submitAuditFeedback,
 } from "@/lib/api";
 
 interface ChatTurn {
@@ -35,6 +39,13 @@ interface ChatTurn {
   streaming?: boolean;
   error?: boolean;
   expandedCitations?: boolean;
+  feedback?: "accurate" | "mismatch" | null;
+  feedbackTicketId?: string | null;
+  feedbackOpen?: boolean;
+  feedbackNotes?: string;
+  feedbackExpected?: string;
+  feedbackSubmitting?: boolean;
+  feedbackError?: string | null;
 }
 
 interface SuggestionCard {
@@ -264,6 +275,106 @@ export default function ChatPage() {
       setTimeout(() => setCopiedId(null), 1800);
     } catch {
       // Clipboard fallback ignored cleanly
+    }
+  }
+
+  async function handleMarkAccurate(turnId: string, requestId: string) {
+    setTurns((prev) =>
+      prev.map((t) =>
+        t.id === turnId
+          ? { ...t, feedbackSubmitting: true, feedbackError: null }
+          : t
+      )
+    );
+    try {
+      await submitAuditFeedback(requestId, { verdict: "accurate" });
+      setTurns((prev) =>
+        prev.map((t) =>
+          t.id === turnId
+            ? {
+                ...t,
+                feedback: "accurate",
+                feedbackOpen: false,
+                feedbackSubmitting: false,
+                feedbackError: null,
+              }
+            : t
+        )
+      );
+    } catch (err) {
+      setTurns((prev) =>
+        prev.map((t) =>
+          t.id === turnId
+            ? {
+                ...t,
+                feedbackSubmitting: false,
+                feedbackError:
+                  err instanceof Error ? err.message : "Gagal mencatat penilaian.",
+              }
+            : t
+        )
+      );
+    }
+  }
+
+  function toggleMismatchForm(turnId: string) {
+    setTurns((prev) =>
+      prev.map((t) =>
+        t.id === turnId
+          ? { ...t, feedbackOpen: !t.feedbackOpen, feedbackError: null }
+          : t
+      )
+    );
+  }
+
+  async function handleSubmitMismatch(turnId: string, requestId: string) {
+    const target = turns.find((t) => t.id === turnId);
+    const expectedTopic = target?.feedbackExpected?.trim() || undefined;
+    const notes = target?.feedbackNotes?.trim() || undefined;
+
+    setTurns((prev) =>
+      prev.map((t) =>
+        t.id === turnId
+          ? { ...t, feedbackSubmitting: true, feedbackError: null }
+          : t
+      )
+    );
+    try {
+      const updated = await submitAuditFeedback(requestId, {
+        verdict: "mismatch",
+        expected_topic: expectedTopic,
+        notes,
+      });
+      setTurns((prev) =>
+        prev.map((t) =>
+          t.id === turnId
+            ? {
+                ...t,
+                feedback: "mismatch",
+                feedbackTicketId: updated.hitl_ticket_id,
+                feedbackOpen: false,
+                feedbackSubmitting: false,
+                feedbackError: null,
+              }
+            : t
+        )
+      );
+      if (updated.hitl_escalated) {
+        void refreshPendingHitl();
+      }
+    } catch (err) {
+      setTurns((prev) =>
+        prev.map((t) =>
+          t.id === turnId
+            ? {
+                ...t,
+                feedbackSubmitting: false,
+                feedbackError:
+                  err instanceof Error ? err.message : "Gagal mengirim laporan.",
+              }
+            : t
+        )
+      );
     }
   }
 
@@ -542,6 +653,103 @@ export default function ChatPage() {
                             Tawaqquf &rarr; Tiket {resp.ethics_audit.hitl_ticket_id}
                           </Link>
                         )}
+
+                        {resp?.request_id && (
+                          <>
+                            {turn.feedback === "accurate" ? (
+                              <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">
+                                <ThumbsUp className="w-3 h-3" />
+                                Tercatat Sesuai
+                              </span>
+                            ) : turn.feedback === "mismatch" ? (
+                              <Link
+                                href="/reviewer"
+                                className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-rose-50 text-rose-700 border border-rose-200 hover:bg-rose-100 transition"
+                              >
+                                <Flag className="w-3 h-3" />
+                                {turn.feedbackTicketId
+                                  ? `Dilaporkan \u2192 Tiket ${turn.feedbackTicketId}`
+                                  : "Tercatat Tidak Sesuai"}
+                              </Link>
+                            ) : (
+                              <>
+                                <button
+                                  type="button"
+                                  disabled={turn.feedbackSubmitting}
+                                  onClick={() => void handleMarkAccurate(turn.id, resp.request_id)}
+                                  className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-medium text-ink-500 hover:text-emerald-700 hover:bg-emerald-50/80 transition disabled:opacity-50"
+                                >
+                                  <ThumbsUp className="w-3 h-3" />
+                                  Sesuai
+                                </button>
+                                <button
+                                  type="button"
+                                  disabled={turn.feedbackSubmitting}
+                                  onClick={() => toggleMismatchForm(turn.id)}
+                                  className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-medium text-ink-500 hover:text-rose-700 hover:bg-rose-50/80 transition disabled:opacity-50"
+                                >
+                                  <ThumbsDown className="w-3 h-3" />
+                                  Tidak Sesuai
+                                </button>
+                              </>
+                            )}
+                          </>
+                        )}
+                      </div>
+                    )}
+
+                    {/* Inline Mismatch Report Form */}
+                    {turn.feedbackOpen && resp?.request_id && (
+                      <div className="mt-2.5 rounded-2xl bg-white/90 border border-rose-200/90 p-3.5 shadow-sm space-y-2.5 view-enter">
+                        <p className="text-[11.5px] font-bold text-ink-900">
+                          Laporkan Ketidaksesuaian Jawaban (Masuk Log Audit &amp; Antrean HITL)
+                        </p>
+                        <input
+                          type="text"
+                          value={turn.feedbackExpected ?? ""}
+                          onChange={(e) =>
+                            setTurns((prev) =>
+                              prev.map((t) =>
+                                t.id === turn.id ? { ...t, feedbackExpected: e.target.value } : t
+                              )
+                            )
+                          }
+                          placeholder="Topik / rujukan yang diharapkan (opsional, mis. SAF-002 Pembatal Wudhu)"
+                          className="w-full rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-xs text-ink-900 placeholder:text-ink-400 focus:outline-none focus:border-brand-400"
+                        />
+                        <textarea
+                          rows={2}
+                          value={turn.feedbackNotes ?? ""}
+                          onChange={(e) =>
+                            setTurns((prev) =>
+                              prev.map((t) =>
+                                t.id === turn.id ? { ...t, feedbackNotes: e.target.value } : t
+                              )
+                            )
+                          }
+                          placeholder="Jelaskan singkat mengapa jawaban belum sesuai maksud pertanyaan (opsional)..."
+                          className="w-full rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-xs text-ink-900 placeholder:text-ink-400 focus:outline-none focus:border-brand-400"
+                        />
+                        {turn.feedbackError && (
+                          <p className="text-[11px] text-rose-700">{turn.feedbackError}</p>
+                        )}
+                        <div className="flex items-center gap-2">
+                          <button
+                            type="button"
+                            disabled={turn.feedbackSubmitting}
+                            onClick={() => void handleSubmitMismatch(turn.id, resp.request_id)}
+                            className="purple-grad text-white px-3.5 py-1.5 rounded-full text-[11px] font-semibold shadow-sm hover:opacity-95 disabled:opacity-50"
+                          >
+                            {turn.feedbackSubmitting ? "Mengirim..." : "Kirim Laporan"}
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => toggleMismatchForm(turn.id)}
+                            className="px-3 py-1.5 rounded-full border border-slate-200 bg-white text-[11px] font-medium text-ink-700"
+                          >
+                            Batal
+                          </button>
+                        </div>
                       </div>
                     )}
 

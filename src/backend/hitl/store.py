@@ -10,13 +10,22 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Dict, Iterator, List, Optional
 
+AUDIT_EXTRA_COLUMNS = (
+    ("answer_text", "TEXT"),
+    ("normalized_tokens_json", "TEXT NOT NULL DEFAULT '[]'"),
+    ("effective_mazhab_filter", "TEXT"),
+    ("user_feedback", "TEXT"),
+    ("feedback_notes", "TEXT"),
+    ("feedback_at", "TEXT"),
+)
+
 
 def _utc_now_iso() -> str:
     return datetime.now(timezone.utc).isoformat()
 
 
 class HITLStore:
-    """Thread-safe SQLite store for HITL review queue and query audit logs."""
+    """Thread-safe SQLite store for HITL review queue, full query audit logs, and user feedback."""
 
     def __init__(self, db_path: str | Path) -> None:
         self.db_path = Path(db_path)
@@ -64,14 +73,27 @@ class HITLStore:
                     retrieval_mode TEXT NOT NULL,
                     generation_mode TEXT NOT NULL,
                     mazhab_filter TEXT NOT NULL,
+                    effective_mazhab_filter TEXT,
                     confidence_score REAL NOT NULL,
                     cited_doc_ids_json TEXT NOT NULL,
+                    normalized_tokens_json TEXT NOT NULL DEFAULT '[]',
+                    answer_text TEXT,
                     hitl_escalated INTEGER NOT NULL,
                     hitl_ticket_id TEXT,
-                    created_at TEXT NOT NULL
+                    user_feedback TEXT,
+                    feedback_notes TEXT,
+                    created_at TEXT NOT NULL,
+                    feedback_at TEXT
                 );
                 """
             )
+            existing_cols = {
+                row["name"]
+                for row in conn.execute("PRAGMA table_info(audit_logs)").fetchall()
+            }
+            for col_name, col_ddl in AUDIT_EXTRA_COLUMNS:
+                if col_name not in existing_cols:
+                    conn.execute(f"ALTER TABLE audit_logs ADD COLUMN {col_name} {col_ddl}")
 
     @staticmethod
     def _row_to_ticket(row: sqlite3.Row) -> Dict[str, Any]:
@@ -94,8 +116,32 @@ class HITLStore:
             "reviewed_at": row["reviewed_at"],
         }
 
-    def create_ticket(
+    @staticmethod
+    def _row_to_audit_log(row: sqlite3.Row) -> Dict[str, Any]:
+        return {
+            "log_id": row["log_id"],
+            "request_id": row["request_id"],
+            "query": row["query"],
+            "status": row["status"],
+            "retrieval_mode": row["retrieval_mode"],
+            "generation_mode": row["generation_mode"],
+            "mazhab_filter": row["mazhab_filter"],
+            "effective_mazhab_filter": row["effective_mazhab_filter"],
+            "confidence_score": float(row["confidence_score"]),
+            "cited_doc_ids": json.loads(row["cited_doc_ids_json"] or "[]"),
+            "normalized_tokens": json.loads(row["normalized_tokens_json"] or "[]"),
+            "answer_text": row["answer_text"],
+            "hitl_escalated": bool(row["hitl_escalated"]),
+            "hitl_ticket_id": row["hitl_ticket_id"],
+            "user_feedback": row["user_feedback"],
+            "feedback_notes": row["feedback_notes"],
+            "created_at": row["created_at"],
+            "feedback_at": row["feedback_at"],
+        }
+
+    def _insert_ticket_row(
         self,
+        conn: sqlite3.Connection,
         request_id: str,
         query: str,
         mazhab_filter: str,
@@ -107,33 +153,56 @@ class HITLStore:
     ) -> Dict[str, Any]:
         ticket_id = f"hitl-{uuid.uuid4().hex[:8]}"
         created_at = _utc_now_iso()
-        with self._connect() as conn:
-            conn.execute(
-                """
-                INSERT INTO hitl_tickets (
-                    ticket_id, request_id, query, mazhab_filter, reasons_json,
-                    priority, confidence_score, draft_answer, cited_doc_ids_json,
-                    status, created_at
-                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 'pending', ?)
-                """,
-                (
-                    ticket_id,
-                    request_id,
-                    query,
-                    mazhab_filter,
-                    json.dumps(reasons),
-                    priority,
-                    float(confidence_score),
-                    draft_answer,
-                    json.dumps(cited_doc_ids or []),
-                    created_at,
-                ),
-            )
-            row = conn.execute(
-                "SELECT * FROM hitl_tickets WHERE ticket_id = ?",
-                (ticket_id,),
-            ).fetchone()
+        conn.execute(
+            """
+            INSERT INTO hitl_tickets (
+                ticket_id, request_id, query, mazhab_filter, reasons_json,
+                priority, confidence_score, draft_answer, cited_doc_ids_json,
+                status, created_at
+            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 'pending', ?)
+            """,
+            (
+                ticket_id,
+                request_id,
+                query,
+                mazhab_filter,
+                json.dumps(reasons),
+                priority,
+                float(confidence_score),
+                draft_answer,
+                json.dumps(cited_doc_ids or []),
+                created_at,
+            ),
+        )
+        row = conn.execute(
+            "SELECT * FROM hitl_tickets WHERE ticket_id = ?",
+            (ticket_id,),
+        ).fetchone()
         return self._row_to_ticket(row)
+
+    def create_ticket(
+        self,
+        request_id: str,
+        query: str,
+        mazhab_filter: str,
+        reasons: List[str],
+        priority: str,
+        confidence_score: float,
+        draft_answer: Optional[str] = None,
+        cited_doc_ids: Optional[List[str]] = None,
+    ) -> Dict[str, Any]:
+        with self._connect() as conn:
+            return self._insert_ticket_row(
+                conn=conn,
+                request_id=request_id,
+                query=query,
+                mazhab_filter=mazhab_filter,
+                reasons=reasons,
+                priority=priority,
+                confidence_score=confidence_score,
+                draft_answer=draft_answer,
+                cited_doc_ids=cited_doc_ids,
+            )
 
     def list_tickets(self, status: Optional[str] = None) -> List[Dict[str, Any]]:
         with self._connect() as conn:
@@ -208,6 +277,9 @@ class HITLStore:
         cited_doc_ids: List[str],
         hitl_escalated: bool,
         hitl_ticket_id: Optional[str] = None,
+        answer_text: Optional[str] = None,
+        normalized_tokens: Optional[List[str]] = None,
+        effective_mazhab_filter: Optional[str] = None,
     ) -> str:
         log_id = f"log-{uuid.uuid4().hex[:10]}"
         with self._connect() as conn:
@@ -215,9 +287,10 @@ class HITLStore:
                 """
                 INSERT INTO audit_logs (
                     log_id, request_id, query, status, retrieval_mode, generation_mode,
-                    mazhab_filter, confidence_score, cited_doc_ids_json,
+                    mazhab_filter, effective_mazhab_filter, confidence_score,
+                    cited_doc_ids_json, normalized_tokens_json, answer_text,
                     hitl_escalated, hitl_ticket_id, created_at
-                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
                 """,
                 (
                     log_id,
@@ -227,11 +300,145 @@ class HITLStore:
                     retrieval_mode,
                     generation_mode,
                     mazhab_filter,
+                    effective_mazhab_filter or mazhab_filter,
                     float(confidence_score),
-                    json.dumps(cited_doc_ids),
+                    json.dumps(cited_doc_ids, ensure_ascii=False),
+                    json.dumps(normalized_tokens or [], ensure_ascii=False),
+                    answer_text,
                     1 if hitl_escalated else 0,
                     hitl_ticket_id,
                     _utc_now_iso(),
                 ),
             )
         return log_id
+
+    def get_audit_log_by_request_id(self, request_id: str) -> Optional[Dict[str, Any]]:
+        with self._connect() as conn:
+            row = conn.execute(
+                "SELECT * FROM audit_logs WHERE request_id = ?",
+                (request_id,),
+            ).fetchone()
+        return self._row_to_audit_log(row) if row else None
+
+    def list_audit_logs(
+        self,
+        status: Optional[str] = None,
+        feedback: Optional[str] = None,
+        max_confidence: Optional[float] = None,
+        limit: int = 200,
+    ) -> List[Dict[str, Any]]:
+        conditions: List[str] = []
+        params: List[Any] = []
+
+        if status:
+            conditions.append("status = ?")
+            params.append(status)
+        if feedback == "unreviewed":
+            conditions.append("user_feedback IS NULL")
+        elif feedback in ("accurate", "mismatch"):
+            conditions.append("user_feedback = ?")
+            params.append(feedback)
+        if max_confidence is not None:
+            conditions.append("confidence_score <= ? AND status != 'conversational'")
+            params.append(float(max_confidence))
+
+        where_sql = f"WHERE {' AND '.join(conditions)}" if conditions else ""
+        sql = f"SELECT * FROM audit_logs {where_sql} ORDER BY created_at DESC LIMIT ?"
+        params.append(int(limit))
+
+        with self._connect() as conn:
+            rows = conn.execute(sql, tuple(params)).fetchall()
+        return [self._row_to_audit_log(r) for r in rows]
+
+    def record_feedback(
+        self,
+        request_id: str,
+        verdict: str,
+        notes: Optional[str] = None,
+        expected_topic: Optional[str] = None,
+    ) -> Optional[Dict[str, Any]]:
+        feedback_at = _utc_now_iso()
+        parts: List[str] = []
+        if expected_topic and expected_topic.strip():
+            parts.append(f"Topik diharapkan: {expected_topic.strip()}")
+        if notes and notes.strip():
+            parts.append(f"Catatan: {notes.strip()}")
+        combined_notes = " | ".join(parts) if parts else None
+
+        with self._connect() as conn:
+            row = conn.execute(
+                "SELECT * FROM audit_logs WHERE request_id = ?",
+                (request_id,),
+            ).fetchone()
+            if not row:
+                return None
+
+            ticket_id = row["hitl_ticket_id"]
+            escalated = bool(row["hitl_escalated"])
+            if verdict == "mismatch" and not ticket_id:
+                cited_ids = json.loads(row["cited_doc_ids_json"] or "[]")
+                ticket = self._insert_ticket_row(
+                    conn=conn,
+                    request_id=request_id,
+                    query=row["query"],
+                    mazhab_filter=row["effective_mazhab_filter"] or row["mazhab_filter"],
+                    reasons=["user_reported_mismatch"],
+                    priority="high",
+                    confidence_score=float(row["confidence_score"]),
+                    draft_answer=row["answer_text"],
+                    cited_doc_ids=cited_ids,
+                )
+                ticket_id = ticket["ticket_id"]
+                escalated = True
+
+            conn.execute(
+                """
+                UPDATE audit_logs
+                SET user_feedback = ?,
+                    feedback_notes = ?,
+                    feedback_at = ?,
+                    hitl_escalated = ?,
+                    hitl_ticket_id = ?
+                WHERE request_id = ?
+                """,
+                (
+                    verdict,
+                    combined_notes,
+                    feedback_at,
+                    1 if escalated else 0,
+                    ticket_id,
+                    request_id,
+                ),
+            )
+            updated = conn.execute(
+                "SELECT * FROM audit_logs WHERE request_id = ?",
+                (request_id,),
+            ).fetchone()
+        return self._row_to_audit_log(updated)
+
+    def audit_summary_stats(self) -> Dict[str, int]:
+        with self._connect() as conn:
+            row = conn.execute(
+                """
+                SELECT
+                    COUNT(*) AS total_logs,
+                    COALESCE(SUM(CASE WHEN status = 'grounded' THEN 1 ELSE 0 END), 0) AS grounded_count,
+                    COALESCE(SUM(CASE WHEN status = 'abstained_escalated' THEN 1 ELSE 0 END), 0) AS abstained_count,
+                    COALESCE(SUM(CASE WHEN status = 'conversational' THEN 1 ELSE 0 END), 0) AS conversational_count,
+                    COALESCE(SUM(CASE WHEN user_feedback = 'accurate' THEN 1 ELSE 0 END), 0) AS accurate_count,
+                    COALESCE(SUM(CASE WHEN user_feedback = 'mismatch' THEN 1 ELSE 0 END), 0) AS mismatch_count,
+                    COALESCE(SUM(CASE WHEN user_feedback IS NULL THEN 1 ELSE 0 END), 0) AS unreviewed_count,
+                    COALESCE(SUM(CASE WHEN status != 'conversational' AND confidence_score < 0.65 THEN 1 ELSE 0 END), 0) AS low_confidence_count
+                FROM audit_logs
+                """
+            ).fetchone()
+        return {
+            "total_logs": int(row["total_logs"]),
+            "grounded_count": int(row["grounded_count"]),
+            "abstained_count": int(row["abstained_count"]),
+            "conversational_count": int(row["conversational_count"]),
+            "accurate_count": int(row["accurate_count"]),
+            "mismatch_count": int(row["mismatch_count"]),
+            "unreviewed_count": int(row["unreviewed_count"]),
+            "low_confidence_count": int(row["low_confidence_count"]),
+        }
