@@ -1,5 +1,8 @@
 .git
 .github
+.vercel
+.env
+.env.*
 .pytest_cache
 .venv
 venv
