@@ -8,7 +8,7 @@ Aplikasi web interaktif **WasilahFiqh** berbasis **Next.js (App Router) + TypeSc
    - Percakapan multi-giliran (*multi-turn chat*) dengan *progressive streaming* (`POST /ask/stream`) seperti asisten AI modern.
    - Tombol *Salin*, badge status verifikasi etika, serta *drawer* **Rujukan & Sanad** yang menampilkan kitab/fatwa, dalil utama, dan rantai sanad keilmuan.
 2. **Dashboard Reviewer HITL (`/reviewer`):** Antrean tinjauan pertanyaan *Tawaqquf* atau *istifta sensitif* dengan formulir keputusan pakar.
-3. **Pustaka Kitab & Fatwa (`/pustaka`):** Menampilkan seluruh 37 dokumen rujukan bersanad dengan pencarian serta filter per mazhab.
+3. **Pustaka Kitab & Fatwa (`/pustaka`):** Menampilkan seluruh 84 fasal & fatwa bersanad lengkap dengan teks Arab asli (`matan_ar`), pencarian, serta filter per mazhab.
 
 ## Menjalankan Secara Lokal
 ```powershell

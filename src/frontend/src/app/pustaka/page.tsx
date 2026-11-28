@@ -66,6 +66,7 @@ export default function PustakaPage() {
       return (
         doc.doc_id.toLowerCase().includes(q) ||
         doc.title.toLowerCase().includes(q) ||
+        (doc.matan_ar || "").toLowerCase().includes(q) ||
         doc.book_or_authority.toLowerCase().includes(q) ||
         doc.section_or_clause.toLowerCase().includes(q) ||
         doc.primary_dalil.toLowerCase().includes(q) ||
@@ -166,6 +167,21 @@ export default function PustakaPage() {
                   <strong className="text-ink-700">Kitab / Otoritas:</strong>{" "}
                   {doc.book_or_authority} ({doc.section_or_clause})
                 </p>
+
+                {doc.matan_ar && (
+                  <div className="rounded-xl bg-brand-50/55 border border-brand-100/80 px-3.5 py-2.5">
+                    <p className="text-[10px] font-bold uppercase tracking-wider text-brand-600 mb-1">
+                      Teks Matan / Nash Asli
+                    </p>
+                    <p
+                      dir="rtl"
+                      lang="ar"
+                      className="text-right text-[15px] leading-loose font-medium text-ink-900"
+                    >
+                      {doc.matan_ar}
+                    </p>
+                  </div>
+                )}
 
                 <div className="rounded-xl bg-slate-50/90 border border-slate-100 p-3 space-y-1.5 text-[11.5px] text-ink-700">
                   <p>

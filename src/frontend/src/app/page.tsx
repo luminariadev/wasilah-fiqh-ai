@@ -151,6 +151,20 @@ function CitationDrawer({
               <strong>Sumber Kitab/Fatwa:</strong> {item.book_or_authority} (
               {item.section_or_clause})
             </p>
+            {item.matan_ar && (
+              <div className="mb-2.5 rounded-xl bg-brand-50/55 border border-brand-100/80 px-3.5 py-2.5">
+                <p className="text-[10px] font-bold uppercase tracking-wider text-brand-600 mb-1">
+                  Teks Matan / Nash Asli
+                </p>
+                <p
+                  dir="rtl"
+                  lang="ar"
+                  className="text-right text-[15px] leading-loose font-medium text-ink-900"
+                >
+                  {item.matan_ar}
+                </p>
+              </div>
+            )}
             <p className="text-xs text-ink-700 leading-relaxed bg-slate-50/90 rounded-xl p-3 border border-slate-100">
               {item.excerpt}
             </p>

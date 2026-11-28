@@ -14,6 +14,7 @@ class RetrievedChunk(BaseModel):
     section_or_clause: str
     title: str
     content_id: str
+    matan_ar: str = ""
     primary_dalil: str = ""
     sanad_chain: str = ""
     source_repository: str = ""

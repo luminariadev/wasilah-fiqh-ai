@@ -13,8 +13,9 @@ from src.ethics_core import CitationVerifier, RetrievedChunk
 def test_every_curated_document_has_sanad_and_dalil_traceability() -> None:
     docs, source = load_corpus()
     assert source == "curated"
-    assert len(docs) == 37
+    assert len(docs) == 84
     for doc in docs:
+        assert doc.get("matan_ar", "").strip(), f"{doc['doc_id']} missing matan_ar"
         assert doc["sanad_chain"].strip(), f"{doc['doc_id']} missing sanad_chain"
         assert "Rasulullah SAW" in doc["sanad_chain"], f"{doc['doc_id']} sanad does not trace to Rasulullah SAW"
         assert doc["primary_dalil"].strip(), f"{doc['doc_id']} missing primary_dalil"

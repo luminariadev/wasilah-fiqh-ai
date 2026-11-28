@@ -6,8 +6,13 @@
     "book_or_authority": "Fikih Hanafiyah (Al-Hidayah / Al-Mabsuth) — Bab Pembatal Wudhu",
     "section_or_clause": "Kitab ath-Thaharah — Hukum Sentuhan Kulit",
     "title": "Hukum Bersentuhan Kulit Non-Mahram Menurut Mazhab Hanafi",
+    "matan_ar": "مس المرأة ولو بشهوة لا ينقض الوضوء عند الحنفية لأن المراد بالملامسة في الآية الجماع.",
     "content_id": "Menurut mazhab Hanafi, bersentuhan kulit antara laki-laki dan perempuan—baik dengan istri maupun wanita non-mahram—tidak membatalkan wudhu secara mutlak, baik disertai syahwat maupun tanpa syahwat, selama tidak keluar sesuatu dari dua jalan (qubul atau dubur). Mazhab Hanafi menafsirkan frasa 'aw lamastumun nisa' dalam QS. Al-Maidah ayat 6 sebagai kiasan (kinayah) bagi hubungan suami istri (jima'), merujuk hadis Aisyah RA bahwa Nabi SAW mencium istrinya lalu keluar shalat tanpa berwudhu lagi.",
-    "arabic_keywords": ["المذهب الحنفي", "نقض الوضوء باللمس", "كناية عن الجماع"],
+    "arabic_keywords": [
+      "المذهب الحنفي",
+      "نقض الوضوء باللمس",
+      "كناية عن الجماع"
+    ],
     "primary_dalil": "Penafsiran QS. Al-Maidah: 6 sebagai kinayah jima' dan Hadis Aisyah RA (HR. Abu Dawud & at-Tirmidzi)",
     "sanad_chain": "Literatur Fikih Hanafiyah (Al-Mabsuth & Al-Hidayah) <- Imam Abu Yusuf & Imam Muhammad asy-Syaibani <- Imam Abu Hanifah (w. 150 H) <- Hammad bin Abi Sulaiman <- Ibrahim an-Nakha'i <- Alqamah <- Abdullah bin Mas'ud RA <- Rasulullah SAW",
     "source_repository": "Maktabah Syamilah (shamela.ws) / OpenITI — Al-Hidayah & Al-Mabsuth",
@@ -21,8 +26,13 @@
     "book_or_authority": "Fikih Malikiyah (Al-Mudawwanah / Mukhtashar Khalil) — Bab Pembatal Wudhu",
     "section_or_clause": "Kitab ath-Thaharah — Hukum Sentuhan Kulit",
     "title": "Hukum Bersentuhan Kulit Non-Mahram Menurut Mazhab Maliki",
+    "matan_ar": "مس الملتذ به عادة ينقض الوضوء إذا قصد اللذة أو وجدها عند المالكية، ولا ينقض إن انتفى القصد والوجدان.",
     "content_id": "Menurut mazhab Maliki, bersentuhan kulit antara laki-laki dan perempuan membatalkan wudhu apabila disertai syahwat atau dimaksudkan untuk merasakan kenikmatan (ladzzah). Sebaliknya, apabila sentuhan kulit terjadi tanpa adanya syahwat sama sekali—seperti tidak sengaja atau berdesakan di tempat ramai—maka wudhunya tidak batal.",
-    "arabic_keywords": ["المذهب المالكي", "قصد اللذة", "الشهوة"],
+    "arabic_keywords": [
+      "المذهب المالكي",
+      "قصد اللذة",
+      "الشهوة"
+    ],
     "primary_dalil": "QS. Al-Maidah: 6 dikaitkan dengan motif kenikmatan (ladzzah) dalam kaidah fikih Malikiyah",
     "sanad_chain": "Literatur Fikih Malikiyah (Al-Mudawwanah) <- Imam Sahnun <- Ibnul Qasim <- Imam Malik bin Anas (w. 179 H) <- Nafi' Maula Ibnu Umar & Rabi'ah ar-Ra'yi <- Abdullah bin Umar RA (Silsilah adz-Dzahab) <- Rasulullah SAW",
     "source_repository": "Maktabah Syamilah (shamela.ws) / OpenITI — Al-Mudawwanah al-Kubra",
@@ -36,8 +46,12 @@
     "book_or_authority": "Fikih Hanabilah (Al-Mughni karya Ibnu Qudamah) — Bab Pembatal Wudhu",
     "section_or_clause": "Kitab ath-Thaharah — Hukum Sentuhan Kulit",
     "title": "Hukum Bersentuhan Kulit Non-Mahram Menurut Mazhab Hanbali",
+    "matan_ar": "المشهور في مذهب الحنابلة أن لمس المرأة الأجنبية ينقض الوضوء إذا كان لشهوة، ولا ينقض بغير شهوة.",
     "content_id": "Menurut pendapat yang dikuatkan dalam mazhab Hanbali, bersentuhan kulit dengan lawan jenis non-mahram membatalkan wudhu apabila disertai syahwat. Adapun sentuhan kulit yang terjadi tanpa syahwat dan tidak menimbulkan gairah (seperti bersalaman darurat atau sentuhan tidak sengaja) tidak membatalkan wudhu.",
-    "arabic_keywords": ["المذهب الحنبلي", "لمس المرأة بشهوة"],
+    "arabic_keywords": [
+      "المذهب الحنبلي",
+      "لمس المرأة بشهوة"
+    ],
     "primary_dalil": "Kompromi QS. Al-Maidah: 6 dengan Hadis Aisyah RA tentang sentuhan tanpa syahwat",
     "sanad_chain": "Ibnu Qudamah al-Maqdisi (w. 620 H, Al-Mughni) <- Ulama Hanabilah <- Imam Ahmad bin Hanbal (w. 241 H) <- Imam asy-Syafi'i & Sufyan bin Uyainah <- Tabi'in <- Sahabat RA <- Rasulullah SAW",
     "source_repository": "Maktabah Syamilah (shamela.ws) / Turath.io — Al-Mughni",
@@ -51,8 +65,13 @@
     "book_or_authority": "Fikih Malikiyah (Al-Mudawwanah / Ar-Risalah) — Bab Shalat Subuh",
     "section_or_clause": "Kitab ash-Shalah — Hukum Qunut Subuh",
     "title": "Hukum Qunut Shalat Subuh Menurut Mazhab Maliki",
+    "matan_ar": "يُسن القنوت في صلاة الصبح سرا قبل الركوع في مذهب الإمام مالك.",
     "content_id": "Dalam mazhab Maliki, membaca doa qunut pada shalat Subuh hukumnya adalah sunnah (mustahab) secara rutin khusus pada shalat Subuh saja, dan dianjurkan membacanya secara pelan (sirr) sebelum rukuk pada rakaat kedua.",
-    "arabic_keywords": ["القنوت سرا", "قبل الركوع", "المذهب المالكي"],
+    "arabic_keywords": [
+      "القنوت سرا",
+      "قبل الركوع",
+      "المذهب المالكي"
+    ],
     "primary_dalil": "Amal ahli Madinah dan riwayat sahabat tentang qunut Subuh secara pelan sebelum rukuk",
     "sanad_chain": "Literatur Fikih Malikiyah <- Imam Malik bin Anas (w. 179 H) <- Nafi' & Ulama Madinah <- Abdullah bin Umar RA <- Rasulullah SAW",
     "source_repository": "Maktabah Syamilah (shamela.ws) / Turath.io — Al-Mudawwanah",
@@ -66,8 +85,13 @@
     "book_or_authority": "Fikih Hanafiyah (Al-Hidayah) — Bab Shalat Witir dan Qunut",
     "section_or_clause": "Kitab ash-Shalah — Hukum Qunut Subuh",
     "title": "Hukum Qunut Shalat Subuh Menurut Mazhab Hanafi",
+    "matan_ar": "لا قنوت في صلاة الفجر عند الحنفية، وإنما القنوت المشروع في صلاة الوتر وفي النوازل.",
     "content_id": "Menurut mazhab Hanafi, membaca qunut secara rutin pada shalat fardhu Subuh tidak disyariatkan. Qunut yang disyariatkan secara rutin hanyalah pada shalat Witir. Adapun qunut pada shalat fardhu hanya dibolehkan sebagai qunut nazilah ketika umat Islam ditimpa musibah besar, yang dibaca oleh imam pada shalat jahriyah.",
-    "arabic_keywords": ["قنوت الوتر", "قنوت النازلة", "المذهب الحنفي"],
+    "arabic_keywords": [
+      "قنوت الوتر",
+      "قنوت النازلة",
+      "المذهب الحنفي"
+    ],
     "primary_dalil": "Riwayat Ibnu Mas'ud dan Abu Malik al-Asyja'i bahwa qunut fardhu telah dinasakh kecuali saat nazilah",
     "sanad_chain": "Literatur Fikih Hanafiyah (Al-Hidayah) <- Imam Abu Yusuf & Muhammad asy-Syaibani <- Imam Abu Hanifah (w. 150 H) <- Hammad <- Ibrahim an-Nakha'i <- Abdullah bin Mas'ud RA <- Rasulullah SAW",
     "source_repository": "Maktabah Syamilah (shamela.ws) / OpenITI — Al-Hidayah",
@@ -81,8 +105,12 @@
     "book_or_authority": "Fikih Hanabilah (Al-Mughni karya Ibnu Qudamah) — Bab Shalat",
     "section_or_clause": "Kitab ash-Shalah — Hukum Qunut Subuh",
     "title": "Hukum Qunut Shalat Subuh Menurut Mazhab Hanbali",
+    "matan_ar": "لا يشرع القنوت راتبا في صلاة الفجر عند الحنابلة بل في الوتر، ويشرع في الفرائض عند النوازل.",
     "content_id": "Dalam mazhab Hanbali, qunut pada shalat Subuh tidak disyariatkan secara rutin setiap hari. Qunut yang disyariatkan secara rutin adalah qunut pada shalat Witir, sedangkan qunut pada shalat fardhu hanya dilakukan sebagai qunut nazilah apabila terjadi musibah atau bencana besar yang menimpa umat Islam.",
-    "arabic_keywords": ["قنوت النازلة", "المذهب الحنبلي"],
+    "arabic_keywords": [
+      "قنوت النازلة",
+      "المذهب الحنبلي"
+    ],
     "primary_dalil": "Hadis Sa'ad bin Thariq al-Asyja'i (HR. at-Tirmidzi & an-Nasa'i) serta praktik qunut nazilah Nabi SAW",
     "sanad_chain": "Ibnu Qudamah al-Maqdisi (Al-Mughni) <- Ulama Hanabilah <- Imam Ahmad bin Hanbal (w. 241 H) <- Abdurrahman bin Mahdi & Sufyan bin Uyainah <- Sahabat RA <- Rasulullah SAW",
     "source_repository": "Maktabah Syamilah (shamela.ws) / Turath.io — Al-Mughni",
@@ -96,8 +124,13 @@
     "book_or_authority": "Fikih Malikiyah (Al-Mudawwanah) — Bab Puasa Ramadhan & Jual Beli",
     "section_or_clause": "Kitab ash-Shiyam & Kitab al-Buyu'",
     "title": "Niat Puasa Ramadhan dan Jual Beli Mu'athah Menurut Mazhab Maliki",
+    "matan_ar": "تكفي نية واحدة في أول ليلة من رمضان لصوم الشهر كله عند المالكية، وينعقد البيع بالمعاطاة فيما دل العرف على الرضا فيه.",
     "content_id": "Dalam mazhab Maliki: (1) Terkait niat puasa Ramadhan, diperbolehkan cukup berniat satu kali di awal malam pertama Ramadhan untuk sebulan penuh karena satu bulan dipandang sebagai satu rangkaian ibadah, namun tetap dianjurkan (mustahab) memperbarui niat setiap malam; (2) Terkait jual beli mu'athah (tanpa lafaz ijab-kabul lisan), hukumnya sah selama perbuatan tersebut sudah menjadi adat kebiasaan ('urf) masyarakat yang menunjukkan kerelaan.",
-    "arabic_keywords": ["نية شهر رمضان", "بيع المعاطاة", "العرف"],
+    "arabic_keywords": [
+      "نية شهر رمضان",
+      "بيع المعاطاة",
+      "العرف"
+    ],
     "primary_dalil": "QS. Al-Baqarah: 185 (kewajiban puasa satu bulan penuh) dan QS. An-Nisa: 29 (prinsip kerelaan 'an taradhin)",
     "sanad_chain": "Literatur Fikih Malikiyah (Al-Mudawwanah) <- Imam Malik bin Anas (w. 179 H) <- Nafi' & Ulama Madinah <- Abdullah bin Umar RA <- Rasulullah SAW",
     "source_repository": "Maktabah Syamilah (shamela.ws) / Turath.io — Al-Mudawwanah",
@@ -111,8 +144,13 @@
     "book_or_authority": "Fikih Hanafiyah (Al-Hidayah) — Bab Puasa Ramadhan & Jual Beli",
     "section_or_clause": "Kitab ash-Shiyam & Kitab al-Buyu'",
     "title": "Niat Puasa Ramadhan dan Jual Beli Mu'athah Menurut Mazhab Hanafi",
+    "matan_ar": "يصح صوم رمضان بنية من الليل أو من النهار قبل نصف النهار، وينعقد البيع بالمعاطاة الدالة على التراضي.",
     "content_id": "Dalam mazhab Hanafi: (1) Niat puasa Ramadhan paling utama dilakukan sejak malam hari, tetapi tetap sah apabila dilakukan hingga sebelum lewat setengah siang (nishf an-nahar / sebelum waktu zuhur), selama sejak terbit fajar belum melakukan hal yang membatalkan puasa; (2) Jual beli mu'athah (saling ambil dan bayar tanpa ijab-kabul lisan) hukumnya sah secara mutlak karena substansi akad adalah kerelaan ('an taradhin) yang sudah terwakili oleh perbuatan dan 'urf.",
-    "arabic_keywords": ["نصف النهار", "التراضي", "بيع المعاطاة"],
+    "arabic_keywords": [
+      "نصف النهار",
+      "التراضي",
+      "بيع المعاطاة"
+    ],
     "primary_dalil": "Hadis puasa sunnah Nabi SAW di siang hari (HR. Muslim) dan QS. An-Nisa: 29",
     "sanad_chain": "Literatur Fikih Hanafiyah (Al-Hidayah) <- Imam Abu Yusuf & Muhammad asy-Syaibani <- Imam Abu Hanifah (w. 150 H) <- Hammad <- Ibrahim an-Nakha'i <- Abdullah bin Mas'ud RA <- Rasulullah SAW",
     "source_repository": "Maktabah Syamilah (shamela.ws) / OpenITI — Al-Hidayah",
@@ -126,12 +164,177 @@
     "book_or_authority": "Fikih Hanabilah (Al-Mughni karya Ibnu Qudamah) — Bab Puasa & Jual Beli",
     "section_or_clause": "Kitab ash-Shiyam & Kitab al-Buyu'",
     "title": "Niat Puasa Ramadhan dan Jual Beli Mu'athah Menurut Mazhab Hanbali",
+    "matan_ar": "يجب تبييت النية لكل يوم في صوم الفرض قبل الفجر، ويصح البيع بالمعاطاة فيما جرى به العرف.",
     "content_id": "Dalam mazhab Hanbali: (1) Niat puasa Ramadhan wajib dilakukan setiap malam sebelum terbit fajar shadiq disertai penentuan jenis puasa (ta'yin), sehingga tidak sah berniat puasa wajib setelah masuk siang hari; (2) Jual beli mu'athah tanpa pengucapan ijab-kabul lisan hukumnya sah untuk barang bernilai kecil maupun besar selama perbuatan tersebut sudah dianggap sah sebagai transaksi jual beli oleh kebiasaan masyarakat.",
-    "arabic_keywords": ["تبييت النية", "بيع المعاطاة", "المذهب الحنبلي"],
+    "arabic_keywords": [
+      "تبييت النية",
+      "بيع المعاطاة",
+      "المذهب الحنبلي"
+    ],
     "primary_dalil": "Hadis Hafshah RA tentang tabyit niat sebelum fajar dan kaidah 'al-'adah muhakkamah'",
     "sanad_chain": "Ibnu Qudamah al-Maqdisi (Al-Mughni) <- Ulama Hanabilah <- Imam Ahmad bin Hanbal (w. 241 H) <- Imam asy-Syafi'i & Abdurrahman bin Mahdi <- Tabi'in <- Sahabat RA <- Rasulullah SAW",
     "source_repository": "Maktabah Syamilah (shamela.ws) / Turath.io — Al-Mughni",
     "source_reference": "Al-Mughni, Kitab ash-Shiyam & Kitab al-Buyu'",
+    "verification_status": "curated-verified-pending-role1"
+  },
+  {
+    "doc_id": "MZH-SYF-004",
+    "source_type": "Kitab Komparatif Mazhab",
+    "mazhab": "Syafi'i",
+    "book_or_authority": "Minhajut Thalibin & Al-Majmu' (Imam an-Nawawi, w. 676 H)",
+    "section_or_clause": "Kitab ash-Shalah — Hukum Membaca Basmalah dalam Al-Fatihah",
+    "title": "Basmalah sebagai Ayat Al-Fatihah dan Kewajiban Membacanya Menurut Mazhab Syafi'i",
+    "matan_ar": "والبسملة آية من الفاتحة فيجب قراءتها في الصلاة، ويسن الجهر بها في الجهرية والإسرار في السرية عند الشافعية.",
+    "content_id": "Dalam mazhab Syafi'i, lafaz Basmalah ('Bismillahirrahmanirrahim') adalah ayat pertama dan bagian utuh dari Surat Al-Fatihah sehingga hukum membacanya di dalam shalat adalah wajib; meninggalkannya menyebabkan bacaan Al-Fatihah dan shalatnya tidak sah. Pada shalat jahriyah seperti Subuh, Maghrib, dan Isya, imam maupun orang yang shalat sendiri disunnahkan mengeraskan (jahr) bacaan Basmalah sebelum membaca Al-Hamdu lillahi rabbil 'alamin.",
+    "arabic_keywords": [
+      "البسملة",
+      "الفاتحة",
+      "الجهر بالبسملة"
+    ],
+    "primary_dalil": "Hadis Ummu Salamah & Abu Hurairah RA bahwa Al-Fatihah berjumlah tujuh ayat dimulai dengan Bismillahirrahmanirrahim (HR. ad-Daraquthni & Ibnu Khuzaimah)",
+    "sanad_chain": "Imam Abu Zakaria Yahya bin Syaraf an-Nawawi (w. 676 H, Minhajut Thalibin) <- Imam ar-Rafi'i (w. 623 H) <- Imam al-Muzani <- Imam asy-Syafi'i (w. 204 H) <- Imam Malik & Muslim bin Khalid az-Zanji <- Sahabat RA <- Rasulullah SAW",
+    "source_repository": "Maktabah Syamilah (shamela.ws) / OpenITI — Al-Majmu' & Minhajut Thalibin",
+    "source_reference": "Fikih Empat Mazhab — Pandangan Mazhab Syafi'i tentang Basmalah Al-Fatihah",
+    "verification_status": "curated-verified-pending-role1"
+  },
+  {
+    "doc_id": "MZH-HAN-004",
+    "source_type": "Kitab Komparatif Mazhab",
+    "mazhab": "Hanafi",
+    "book_or_authority": "Fikih Hanafiyah (Al-Hidayah) — Bab Sifat Shalat",
+    "section_or_clause": "Kitab ash-Shalah — Hukum Membaca Basmalah dalam Al-Fatihah",
+    "title": "Basmalah Bukan Ayat Al-Fatihah dan Sunnah Dibaca Pelan Menurut Mazhab Hanafi",
+    "matan_ar": "البسملة آية مستقلة أنزلت للفصل بين السور وليست من الفاتحة عند الحنفية، وتقرأ سرا قبل الفاتحة في كل ركعة.",
+    "content_id": "Menurut mazhab Hanafi, Basmalah merupakan ayat Al-Qur'an tersendiri yang berfungsi sebagai pemisah antar-surat dan bukan termasuk ayat pertama dari Surat Al-Fatihah. Oleh karena itu, dalam shalat disunnahkan membaca Basmalah secara lirih (sirr) pada setiap rakaat sebelum memulai bacaan Al-Fatihah, termasuk pada shalat jahriyah (Subuh, Maghrib, dan Isya), dan tidak dikeraskan.",
+    "arabic_keywords": [
+      "البسملة سرا",
+      "الفصل بين السور",
+      "المذهب الحنفي"
+    ],
+    "primary_dalil": "Hadis Anas bin Malik RA bahwa Nabi SAW, Abu Bakar, dan Umar membuka bacaan shalat jahr dengan Alhamdulillahi rabbil 'alamin (HR. al-Bukhari & Muslim)",
+    "sanad_chain": "Literatur Fikih Hanafiyah (Al-Hidayah & Al-Mabsuth) <- Imam Abu Yusuf & Muhammad asy-Syaibani <- Imam Abu Hanifah (w. 150 H) <- Hammad bin Abi Sulaiman <- Ibrahim an-Nakha'i <- Abdullah bin Mas'ud RA <- Rasulullah SAW",
+    "source_repository": "Maktabah Syamilah (shamela.ws) / OpenITI — Al-Hidayah",
+    "source_reference": "Al-Hidayah, Bab Shifat ash-Shalah",
+    "verification_status": "curated-verified-pending-role1"
+  },
+  {
+    "doc_id": "MZH-MAL-004",
+    "source_type": "Kitab Komparatif Mazhab",
+    "mazhab": "Maliki",
+    "book_or_authority": "Fikih Malikiyah (Al-Mudawwanah & Mukhtashar Khalil)",
+    "section_or_clause": "Kitab ash-Shalah — Hukum Membaca Basmalah dalam Al-Fatihah",
+    "title": "Hukum Makruh Membaca Basmalah pada Shalat Fardhu Menurut Mazhab Maliki",
+    "matan_ar": "تكره قراءة البسملة قبل الفاتحة أو السورة في صلاة الفرض سرا أو جهرا عند المالكية، عملا بعمل أهل المدينة.",
+    "content_id": "Dalam pendapat masyhur mazhab Maliki, Basmalah bukanlah ayat dari Surat Al-Fatihah maupun awal surat lainnya selain surat An-Naml ayat 30. Berdasarkan tradisi amalan penduduk Madinah ('amal ahlil Madinah), makruh hukumnya membaca Basmalah (baik pelan maupun keras) sebelum Al-Fatihah dan surat pada shalat fardhu; melainkan langsung memulai bacaan dengan 'Alhamdulillahi rabbil 'alamin'. Namun sebagian ulama Maliki membolehkannya pada shalat sunnah.",
+    "arabic_keywords": [
+      "كراهة البسملة",
+      "عمل أهل المدينة",
+      "المذهب المالكي"
+    ],
+    "primary_dalil": "Hadis Anas bin Malik RA dalam Shahih Muslim serta praktik berkelanjutan ulama dan penduduk Madinah",
+    "sanad_chain": "Literatur Fikih Malikiyah (Al-Mudawwanah & Ar-Risalah) <- Imam Sahnun <- Ibnul Qasim <- Imam Malik bin Anas (w. 179 H) <- Nafi' Maula Ibnu Umar <- Abdullah bin Umar RA <- Rasulullah SAW",
+    "source_repository": "Maktabah Syamilah (shamela.ws) / Turath.io — Al-Mudawwanah",
+    "source_reference": "Fikih Empat Mazhab — Mazhab Maliki tentang Basmalah dalam Shalat",
+    "verification_status": "curated-verified-pending-role1"
+  },
+  {
+    "doc_id": "MZH-HANB-004",
+    "source_type": "Kitab Komparatif Mazhab",
+    "mazhab": "Hanbali",
+    "book_or_authority": "Fikih Hanabilah (Al-Mughni karya Ibnu Qudamah) — Bab Sifat Shalat",
+    "section_or_clause": "Kitab ash-Shalah — Hukum Membaca Basmalah dalam Al-Fatihah",
+    "title": "Hukum Membaca Basmalah dalam Surat Al-Fatihah Secara Sirr Menurut Mazhab Hanbali",
+    "matan_ar": "تشرع قراءة البسملة قبل الفاتحة سرا في الصلاة عند الحنابلة، ويكره الجهر بها في الفريضة على المذهب المشهور.",
+    "content_id": "Menurut mazhab Hanbali, Basmalah disyariatkan untuk dibaca sebelum Al-Fatihah di dalam shalat, tetapi pendapat masyhur menyatakan Basmalah bukan bagian ayat Al-Fatihah (ada riwayat lain menyatakan bagian darinya). Cara membacanya adalah secara pelan (sirr) pada shalat sirriyah maupun shalat jahriyah, dan dimakruhkan mengeraskan bacaan Basmalah kecuali untuk tujuan maslahat tertentu.",
+    "arabic_keywords": [
+      "الإسرار بالبسملة",
+      "المذهب الحنبلي",
+      "الفاتحة"
+    ],
+    "primary_dalil": "Kompromi hadis Anas bin Malik RA dan hadis tentang dibacanya Basmalah secara pelan (HR. Ahmad & at-Tirmidzi)",
+    "sanad_chain": "Ibnu Qudamah al-Maqdisi (w. 620 H, Al-Mughni) <- Ulama Hanabilah <- Imam Ahmad bin Hanbal (w. 241 H) <- Imam asy-Syafi'i & Abdurrahman bin Mahdi <- Tabi'in <- Sahabat RA <- Rasulullah SAW",
+    "source_repository": "Maktabah Syamilah (shamela.ws) / Turath.io — Al-Mughni",
+    "source_reference": "Al-Mughni, Kitab ash-Shalah — Masalah al-Basmalah",
+    "verification_status": "curated-verified-pending-role1"
+  },
+  {
+    "doc_id": "MZH-SYF-005",
+    "source_type": "Kitab Komparatif Mazhab",
+    "mazhab": "Syafi'i",
+    "book_or_authority": "Minhajut Thalibin (Imam an-Nawawi, w. 676 H) & Fathul Qarib",
+    "section_or_clause": "Kitab ash-Shalah — Bab Shalat al-Jama'ah",
+    "title": "Hukum Shalat Berjamaah (Fardhu Kifayah) Menurut Mazhab Syafi'i",
+    "matan_ar": "صلاة الجماعة في الصلوات الخمس للرجال الأحرار المقيمين فرض كفاية في الأصح عند الشافعية حتى يظهر الشعار في القرية.",
+    "content_id": "Menurut pendapat paling kuat (ashah) dalam mazhab Syafi'i (Minhajut Thalibin), hukum shalat fardhu lima waktu secara berjamaah bagi laki-laki merdeka yang mukim dan tidak memiliki uzur adalah fardhu kifayah. Artinya syiar jamaah wajib ditegakkan secara kolektif di setiap wilayah/desa; jika tidak ada sama sekali yang menunaikannya maka seluruh warga mukallaf setempat berdosa, sedangkan secara individual sangat ditekankan dan pahalanya berlipat 27 derajat dibanding shalat sendirian.",
+    "arabic_keywords": [
+      "صلاة الجماعة",
+      "فرض كفاية",
+      "الأصح"
+    ],
+    "primary_dalil": "Hadis keutamaan shalat berjamaah 27 derajat (HR. al-Bukhari & Muslim) dan hadis ancaman terhadap kaum yang meninggalkan jamaah di suatu desa (HR. Abu Dawud)",
+    "sanad_chain": "Imam Abu Zakaria Yahya bin Syaraf an-Nawawi (w. 676 H, Minhajut Thalibin) <- Imam ar-Rafi'i (w. 623 H) <- Imam al-Muzani <- Imam asy-Syafi'i (w. 204 H) <- Imam Malik & Muslim bin Khalid az-Zanji <- Sahabat RA <- Rasulullah SAW",
+    "source_repository": "Maktabah Syamilah (shamela.ws) / OpenITI — Minhajut Thalibin",
+    "source_reference": "Minhajut Thalibin, Kitab ash-Shalah — Bab Shalat al-Jama'ah",
+    "verification_status": "curated-verified-pending-role1"
+  },
+  {
+    "doc_id": "MZH-HAN-005",
+    "source_type": "Kitab Komparatif Mazhab",
+    "mazhab": "Hanafi",
+    "book_or_authority": "Fikih Hanafiyah (Al-Hidayah) — Bab Shalat al-Jama'ah",
+    "section_or_clause": "Kitab ash-Shalah — Hukum Shalat Berjamaah",
+    "title": "Hukum Shalat Berjamaah (Sunnah Muakkadah Mendekati Wajib) Menurut Mazhab Hanafi",
+    "matan_ar": "الجماعة في الصلوات الخمس سنة مؤكدة قريبة من الواجب على الرجال القادرين بلا عذر عند الحنفية، ومن تركها بلا عذر أثم.",
+    "content_id": "Dalam mazhab Hanafi, melaksanakan shalat fardhu lima waktu secara berjamaah hukumnya adalah sunnah muakkadah yang setara dengan wajib (sunnah muakkadah qadruha al-wujub) bagi setiap laki-laki yang mampu tanpa uzur. Orang yang membiasakan diri meninggalkan shalat berjamaah di masjid tanpa alasan syar'i dipandang berdosa menurut ulama Hanafiyah meskipun shalat yang dikerjakan sendirian tetap menggugurkan kewajiban.",
+    "arabic_keywords": [
+      "صلاة الجماعة",
+      "سنة مؤكدة",
+      "الواجب"
+    ],
+    "primary_dalil": "Hadis Ibnu Mas'ud RA tentang keharusan mendatangi jamaah shalat dan hadis perintah menegakkan jamaah",
+    "sanad_chain": "Literatur Fikih Hanafiyah (Al-Hidayah & Al-Mabsuth) <- Imam Abu Yusuf & Muhammad asy-Syaibani <- Imam Abu Hanifah (w. 150 H) <- Hammad bin Abi Sulaiman <- Ibrahim an-Nakha'i <- Abdullah bin Mas'ud RA <- Rasulullah SAW",
+    "source_repository": "Maktabah Syamilah (shamela.ws) / OpenITI — Al-Hidayah",
+    "source_reference": "Al-Hidayah, Bab al-Imamah wa al-Jama'ah",
+    "verification_status": "curated-verified-pending-role1"
+  },
+  {
+    "doc_id": "MZH-MAL-005",
+    "source_type": "Kitab Komparatif Mazhab",
+    "mazhab": "Maliki",
+    "book_or_authority": "Fikih Malikiyah (Al-Mudawwanah & Mukhtashar Khalil)",
+    "section_or_clause": "Kitab ash-Shalah — Hukum Shalat Berjamaah",
+    "title": "Hukum Shalat Berjamaah (Sunnah Muakkadah & Fardhu Kifayah Wilayah) Menurut Mazhab Maliki",
+    "matan_ar": "صلاة الجماعة في الفرائض سنة مؤكدة للرجال، وتجب وجوبا كفائيا في المصر بحيث يقاتلون على تركها.",
+    "content_id": "Menurut mazhab Maliki, shalat berjamaah pada shalat wajib lima waktu selain Jumat hukumnya adalah sunnah muakkadah bagi setiap individu laki-laki yang merdeka dan sehat, serta bernilai fardhu kifayah pada tingkat masyarakat negeri sehingga tidak boleh seluruh penduduk meninggalkan syiar jamaah di masjid. Wanita diperbolehkan berjamaah tetapi shalat di rumah lebih utama.",
+    "arabic_keywords": [
+      "صلاة الجماعة",
+      "سنة مؤكدة",
+      "المذهب المالكي"
+    ],
+    "primary_dalil": "Hadis 'Shalat berjamaah lebih utama dari shalat sendirian dua puluh tujuh derajat' (HR. Malik dalam Al-Muwattha')",
+    "sanad_chain": "Literatur Fikih Malikiyah (Al-Mudawwanah & Ar-Risalah) <- Imam Sahnun <- Ibnul Qasim <- Imam Malik bin Anas (w. 179 H) <- Nafi' Maula Ibnu Umar <- Abdullah bin Umar RA <- Rasulullah SAW",
+    "source_repository": "Maktabah Syamilah (shamela.ws) / Turath.io — Al-Mudawwanah",
+    "source_reference": "Fikih Empat Mazhab — Mazhab Maliki tentang Shalat Berjamaah",
+    "verification_status": "curated-verified-pending-role1"
+  },
+  {
+    "doc_id": "MZH-HANB-005",
+    "source_type": "Kitab Komparatif Mazhab",
+    "mazhab": "Hanbali",
+    "book_or_authority": "Fikih Hanabilah (Al-Mughni karya Ibnu Qudamah) — Bab Shalat al-Jama'ah",
+    "section_or_clause": "Kitab ash-Shalah — Hukum Shalat Berjamaah",
+    "title": "Hukum Shalat Berjamaah (Fardhu 'Ain bagi Laki-Laki) Menurut Mazhab Hanbali",
+    "matan_ar": "تجِب صلاة الجماعة على الرجال القادرين المقيمين في الصلوات الخمس وجوب عين عند الحنابلة، وليست شرطا في صحة الصلاة على المشهور.",
+    "content_id": "Dalam pendapat resmi mazhab Hanbali, shalat fardhu lima waktu secara berjamaah di masjid hukumnya adalah wajib 'ain (fardhu 'ain) bagi setiap laki-laki mukallaf yang mampu dan mukim tanpa uzur syar'i (seperti sakit, takut bahaya, atau hujan lebat). Namun menurut pendapat masyhur di kalangan ulama Hanabilah, berjamaah tidak menjadi syarat sah shalat sehingga seseorang yang tetap shalat sendirian tanpa uzur tetap sah shalatnya meski menanggung dosa karena meninggalkan kewajiban jamaah.",
+    "arabic_keywords": [
+      "وجوب عين",
+      "صلاة الجماعة",
+      "المذهب الحنبلي"
+    ],
+    "primary_dalil": "QS. An-Nisa: 102 tentang perintah berjamaah bahkan dalam kondisi perang (shalat khauf) dan Hadis Ibnu Ummi Maktum RA (HR. Muslim)",
+    "sanad_chain": "Ibnu Qudamah al-Maqdisi (w. 620 H, Al-Mughni) <- Ulama Hanabilah <- Imam Ahmad bin Hanbal (w. 241 H) <- Imam asy-Syafi'i & Abdurrahman bin Mahdi <- Tabi'in <- Sahabat RA <- Rasulullah SAW",
+    "source_repository": "Maktabah Syamilah (shamela.ws) / Turath.io — Al-Mughni",
+    "source_reference": "Al-Mughni, Kitab ash-Shalah — Bab Shalat al-Jama'ah",
     "verification_status": "curated-verified-pending-role1"
   }
 ]

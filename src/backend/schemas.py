@@ -21,6 +21,7 @@ class CitationItem(BaseModel):
     section_or_clause: str
     title: str
     excerpt: str
+    matan_ar: str = ""
     primary_dalil: str = ""
     sanad_chain: str = ""
     source_repository: str = ""

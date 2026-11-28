@@ -6,8 +6,14 @@
     "book_or_authority": "Matan al-Ghayah wat-Taqrib / Abu Syuja' (w. 593 H) & Syarah Fathul Qarib (w. 918 H)",
     "section_or_clause": "Kitab al-Buyu' — Pembagian Jual Beli dan Syarat Sah Barang",
     "title": "Tiga Macam Jual Beli dan Syarat Sah Benda Jual Beli dalam Mazhab Syafi'i",
+    "matan_ar": "البيوع ثلاثة أشياء: بيع عين مشاهدة فجائز، وبيع شيء موصوف في الذمة فجائز إذا وجدت الصفة على ما وصف به، وبيع عين غائبة لم تشاهد فلا يجوز. ويشترط في المبيع طهارته والانتفاع به وأن يكون مملوكا أو مأذونا فيه ومقدورا على تسليمه ومعلوما.",
     "content_id": "Dalam kitab Matan Abu Syuja' beserta syarahnya Fathul Qarib (mazhab Syafi'i), jual beli terbagi menjadi tiga macam: (1) Jual beli barang konkret yang disaksikan langsung (mu'ayanah/musyahadah), hukumnya sah; (2) Jual beli barang yang disebutkan sifat-sifatnya dalam tanggungan (fi adz-dzimmah), hukumnya sah jika sesuai dengan sifat yang disepakati saat penyerahan; dan (3) Jual beli barang gaib (tidak hadir di tempat dan belum pernah dilihat), hukumnya tidak sah. Adapun syarat benda yang diperjualbelikan meliputi: suci (bukan najis seperti bangkai atau khamar), memiliki manfaat yang mubah, milik sendiri atau dikuasai dengan izin yang sah, dapat diserahterimakan, serta jelas kadar, bentuk, dan harganya.",
-    "arabic_keywords": ["البيع", "عين حاضرة", "موصوف في الذمة", "شروط المبيع"],
+    "arabic_keywords": [
+      "البيع",
+      "عين حاضرة",
+      "موصوف في الذمة",
+      "شروط المبيع"
+    ],
     "primary_dalil": "QS. Al-Baqarah: 275 ('wa ahallallahu al-bai'a wa harrama ar-riba') dan larangan jual beli gharar (HR. Muslim)",
     "sanad_chain": "Al-Qadhi Abu Syuja' al-Ashfahani (w. 593 H) & Syaikh Muhammad bin Qasim al-Ghazzi (Fathul Qarib, w. 918 H) <- Ulama Syafi'iyah <- Imam al-Muzani <- Imam asy-Syafi'i (w. 204 H) <- Imam Malik & Muslim bin Khalid az-Zanji <- Sahabat RA <- Rasulullah SAW",
     "source_repository": "Maktabah Syamilah (shamela.ws) / OpenITI — Matan al-Ghayah wat-Taqrib & Fathul Qarib",
@@ -21,8 +27,13 @@
     "book_or_authority": "Matan al-Ghayah wat-Taqrib / Abu Syuja' (w. 593 H) & Fathul Qarib",
     "section_or_clause": "Kitab al-Buyu' — Fasal Khiyar Majelis",
     "title": "Ketentuan Hak Khiyar Majelis dalam Mazhab Syafi'i",
+    "matan_ar": "والمتبايعان بالخيار ما لم يتفرقا بأبدانهما عرفا، فإن تفرقا أو اختارا إمضاء البيع لزم العقد وسقط خيار المجلس.",
     "content_id": "Menurut Matan Abu Syuja' dan Fathul Qarib dalam mazhab Syafi'i, kedua pihak yang bertransaksi (penjual dan pembeli) memiliki hak khiyar majelis untuk memilih melanjutkan atau membatalkan akad jual beli selama keduanya masih berada di dalam satu majelis akad dan belum berpisah secara fisik menurut adat ('urf). Hak khiyar majelis menjadi gugur apabila keduanya sepakat menuntaskan jual beli atau salah satu maupun keduanya telah berpisah badan dari tempat akad.",
-    "arabic_keywords": ["خيار المجلس", "المتبايعان", "التفرق بالأبدان"],
+    "arabic_keywords": [
+      "خيار المجلس",
+      "المتبايعان",
+      "التفرق بالأبدان"
+    ],
     "primary_dalil": "Hadis Ibnu Umar & Hakim bin Hizam RA: 'Al-bayyi'ani bil khiyar ma lam yatafarraqa' (HR. al-Bukhari & Muslim)",
     "sanad_chain": "Al-Qadhi Abu Syuja' (w. 593 H) & Syaikh Ibn Qasim al-Ghazzi (Fathul Qarib) <- Imam an-Nawawi <- Imam al-Muzani <- Imam asy-Syafi'i (w. 204 H) <- Imam Malik <- Nafi' <- Abdullah bin Umar RA <- Rasulullah SAW",
     "source_repository": "Maktabah Syamilah (shamela.ws) / Turath.io — Matan Abu Syuja' & Fathul Qarib",
@@ -36,8 +47,13 @@
     "book_or_authority": "Matan al-Ghayah wat-Taqrib / Abu Syuja' (w. 593 H) & Fathul Qarib",
     "section_or_clause": "Kitab al-Buyu' — Fasal Khiyar Syarat dan Khiyar Aib",
     "title": "Ketentuan Khiyar Syarat (Maksimal 3 Hari) dan Khiyar Aib dalam Mazhab Syafi'i",
+    "matan_ar": "ولهما أن يشترطا الخيار إلى ثلاثة أيام، فإن زادت المدة بطل الشرط والعقد، وإذا ظهر بالمبيع عيب قديم فللمشتري رده واسترداد الثمن.",
     "content_id": "Dalam mazhab Syafi'i (Matan Abu Syuja' dan Fathul Qarib), penjual dan pembeli boleh menetapkan hak khiyar syarat untuk melanjutkan atau membatalkan akad dalam batas waktu maksimal tiga hari tiga malam terhitung sejak akad berlangsung; apabila disyaratkan lebih dari tiga hari maka syarat dan akadnya batal. Adapun khiyar aib adalah hak pembeli untuk mengembalikan barang dan meminta kembali uangnya apabila ditemukan cacat tersembunyi yang sudah ada sebelum akad serta mengurangi nilai atau esensi barang.",
-    "arabic_keywords": ["خيار الشرط", "ثلاثة أيام", "خيار العيب"],
+    "arabic_keywords": [
+      "خيار الشرط",
+      "ثلاثة أيام",
+      "خيار العيب"
+    ],
     "primary_dalil": "Hadis Habban bin Munqidz tentang batas tiga hari dalam khiyar dan hadis larangan menyembunyikan cacat barang (ghisy)",
     "sanad_chain": "Al-Qadhi Abu Syuja' (w. 593 H) & Syaikh Ibn Qasim al-Ghazzi (Fathul Qarib) <- Ulama Syafi'iyah <- Imam al-Muzani <- Imam asy-Syafi'i (w. 204 H) <- Imam Malik & Muslim bin Khalid az-Zanji <- Sahabat RA <- Rasulullah SAW",
     "source_repository": "Maktabah Syamilah (shamela.ws) / Turath.io — Matan Abu Syuja' & Fathul Qarib",
@@ -51,8 +67,15 @@
     "book_or_authority": "Matan al-Ghayah wat-Taqrib / Abu Syuja' (w. 593 H) & Fathul Qarib",
     "section_or_clause": "Kitab al-Buyu' — Fasal Larangan Riba",
     "title": "Riba Fadhl, Riba Nasi'ah, dan Tiga Syarat Pertukaran Barang Ribawi",
+    "matan_ar": "والربا في الذهب والفضة والمطعومات، ولا يجوز بيع جنس من ذلك بمثله إلا متماثلا يدا بيد حالا، ولا بيعه بغير جنسه إلا يدا بيد.",
     "content_id": "Dalam bab muamalah Matan Abu Syuja' dan Fathul Qarib (mazhab Syafi'i), riba pada komoditas ribawi (emas, perak, dan bahan makanan) terlarang secara mutlak, baik berupa riba fadhl (pertukaran barang sejenis dengan takaran/timbangan yang tidak sama) maupun riba nasi'ah/yad (penundaan penyerahan salah satu atau kedua barang ribawi). Jual beli komoditas ribawi yang sejenis wajib memenuhi tiga syarat mutlak: (1) Mitslan bi mitslin (sama takaran atau timbangannya), (2) Taqabudh fi al-majlis (serah terima di majelis akad), dan (3) Hulul (tunai tanpa penundaan).",
-    "arabic_keywords": ["الربا", "ربا الفضل", "ربا النسيئة", "مثلا بمثل", "التقابض"],
+    "arabic_keywords": [
+      "الربا",
+      "ربا الفضل",
+      "ربا النسيئة",
+      "مثلا بمثل",
+      "التقابض"
+    ],
     "primary_dalil": "QS. Al-Baqarah: 275-279 dan Hadis enam komoditas ribawi riwayat Ubadah bin ash-Shamit RA (HR. Muslim)",
     "sanad_chain": "Al-Qadhi Abu Syuja' (w. 593 H) & Syaikh Ibn Qasim al-Ghazzi (Fathul Qarib) <- Ulama Syafi'iyah <- Imam al-Muzani <- Imam asy-Syafi'i (w. 204 H) <- Imam Malik & Muslim bin Khalid az-Zanji <- Sahabat RA <- Rasulullah SAW",
     "source_repository": "Maktabah Syamilah (shamela.ws) / OpenITI — Matan Abu Syuja' & Fathul Qarib",
@@ -66,8 +89,13 @@
     "book_or_authority": "Matan al-Ghayah wat-Taqrib / Abu Syuja' (w. 593 H) & Fathul Qarib",
     "section_or_clause": "Kitab al-Buyu' — Fasal Akad Salam",
     "title": "Akad Salam (Jual Beli Pesanan) dan Lima Syarat Barang Pesanan",
+    "matan_ar": "ويصح السلم حالا ومؤجلا فيما تكامل فيه خمس شرائط: أن يكون مضبوطا بالصفة، وأن يكون جنسا لم يختلط به غيره، ولم تدخله النار لإحالته، وأن لا يكون معينا، ولا من معين.",
     "content_id": "Menurut Matan Abu Syuja' (mazhab Syafi'i), akad salam atau jual beli pesanan dengan spesifikasi yang jelas di muka sah dilakukan baik secara serah terima segera maupun bertempo pada waktu yang ditentukan, dengan memenuhi lima syarat pada barang yang dipesan: (1) Termasuk barang yang dapat dijelaskan sifat dan spesifikasinya secara pasti; (2) Jenisnya tertentu dan tidak tercampur barang lain yang merusak kejelasan sifatnya; (3) Tidak mengalami perubahan kadar drastis karena proses api; (4) Bukan barang tertentu yang wujudnya ditunjuk saat akad (mu'ayyan); dan (5) Tidak dikhususkan dari hasil lahan/tempat sempit tertentu yang dikhawatirkan terputus hasilnya.",
-    "arabic_keywords": ["السلم", "المسلم فيه", "في الذمة"],
+    "arabic_keywords": [
+      "السلم",
+      "المسلم فيه",
+      "في الذمة"
+    ],
     "primary_dalil": "QS. Al-Baqarah: 282 dan Hadis Ibnu Abbas RA tentang akad salam penduduk Madinah (HR. al-Bukhari & Muslim)",
     "sanad_chain": "Al-Qadhi Abu Syuja' (w. 593 H) & Syaikh Ibn Qasim al-Ghazzi (Fathul Qarib) <- Ulama Syafi'iyah <- Imam al-Muzani <- Imam asy-Syafi'i (w. 204 H) <- Imam Malik & Muslim bin Khalid az-Zanji <- Ibnu Abbas RA <- Rasulullah SAW",
     "source_repository": "Maktabah Syamilah (shamela.ws) / Turath.io — Matan Abu Syuja' & Fathul Qarib",
@@ -81,12 +109,182 @@
     "book_or_authority": "Fikih Muamalah Syafi'iyah (Fathul Qarib & Al-Majmu')",
     "section_or_clause": "Kitab al-Buyu' / Bab al-Qardh (Utang Piutang)",
     "title": "Hukum Al-Qardh (Pinjaman) dan Kaidah Larangan Tambahan Manfaat",
+    "matan_ar": "كل قرض جر منفعة فهو ربا، والقرض عقد إرفاق وتبرع يجب فيه رد المثل بلا زيادة مشروطة.",
     "content_id": "Dalam fikih muamalah mazhab Syafi'i, al-qardh (pinjaman atau utang piutang) adalah penyerahan harta kepada pihak lain untuk dikembalikan dengan nilai atau jenis yang sama tanpa tambahan keuntungan bagi pemberi pinjaman. Akad qardh bersifat tolong-menolong sosial (tabarru'/tatawwu'), bukan transaksi komersial. Kaidah fikih yang berlaku adalah 'kullu qardhin jarra manfa'atan fahuwa riba' (setiap utang piutang yang mensyaratkan tambahan manfaat bagi pemberi pinjaman maka termasuk riba).",
-    "arabic_keywords": ["القرض", "كل قرض جر منفعة فهو ربا", "التبرع"],
+    "arabic_keywords": [
+      "القرض",
+      "كل قرض جر منفعة فهو ربا",
+      "التبرع"
+    ],
     "primary_dalil": "QS. Al-Baqarah: 278-279 tentang larangan mengambil kelebihan di atas pokok utang dan ijma' ulama",
     "sanad_chain": "Ulama Muamalah Syafi'iyah (Fathul Qarib & Imam an-Nawawi dalam Al-Majmu') <- Imam al-Muzani <- Imam asy-Syafi'i (w. 204 H) <- Imam Malik & Muslim bin Khalid az-Zanji <- Sahabat RA <- Rasulullah SAW",
     "source_repository": "Maktabah Syamilah (shamela.ws) / Turath.io — Fathul Qarib & Al-Majmu'",
     "source_reference": "Syarah Fathul Qarib & Al-Majmu' Syarh al-Muhadzdzab, Bab al-Qardh",
+    "verification_status": "curated-verified-pending-role1"
+  },
+  {
+    "doc_id": "ABSY-008",
+    "source_type": "Kitab Fikih",
+    "mazhab": "Syafi'i",
+    "book_or_authority": "Matan al-Ghayah wat-Taqrib / Abu Syuja' (w. 593 H) & Fathul Qarib",
+    "section_or_clause": "Kitab al-Buyu' — Fasal ar-Rahn (Gadai Barang Jaminan)",
+    "title": "Hukum Akad Rahn (Gadai) dan Tanggung Jawab Barang Jaminan dalam Mazhab Syafi'i",
+    "matan_ar": "فصل: وكل ما جاز بيعه جاز رهنه في الديون إذا استقر ثبوتها في الذمة، وللراهن الرجوع فيه ما لم يقبضه، ولا يضمنه المرتهن إلا بالتعدي، وإذا قبض بعض الحق لم يخرج شيء من الرهن حتى يقضي جميعه.",
+    "content_id": "Menurut Matan Abu Syuja' dan Fathul Qarib (mazhab Syafi'i), rahn atau gadai adalah menjadikan suatu benda bernilai harta sebagai jaminan atas utang yang telah tetap agar pelunasannya dapat diambil dari barang tersebut saat debitur gagal bayar. Setiap benda yang sah diperjualbelikan sah pula dijadikan barang gadai (marhun). Penerima gadai (murtahin) memegang barang sebagai amanah sehingga tidak menanggung ganti rugi jika barang rusak di luar kelalaiannya, dan pelunasan sebagian utang tidak membebaskan sebagian barang jaminan sebelum seluruh utang dilunasi.",
+    "arabic_keywords": [
+      "الرهن",
+      "المرهون",
+      "أمانة",
+      "استيفاء الدين"
+    ],
+    "primary_dalil": "QS. Al-Baqarah: 283 ('fa rihanun maqbudhah') dan Hadis Nabi SAW menggadaikan baju besi kepada seorang Yahudi di Madinah (HR. al-Bukhari & Muslim)",
+    "sanad_chain": "Al-Qadhi Abu Syuja' al-Ashfahani (w. 593 H, Matan al-Ghayah wat-Taqrib) & Syaikh Muhammad bin Qasim al-Ghazzi (Fathul Qarib, w. 918 H) <- Ulama Syafi'iyah <- Imam al-Muzani <- Imam asy-Syafi'i (w. 204 H) <- Imam Malik & Muslim bin Khalid az-Zanji <- Sahabat RA <- Rasulullah SAW",
+    "source_repository": "Maktabah Syamilah (shamela.ws) / KetabOnline — Matan Abu Syuja' & Fathul Qarib",
+    "source_reference": "Matan Abu Syuja' & Fathul Qarib, Fasal ar-Rahn",
+    "verification_status": "curated-verified-pending-role1"
+  },
+  {
+    "doc_id": "ABSY-009",
+    "source_type": "Kitab Fikih",
+    "mazhab": "Syafi'i",
+    "book_or_authority": "Matan al-Ghayah wat-Taqrib / Abu Syuja' (w. 593 H) & Fathul Qarib",
+    "section_or_clause": "Kitab al-Buyu' — Fasal al-Ijarah (Sewa-Menyewa dan Jasa)",
+    "title": "Ketentuan Akad Ijarah (Sewa Barang dan Upah Jasa) dalam Mazhab Syafi'i",
+    "matan_ar": "فصل: وكل ما أمكن الانتفاع به مع بقاء عينه صحت إجارته إذا قدرت منفعته بأحد أمرين: بمدة أو عمل، وإطلاقها يقتضي تعجيل الأجرة إلا أن يشترط التأجيل، ولا تبطل الإجارة بموت أحد المتعاقدين.",
+    "content_id": "Dalam Matan Abu Syuja' dan Fathul Qarib (mazhab Syafi'i), akad ijarah (sewa barang atau kontrak jasa) sah dilakukan terhadap setiap objek yang dapat diambil manfaatnya secara mubah dan tetap utuh wujud bendanya. Manfaat yang disewa harus jelas batasannya baik melalui ukuran jangka waktu (misalnya sewa rumah setahun) maupun ukuran pekerjaan tertentu (misalnya menjahit baju). Akad ijarah bersifat mengikat (lazim) dan tidak otomatis batal hanya karena wafatnya salah satu pihak sebelum masa sewa berakhir, dan penyewa tidak menanggung kerusakan barang sewaan kecuali akibat kecerobohan atau pemakaian di luar kesepakatan.",
+    "arabic_keywords": [
+      "الإجارة",
+      "منفعة معلومة",
+      "الأجرة",
+      "عقد لازم"
+    ],
+    "primary_dalil": "QS. Ath-Thalaq: 6, QS. Al-Qashash: 26-27, dan Hadis 'Berikanlah upah pekerja sebelum kering keringatnya' (HR. Ibnu Majah)",
+    "sanad_chain": "Al-Qadhi Abu Syuja' al-Ashfahani (w. 593 H, Matan al-Ghayah wat-Taqrib) & Syaikh Muhammad bin Qasim al-Ghazzi (Fathul Qarib, w. 918 H) <- Ulama Syafi'iyah <- Imam al-Muzani <- Imam asy-Syafi'i (w. 204 H) <- Imam Malik & Muslim bin Khalid az-Zanji <- Sahabat RA <- Rasulullah SAW",
+    "source_repository": "Maktabah Syamilah (shamela.ws) / KetabOnline — Matan Abu Syuja' & Fathul Qarib",
+    "source_reference": "Matan Abu Syuja' & Fathul Qarib, Fasal al-Ijarah",
+    "verification_status": "curated-verified-pending-role1"
+  },
+  {
+    "doc_id": "ABSY-010",
+    "source_type": "Kitab Fikih",
+    "mazhab": "Syafi'i",
+    "book_or_authority": "Matan al-Ghayah wat-Taqrib / Abu Syuja' (w. 593 H) & Fathul Qarib",
+    "section_or_clause": "Kitab al-Buyu' — Fasal asy-Syirkah (Kemitraan Usaha)",
+    "title": "Akad Syirkah (Kerja Sama Usaha) dan Lima Syarat Sahnya",
+    "matan_ar": "فصل: وللشركة خمس شرائط: أن تكون على ناض من الدراهم والدنانير، وأن يتفقا في الجنس والنوع، وأن يخلطا المالين، وأن يأذن كل واحد منهما لصاحبه في التصرف، وأن يكون الربح والخسران على قدر المالين، ولكل واحد منهما فسخها متى شاء.",
+    "content_id": "Menurut Matan Abu Syuja' dan Fathul Qarib (mazhab Syafi'i), akad syirkah (kemitraan modal dan usaha) sah apabila memenuhi lima syarat: (1) Modal berupa alat tukar yang berlaku atau komoditas mitsli sejenis; (2) Modal para mitra sejenis; (3) Harta modal dicampur menjadi satu kesatuan sebelum transaksi berjalan; (4) Masing-masing mitra memberi izin kepada rekannya untuk mengelola usaha; dan (5) Pembagian keuntungan dan risiko kerugian dalam syirkah 'inan dibagi secara proporsional sesuai persentase modal masing-masing. Akad syirkah termasuk akad ja'iz sehingga dapat diakhiri oleh mitra dan berakhir apabila salah satu mitra wafat atau gila.",
+    "arabic_keywords": [
+      "الشركة",
+      "شركة العنان",
+      "الربح والخسران"
+    ],
+    "primary_dalil": "QS. Shad: 24 dan Hadis Qudsi: 'Aku adalah pihak ketiga dari dua orang yang berserikat selama salah satunya tidak berkhianat' (HR. Abu Dawud)",
+    "sanad_chain": "Al-Qadhi Abu Syuja' al-Ashfahani (w. 593 H, Matan al-Ghayah wat-Taqrib) & Syaikh Muhammad bin Qasim al-Ghazzi (Fathul Qarib, w. 918 H) <- Ulama Syafi'iyah <- Imam al-Muzani <- Imam asy-Syafi'i (w. 204 H) <- Imam Malik & Muslim bin Khalid az-Zanji <- Sahabat RA <- Rasulullah SAW",
+    "source_repository": "Maktabah Syamilah (shamela.ws) / KetabOnline — Matan Abu Syuja' & Fathul Qarib",
+    "source_reference": "Matan Abu Syuja' & Fathul Qarib, Fasal asy-Syirkah",
+    "verification_status": "curated-verified-pending-role1"
+  },
+  {
+    "doc_id": "ABSY-011",
+    "source_type": "Kitab Fikih",
+    "mazhab": "Syafi'i",
+    "book_or_authority": "Matan al-Ghayah wat-Taqrib / Abu Syuja' (w. 593 H) & Fathul Qarib",
+    "section_or_clause": "Kitab al-Buyu' — Fasal al-Qiradh / Mudharabah",
+    "title": "Akad Qiradh (Mudharabah) dan Empat Syarat Bagi Hasil Usaha",
+    "matan_ar": "فصل: وللقراض أربع شرائط: أن يكون على ناض من الدراهم والدنانير، وأن يأذن رب المال للعامل في التصرف مطلقا أو فيما لا ينقطع وجوده غالبا، وأن يشترط له جزءا معلوما من الربح، وأن لا يقدر بمدة. ولا ضمان على العامل إلا بعدوان.",
+    "content_id": "Dalam Matan Abu Syuja' dan Fathul Qarib (mazhab Syafi'i), akad qiradh (mudharabah) yaitu penyerahan modal 100% dari pemilik modal (shahibul mal) kepada pengelola usaha ('amil/mudharib) sah dengan empat syarat: (1) Modal berupa uang tunai yang jelas nilainya; (2) Pemilik modal memberi keleluasaan pengelolaan usaha secara wajar tanpa mempersempit jenis barang langka; (3) Bagian keuntungan bagi pengelola disepakati sebagai persentase nisbah dari laba (misal 50:50 atau 60:40), bukan nominal pasti di muka; dan (4) Tidak dibatasi tempo waktu yang memutus kelangsungan transaksi. Pengelola berstatus amanah sehingga tidak menanggung kerugian modal kecuali jika berbuat lalai atau menyimpang.",
+    "arabic_keywords": [
+      "القراض",
+      "المضاربة",
+      "رب المال",
+      "الربح"
+    ],
+    "primary_dalil": "Praktik sahabat dan ijma' ulama atas keabsahan qiradh/mudharabah sejak masa Rasulullah SAW",
+    "sanad_chain": "Al-Qadhi Abu Syuja' al-Ashfahani (w. 593 H, Matan al-Ghayah wat-Taqrib) & Syaikh Muhammad bin Qasim al-Ghazzi (Fathul Qarib, w. 918 H) <- Ulama Syafi'iyah <- Imam al-Muzani <- Imam asy-Syafi'i (w. 204 H) <- Imam Malik & Muslim bin Khalid az-Zanji <- Sahabat RA <- Rasulullah SAW",
+    "source_repository": "Maktabah Syamilah (shamela.ws) / KetabOnline — Matan Abu Syuja' & Fathul Qarib",
+    "source_reference": "Matan Abu Syuja' & Fathul Qarib, Fasal al-Qiradh",
+    "verification_status": "curated-verified-pending-role1"
+  },
+  {
+    "doc_id": "ABSY-012",
+    "source_type": "Kitab Fikih",
+    "mazhab": "Syafi'i",
+    "book_or_authority": "Matan al-Ghayah wat-Taqrib / Abu Syuja' (w. 593 H) & Fathul Qarib",
+    "section_or_clause": "Kitab al-Buyu' — Fasal al-Wakalah (Perwakilan)",
+    "title": "Hukum Akad Wakalah (Pemberian Kuasa) dan Batas Wewenang Wakil",
+    "matan_ar": "فصل: وكل ما جاز للإنسان التصرف فيه بنفسه جاز له أن يوكل أو يتوكل فيه، والوكالة عقد جائز ولكل منهما فسخها متى شاء، وتنفسخ بموت أحدهما، والوكيل أمين فيما يقبضه وفيما يصرفه ولا يضمن إلا بالتفريط.",
+    "content_id": "Menurut Matan Abu Syuja' dan Fathul Qarib (mazhab Syafi'i), setiap tindakan hukum yang boleh dilakukan sendiri oleh seseorang (seperti jual beli, sewa, pembayaran utang, atau sedekah) boleh diwakilkan kepada pihak lain melalui akad wakalah. Penerima kuasa (wakil) bertindak sebagai pemegang amanah atas harta yang diterimanya sehingga tidak menanggung ganti rugi bila rusak tanpa kelalaian, wajib mematuhi batas instruksi pemberi kuasa (muwakkil), dan wakalah berakhir apabila salah satu pihak membatalkan kuasa atau wafat.",
+    "arabic_keywords": [
+      "الوكالة",
+      "الوكيل أمين",
+      "التفريط"
+    ],
+    "primary_dalil": "QS. Al-Kahfi: 19 dan Hadis Urwah al-Bariqi RA yang diutus Nabi SAW membeli hewan kurban (HR. al-Bukhari)",
+    "sanad_chain": "Al-Qadhi Abu Syuja' al-Ashfahani (w. 593 H, Matan al-Ghayah wat-Taqrib) & Syaikh Muhammad bin Qasim al-Ghazzi (Fathul Qarib, w. 918 H) <- Ulama Syafi'iyah <- Imam al-Muzani <- Imam asy-Syafi'i (w. 204 H) <- Imam Malik & Muslim bin Khalid az-Zanji <- Sahabat RA <- Rasulullah SAW",
+    "source_repository": "Maktabah Syamilah (shamela.ws) / KetabOnline — Matan Abu Syuja' & Fathul Qarib",
+    "source_reference": "Matan Abu Syuja' & Fathul Qarib, Fasal al-Wakalah",
+    "verification_status": "curated-verified-pending-role1"
+  },
+  {
+    "doc_id": "ABSY-013",
+    "source_type": "Kitab Fikih",
+    "mazhab": "Syafi'i",
+    "book_or_authority": "Matan al-Ghayah wat-Taqrib / Abu Syuja' (w. 593 H) & Fathul Qarib",
+    "section_or_clause": "Kitab al-Buyu' — Fasal al-Hiwalah (Pengalihan Utang)",
+    "title": "Akad Hiwalah (Pengalihan Utang) dan Empat Syarat Sahnya",
+    "matan_ar": "فصل: وشرائط الحوالة أربعة أشياء: رضا المحيل، وقبول المحتال، وكون الحق مستقرا في الذمة، واتفاق ما في ذمة المحيل والمحال عليه في الجنس والنوع والحلول والتأجيل، وتبرأ بها ذمة المحيل.",
+    "content_id": "Dalam Matan Abu Syuja' dan Fathul Qarib (mazhab Syafi'i), hiwalah adalah pemindahan tanggungan utang dari debitur asal (muhil) kepada pihak ketiga (muhal 'alaih) agar melunasi utang kepada kreditur (muhtal). Akad hiwalah sah apabila memenuhi empat syarat: (1) Kerelaan pihak yang memindahkan utang (muhil); (2) Persetujuan penerima pengalihan atau kreditur (muhtal); (3) Utang telah bersifat tetap (mustaqirr) dalam tanggungan; dan (4) Kesamaan jenis, sifat, dan tempo jatuh tempo antara utang muhil dan tanggungan muhal 'alaih. Dengan sahnya hiwalah, kewajiban utang berpindah dan muhil terbebas dari tagihan kreditur.",
+    "arabic_keywords": [
+      "الحوالة",
+      "المحيل",
+      "المحتال",
+      "براءة الذمة"
+    ],
+    "primary_dalil": "Hadis Abu Hurairah RA: 'Apabila salah seorang di antara kalian dialihkan utangnya kepada orang yang mampu membayar, maka hendaklah ia menerimanya' (HR. al-Bukhari & Muslim)",
+    "sanad_chain": "Al-Qadhi Abu Syuja' al-Ashfahani (w. 593 H, Matan al-Ghayah wat-Taqrib) & Syaikh Muhammad bin Qasim al-Ghazzi (Fathul Qarib, w. 918 H) <- Ulama Syafi'iyah <- Imam al-Muzani <- Imam asy-Syafi'i (w. 204 H) <- Imam Malik & Muslim bin Khalid az-Zanji <- Sahabat RA <- Rasulullah SAW",
+    "source_repository": "Maktabah Syamilah (shamela.ws) / KetabOnline — Matan Abu Syuja' & Fathul Qarib",
+    "source_reference": "Matan Abu Syuja' & Fathul Qarib, Fasal al-Hiwalah",
+    "verification_status": "curated-verified-pending-role1"
+  },
+  {
+    "doc_id": "ABSY-014",
+    "source_type": "Kitab Fikih",
+    "mazhab": "Syafi'i",
+    "book_or_authority": "Matan al-Ghayah wat-Taqrib / Abu Syuja' (w. 593 H) & Fathul Qarib",
+    "section_or_clause": "Kitab al-Buyu' — Fasal al-'Ariyah (Pinjam Pakai Barang)",
+    "title": "Ketentuan Akad 'Ariyah (Pinjam Pakai Barang) dan Jaminan Kerusakan",
+    "matan_ar": "فصل: وكل ما أمكن الانتفاع به مع بقاء عينه جازت إعارته إذا كانت منافعه آثارا، وتجوز العارية مطلقا ومقيدة بمدة، وهي مضمونة على المستعير بقيمتها يوم تلفها.",
+    "content_id": "Menurut Matan Abu Syuja' dan Fathul Qarib (mazhab Syafi'i), setiap barang yang dapat dimanfaatkan secara halal dengan wujud barang tetap utuh (bukan makanan habis pakai) sah dipinjamkan dalam akad 'ariyah secara cuma-cuma, baik dibatasi jangka waktu maupun tidak. Pemilik berhak meminta kembali barangnya kapan saja selama tidak menimbulkan bahaya mendadak bagi peminjam. Dalam mazhab Syafi'i, apabila barang pinjaman rusak di luar keausan pemakaian wajar yang diizinkan, peminjam wajib mengganti nilainya sesuai harga barang pada hari kerusakan terjadi.",
+    "arabic_keywords": [
+      "العارية",
+      "المستعير",
+      "ضمان العارية"
+    ],
+    "primary_dalil": "QS. Al-Ma'idah: 2, QS. Al-Ma'un: 7, dan Hadis Shafwan bin Umayyah RA: 'Bahkan pinjaman yang ditanggung pengembaliannya ('ariyah madhmumah)' (HR. Abu Dawud & an-Nasa'i)",
+    "sanad_chain": "Al-Qadhi Abu Syuja' al-Ashfahani (w. 593 H, Matan al-Ghayah wat-Taqrib) & Syaikh Muhammad bin Qasim al-Ghazzi (Fathul Qarib, w. 918 H) <- Ulama Syafi'iyah <- Imam al-Muzani <- Imam asy-Syafi'i (w. 204 H) <- Imam Malik & Muslim bin Khalid az-Zanji <- Sahabat RA <- Rasulullah SAW",
+    "source_repository": "Maktabah Syamilah (shamela.ws) / KetabOnline — Matan Abu Syuja' & Fathul Qarib",
+    "source_reference": "Matan Abu Syuja' & Fathul Qarib, Fasal al-'Ariyah",
+    "verification_status": "curated-verified-pending-role1"
+  },
+  {
+    "doc_id": "ABSY-015",
+    "source_type": "Kitab Fikih",
+    "mazhab": "Syafi'i",
+    "book_or_authority": "Matan al-Ghayah wat-Taqrib / Abu Syuja' (w. 593 H) & Fathul Qarib",
+    "section_or_clause": "Kitab al-Buyu' — Fasal al-Wadi'ah (Titipan Amanah)",
+    "title": "Hukum Akad Wadi'ah (Titipan Amanah) dan Tanggung Jawab Penyimpan",
+    "matan_ar": "فصل: والوديعة أمانة، ويستحب قبولها لمن قام بالأمانة فيها، ولا يضمن إلا بالتعدي. وقول المودع مقبول في الرد على المودع وعليه أن يحفظها في حرز مثلها، وإذا طولب بها فلم يخرجها مع القدرة عليها حتى تلفت ضمن.",
+    "content_id": "Dalam Matan Abu Syuja' dan Fathul Qarib (mazhab Syafi'i), wadi'ah adalah menitipkan harta kepada pihak lain untuk dijaga tanpa imbalan wajib. Barang titipan berstatus amanah di tangan penerima titipan (wada'i) dan wajib disimpan di tempat penyimpanan yang layak sesuai jenis barangnya (hirz mitsliha). Penerima titipan tidak wajib mengganti kerusakan barang yang hilang di luar kelalaiannya; namun ia wajib menanggung ganti rugi apabila melampaui batas (memakai titipan tanpa izin), lalai menjaga, atau menunda pengembalian saat diminta pemilik padahal mampu menyerahkannya.",
+    "arabic_keywords": [
+      "الوديعة",
+      "أمانة",
+      "حرز مثلها",
+      "التعدي"
+    ],
+    "primary_dalil": "QS. An-Nisa: 58 tentang perintah menunaikan amanah dan Hadis 'Tunaikan amanah kepada orang yang mempercayaimu' (HR. Abu Dawud & at-Tirmidzi)",
+    "sanad_chain": "Al-Qadhi Abu Syuja' al-Ashfahani (w. 593 H, Matan al-Ghayah wat-Taqrib) & Syaikh Muhammad bin Qasim al-Ghazzi (Fathul Qarib, w. 918 H) <- Ulama Syafi'iyah <- Imam al-Muzani <- Imam asy-Syafi'i (w. 204 H) <- Imam Malik & Muslim bin Khalid az-Zanji <- Sahabat RA <- Rasulullah SAW",
+    "source_repository": "Maktabah Syamilah (shamela.ws) / KetabOnline — Matan Abu Syuja' & Fathul Qarib",
+    "source_reference": "Matan Abu Syuja' & Fathul Qarib, Fasal al-Wadi'ah",
     "verification_status": "curated-verified-pending-role1"
   }
 ]

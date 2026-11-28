@@ -19,16 +19,18 @@ def test_health_and_corpus_stats(tmp_path: Path) -> None:
     health = client.get("/health")
     assert health.status_code == 200
     assert health.json()["status"] == "ok"
-    assert health.json()["corpus_documents"] == 37
+    assert health.json()["corpus_documents"] == 84
 
     stats = client.get("/corpus/stats")
     assert stats.status_code == 200
     assert stats.json()["corpus_source"] == "curated"
-    assert stats.json()["by_mazhab"]["Syafi'i"] == 24
+    assert stats.json()["by_mazhab"]["Syafi'i"] == 58
 
     corpus_list = client.get("/corpus/list")
     assert corpus_list.status_code == 200
-    assert len(corpus_list.json()) == 37
+    corpus_data = corpus_list.json()
+    assert len(corpus_data) == 84
+    assert len(corpus_data[0]["matan_ar"].strip()) > 0
 
 
 def test_ask_syarat_sah_solat_natural_prose_and_streaming(tmp_path: Path) -> None:
@@ -90,6 +92,7 @@ def test_ask_syafii_grounded_and_fetch_citation(tmp_path: Path) -> None:
     assert len(body["citations"]) >= 1
     assert "Rasulullah SAW" in body["citations"][0]["sanad_chain"]
     assert len(body["citations"][0]["primary_dalil"]) > 0
+    assert len(body["citations"][0]["matan_ar"].strip()) > 0
 
     first_doc_id = body["citations"][0]["doc_id"]
     cit_resp = client.get(f"/citations/{first_doc_id}")

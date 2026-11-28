@@ -14,13 +14,13 @@ def retriever() -> HybridRetriever:
 
 def test_corpus_loads_curated_multi_kitab_and_four_mazhabs(retriever: HybridRetriever) -> None:
     stats = retriever.stats()
-    assert stats["total_documents"] == 37
+    assert stats["total_documents"] == 84
     assert stats["corpus_source"] == "curated"
-    assert stats["by_mazhab"]["Syafi'i"] == 24
-    assert stats["by_mazhab"]["Hanafi"] == 3
-    assert stats["by_mazhab"]["Maliki"] == 3
-    assert stats["by_mazhab"]["Hanbali"] == 3
-    assert stats["by_mazhab"]["Lintas Mazhab / MUI"] == 4
+    assert stats["by_mazhab"]["Syafi'i"] == 58
+    assert stats["by_mazhab"]["Hanafi"] == 5
+    assert stats["by_mazhab"]["Maliki"] == 5
+    assert stats["by_mazhab"]["Hanbali"] == 5
+    assert stats["by_mazhab"]["Lintas Mazhab / MUI"] == 11
 
 
 @pytest.mark.parametrize("mode", ["hybrid", "bm25", "dense"])
@@ -73,6 +73,35 @@ def test_four_mazhab_comparative_retrieval(retriever: HybridRetriever) -> None:
     )
     mazhabs = {c.mazhab for c in results}
     assert {"Syafi'i", "Hanafi", "Maliki", "Hanbali"}.issubset(mazhabs)
+
+
+def test_new_safinatun_najah_and_dsn_mui_topics(retriever: HybridRetriever) -> None:
+    jenazah = retriever.retrieve(
+        query="rukun shalat jenazah",
+        top_k=3,
+        mode="hybrid",
+        mazhab_filter="Syafi'i",
+    )
+    assert len(jenazah) >= 1
+    assert jenazah[0].doc_id == "SAF-032"
+    assert jenazah[0].relevance_score >= 0.80
+
+    olshop = retriever.retrieve(
+        query="ketentuan online shop syariah dsn mui",
+        top_k=3,
+        mode="hybrid",
+        mazhab_filter="Lintas Mazhab / MUI",
+    )
+    assert len(olshop) >= 1
+    assert olshop[0].doc_id == "DSN-146-2021"
+
+    basmalah = retriever.retrieve(
+        query="hukum membaca basmalah dalam surat al-fatihah saat shalat",
+        top_k=4,
+        mode="hybrid",
+        mazhab_filter="Semua",
+    )
+    assert {"Syafi'i", "Hanafi", "Maliki", "Hanbali"}.issubset({c.mazhab for c in basmalah})
 
 
 def test_out_of_domain_query_scores_low(retriever: HybridRetriever) -> None:

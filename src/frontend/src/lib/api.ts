@@ -18,6 +18,7 @@ export interface CitationItem {
   section_or_clause: string;
   title: string;
   excerpt: string;
+  matan_ar?: string;
   primary_dalil: string;
   sanad_chain: string;
   source_repository: string;
@@ -72,6 +73,7 @@ export interface CorpusListItem {
   book_or_authority: string;
   section_or_clause: string;
   title: string;
+  matan_ar?: string;
   primary_dalil: string;
   sanad_chain: string;
   source_repository: string;

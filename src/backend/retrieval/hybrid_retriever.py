@@ -120,6 +120,42 @@ FIQH_CANONICAL_MAP: Dict[str, str] = {
     "thohur": "thahur",
     "najisnya": "najis",
     "airnya": "air",
+    "jumah": "jumat",
+    "jumatan": "jumat",
+    "khotbah": "khutbah",
+    "kutbah": "khutbah",
+    "jenasah": "jenazah",
+    "janazah": "jenazah",
+    "mayat": "mayit",
+    "haidl": "haid",
+    "mens": "haid",
+    "menstruasi": "haid",
+    "cebok": "istinja",
+    "balig": "baligh",
+    "gadai": "rahn",
+    "sewa": "ijarah",
+    "menyewa": "ijarah",
+    "titipan": "wadiah",
+    "menitipkan": "wadiah",
+    "pinjam": "ariyah",
+    "basmallah": "basmalah",
+    "bismillah": "basmalah",
+    "jamaah": "berjamaah",
+    "berjamaah": "berjamaah",
+    "olshop": "online",
+    "ecommerce": "online",
+    "marketplace": "online",
+    "profesi": "penghasilan",
+    "gaji": "penghasilan",
+    "asuransi": "asuransi",
+    "fidiyah": "fidyah",
+    "qodho": "qadha",
+    "qodo": "qadha",
+    "qodlo": "qadha",
+    "kafan": "kafan",
+    "mengkafani": "kafan",
+    "menguburkan": "kubur",
+    "kuburan": "kubur",
 }
 
 
@@ -306,7 +342,7 @@ class HybridRetriever:
                 # Mild tie-breaker prioritizing Syafi'i when comparing all mazhabs without overriding RRF rank
                 syafii_tie_boost = 0.0002 if (is_all_mazhab and doc["mazhab"] == "Syafi'i") else 0.0
                 rank_score = rrf + syafii_tie_boost + (0.001 * sub_lex)
-                if sub_lex >= 0.35 and bm25_val > 0:
+                if sub_lex >= 0.45 and dense_sim >= 0.25 and bm25_val > 0:
                     dense_scaled = min(1.0, dense_sim / 0.50)
                     title_tokens = self._doc_title_sets[did]
                     title_hit = (
@@ -329,10 +365,38 @@ class HybridRetriever:
         top_calibrated = scored_rows[0][1] if scored_rows else 0.0
         min_secondary = max(0.30, top_calibrated * 0.58) if is_all_mazhab else max(0.40, top_calibrated * 0.72)
 
-        for idx, (rank_score, calibrated, doc, bm25_val, dense_sim) in enumerate(scored_rows[:top_k]):
-            # Keep rank #1 for AbstentionGate evaluation; drop weak secondary matches so unrelated docs don't pollute answers
-            if idx > 0 and top_calibrated >= 0.25 and calibrated < min_secondary:
-                continue
+        if is_all_mazhab and top_k >= 4 and top_calibrated >= 0.25:
+            strong_pool = [
+                row
+                for idx, row in enumerate(scored_rows[: max(top_k * 3, 12)])
+                if idx == 0 or row[1] >= min_secondary
+            ]
+            selected_rows = []
+            seen_mazhabs: Set[str] = set()
+            used_doc_ids: Set[str] = set()
+            for row in strong_pool:
+                m_key = row[2]["mazhab"]
+                if m_key not in seen_mazhabs:
+                    selected_rows.append(row)
+                    seen_mazhabs.add(m_key)
+                    used_doc_ids.add(row[2]["doc_id"])
+                    if len(selected_rows) >= top_k:
+                        break
+            if len(selected_rows) < top_k:
+                for row in strong_pool:
+                    if row[2]["doc_id"] not in used_doc_ids:
+                        selected_rows.append(row)
+                        used_doc_ids.add(row[2]["doc_id"])
+                        if len(selected_rows) >= top_k:
+                            break
+        else:
+            selected_rows = [
+                row
+                for idx, row in enumerate(scored_rows[:top_k])
+                if not (idx > 0 and top_calibrated >= 0.25 and row[1] < min_secondary)
+            ]
+
+        for rank_score, calibrated, doc, bm25_val, dense_sim in selected_rows:
             results.append(
                 RetrievedChunk(
                     doc_id=doc["doc_id"],
@@ -342,6 +406,7 @@ class HybridRetriever:
                     section_or_clause=doc["section_or_clause"],
                     title=doc["title"],
                     content_id=doc["content_id"],
+                    matan_ar=doc.get("matan_ar", ""),
                     primary_dalil=doc.get("primary_dalil", ""),
                     sanad_chain=doc.get("sanad_chain", ""),
                     source_repository=doc.get("source_repository", ""),
