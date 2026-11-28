@@ -110,6 +110,16 @@ FIQH_CANONICAL_MAP: Dict[str, str] = {
     "ghusl": "mandi",
     "solatnya": "shalat",
     "shalatnya": "shalat",
+    "kulah": "qullah",
+    "kullah": "qullah",
+    "qulah": "qullah",
+    "mustamal": "mustamal",
+    "mutanajis": "mutanajjis",
+    "musyamas": "musyammas",
+    "mutlaq": "mutlak",
+    "thohur": "thahur",
+    "najisnya": "najis",
+    "airnya": "air",
 }
 
 
@@ -174,6 +184,7 @@ class HybridRetriever:
         self._doc_tokens: Dict[str, List[str]] = {}
         self._doc_token_sets: Dict[str, Set[str]] = {}
         self._doc_substantive_sets: Dict[str, Set[str]] = {}
+        self._doc_title_sets: Dict[str, Set[str]] = {}
 
         for doc in self.documents:
             doc_id = doc["doc_id"]
@@ -181,6 +192,7 @@ class HybridRetriever:
             tokens = tokenize_indonesian(full_text)
             self._doc_tokens[doc_id] = tokens
             self._doc_token_sets[doc_id] = set(tokens)
+            self._doc_title_sets[doc_id] = set(tokenize_indonesian(doc["title"]))
             sub_tokens = tokenize_indonesian(f"{doc['title']} {doc['content_id']}")
             self._doc_substantive_sets[doc_id] = {
                 tok for tok in sub_tokens if tok not in FRAMING_META_TOKENS
@@ -294,7 +306,20 @@ class HybridRetriever:
                 # Mild tie-breaker prioritizing Syafi'i when comparing all mazhabs without overriding RRF rank
                 syafii_tie_boost = 0.0002 if (is_all_mazhab and doc["mazhab"] == "Syafi'i") else 0.0
                 rank_score = rrf + syafii_tie_boost + (0.001 * sub_lex)
-                calibrated = min(1.0, (0.45 * dense_sim) + (0.35 * sub_lex) + (0.20 * bm25_sig))
+                if sub_lex >= 0.35 and bm25_val > 0:
+                    dense_scaled = min(1.0, dense_sim / 0.50)
+                    title_tokens = self._doc_title_sets[did]
+                    title_hit = (
+                        len(query_substantive_set & title_tokens) / max(len(query_substantive_set), 1)
+                        if query_substantive_set
+                        else 0.0
+                    )
+                    calibrated = min(
+                        0.98,
+                        (0.32 * dense_scaled) + (0.33 * sub_lex) + (0.20 * bm25_sig) + (0.15 * title_hit),
+                    )
+                else:
+                    calibrated = min(1.0, (0.45 * dense_sim) + (0.35 * sub_lex) + (0.20 * bm25_sig))
 
             scored_rows.append((rank_score, round(calibrated, 4), doc, bm25_val, dense_sim))
 
@@ -302,7 +327,7 @@ class HybridRetriever:
 
         results: List[RetrievedChunk] = []
         top_calibrated = scored_rows[0][1] if scored_rows else 0.0
-        min_secondary = max(0.28, top_calibrated * 0.55) if is_all_mazhab else max(0.32, top_calibrated * 0.68)
+        min_secondary = max(0.30, top_calibrated * 0.58) if is_all_mazhab else max(0.40, top_calibrated * 0.72)
 
         for idx, (rank_score, calibrated, doc, bm25_val, dense_sim) in enumerate(scored_rows[:top_k]):
             # Keep rank #1 for AbstentionGate evaluation; drop weak secondary matches so unrelated docs don't pollute answers

@@ -67,5 +67,7 @@
   {"id": "Q60", "category": "syafii_ibadah", "expected_abstain": false, "mazhab_filter": "Syafi'i", "expected_doc_ids": ["SAF-010"], "query": "Hal apa saja yang membatalkan shalat seperti berbicara atau bergerak tiga kali?"},
   {"id": "Q61", "category": "syafii_ibadah", "expected_abstain": false, "mazhab_filter": "Syafi'i", "expected_doc_ids": ["SAF-011"], "query": "Bagaimana pembagian najis mughallazhah, mukhaffafah, mutawassithah dan cara mensucikannya?"},
   {"id": "Q62", "category": "syafii_ibadah", "expected_abstain": false, "mazhab_filter": "Syafi'i", "expected_doc_ids": ["SAF-012"], "query": "Apa saja syarat shalat qashar bagi musafir jarak dua marhalah dalam Safinatun Najah?"},
-  {"id": "Q63", "category": "syafii_ibadah", "expected_abstain": false, "mazhab_filter": "Syafi'i", "expected_doc_ids": ["FQ-001"], "query": "Berapa kadar beras zakat fitrah satu sha dan apa saja pembatal puasa dalam Fathul Qarib?"}
+  {"id": "Q63", "category": "syafii_ibadah", "expected_abstain": false, "mazhab_filter": "Syafi'i", "expected_doc_ids": ["FQ-001"], "query": "Berapa kadar beras zakat fitrah satu sha dan apa saja pembatal puasa dalam Fathul Qarib?"},
+  {"id": "Q64", "category": "syafii_ibadah", "expected_abstain": false, "mazhab_filter": "Syafi'i", "expected_doc_ids": ["ABSY-007", "SAF-013"], "query": "Bagaimana hukum air dan pembagian empat kategori air untuk bersuci dalam mazhab Syafi'i?"},
+  {"id": "Q65", "category": "syafii_ibadah", "expected_abstain": false, "mazhab_filter": "Syafi'i", "expected_doc_ids": ["SAF-013", "ABSY-007"], "query": "Berapa ukuran air dua qullah dan beda hukum air sedikit dan air banyak menurut Safinatun Najah?"}
 ]

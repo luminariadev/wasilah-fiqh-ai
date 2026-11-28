@@ -14,9 +14,9 @@ def retriever() -> HybridRetriever:
 
 def test_corpus_loads_curated_multi_kitab_and_four_mazhabs(retriever: HybridRetriever) -> None:
     stats = retriever.stats()
-    assert stats["total_documents"] == 35
+    assert stats["total_documents"] == 37
     assert stats["corpus_source"] == "curated"
-    assert stats["by_mazhab"]["Syafi'i"] == 22
+    assert stats["by_mazhab"]["Syafi'i"] == 24
     assert stats["by_mazhab"]["Hanafi"] == 3
     assert stats["by_mazhab"]["Maliki"] == 3
     assert stats["by_mazhab"]["Hanbali"] == 3
@@ -47,8 +47,21 @@ def test_syarat_sah_solat_regression_no_muamalah_pollution(retriever: HybridRetr
     )
     assert len(results) >= 1
     assert results[0].doc_id == "SAF-005"
-    assert results[0].relevance_score >= 0.60
+    assert results[0].relevance_score >= 0.80
     assert all(c.doc_id != "ABSY-001" for c in results)
+
+
+def test_hukum_air_returns_water_fiqh_high_confidence(retriever: HybridRetriever) -> None:
+    results = retriever.retrieve(
+        query="hukum air",
+        top_k=3,
+        mode="hybrid",
+        mazhab_filter="Syafi'i",
+    )
+    assert len(results) >= 1
+    assert results[0].doc_id in {"ABSY-007", "SAF-013"}
+    assert results[0].relevance_score >= 0.80
+    assert all(c.doc_id != "SAF-011" for c in results)
 
 
 def test_four_mazhab_comparative_retrieval(retriever: HybridRetriever) -> None:

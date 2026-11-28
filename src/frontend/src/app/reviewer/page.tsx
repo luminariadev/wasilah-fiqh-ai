@@ -2,10 +2,11 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { CheckCircle2, Clock, RefreshCw, ShieldAlert, XCircle } from "lucide-react";
-import AppShell from "@/components/AppShell";
+import { useWasilah } from "@/components/WasilahProvider";
 import { getHitlQueue, HITLTicket, submitHitlReview } from "@/lib/api";
 
 export default function ReviewerPage() {
+  const { refreshPendingHitl } = useWasilah();
   const [tickets, setTickets] = useState<HITLTicket[]>([]);
   const [filter, setFilter] = useState<string>("all");
   const [loading, setLoading] = useState(true);
@@ -58,7 +59,7 @@ export default function ReviewerPage() {
       setActiveTicket(null);
       setNotes("");
       setApprovedRef("");
-      await loadTickets(filter);
+      await Promise.all([loadTickets(filter), refreshPendingHitl()]);
     } catch (err) {
       setError(err instanceof Error ? err.message : "Gagal menyimpan review.");
     } finally {
@@ -67,9 +68,8 @@ export default function ReviewerPage() {
   }
 
   return (
-    <AppShell>
-      <div className="flex-1 overflow-y-auto custom-scroll px-4 sm:px-6 py-6">
-        <div className="max-w-4xl mx-auto space-y-5 view-enter">
+    <div className="flex-1 overflow-y-auto custom-scroll px-4 sm:px-6 py-5">
+      <div className="max-w-4xl mx-auto space-y-5 view-enter">
           <div className="glass-card rounded-[26px] p-5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
             <div>
               <h2 className="text-lg sm:text-xl font-bold text-ink-900">
@@ -308,8 +308,7 @@ export default function ReviewerPage() {
               ))}
             </div>
           )}
-        </div>
       </div>
-    </AppShell>
+    </div>
   );
 }

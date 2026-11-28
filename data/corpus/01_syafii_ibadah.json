@@ -238,5 +238,35 @@
     "source_repository": "Maktabah Syamilah (shamela.ws) / Turath.io — Fathul Qarib & Safinatun Najah",
     "source_reference": "Syarah Fathul Qarib Bab Zakat Fitrah & Safinatun Najah Bab Shiyam",
     "verification_status": "curated-verified-pending-role1"
+  },
+  {
+    "doc_id": "ABSY-007",
+    "source_type": "Kitab Fikih",
+    "mazhab": "Syafi'i",
+    "book_or_authority": "Matan al-Ghayah wat Taqrib / Fathul Qarib (Imam Abu Syuja' w. 593 H & Syaikh Ibn Qasim al-Ghazzi w. 918 H)",
+    "section_or_clause": "Kitab ath-Thaharah — Fasal Macam-Macam dan Pembagian Hukum Air",
+    "title": "Tujuh Jenis Air untuk Bersuci dan Empat Kategori Hukum Air dalam Mazhab Syafi'i",
+    "content_id": "Dalam kitab Matan al-Ghayah wat Taqrib (Abu Syuja') dan syarahnya Fathul Qarib (mazhab Syafi'i), ada tujuh macam air yang boleh digunakan untuk bersuci, yaitu air hujan (langit), air laut, air sungai, air sumur, air mata air, air salju, dan air embun (es). Selanjutnya hukum air terbagi menjadi empat kategori utama: (1) Air Thahir Muthahhir Ghairu Makruh (air mutlak), yaitu air yang suci zatnya dan dapat menyucikan hadas maupun najis tanpa kemakruhan; (2) Air Thahir Muthahhir Makruh (air musyammas), yaitu air yang dipanaskan terik matahari di daerah bersuhu panas dalam wadah logam selain emas dan perak yang dapat berkarat, hukumnya makruh dipakai langsung pada tubuh karena kekhawatiran medis; (3) Air Thahir Ghairu Muthahhir (suci tetapi tidak menyucikan), mencakup air musta'mal (air bekas bersuci wajib yang kurang dari dua qullah) dan air mutaghayyir (air yang berubah rasa, warna, atau baunya karena tercampur benda suci seperti teh, kopi, atau sabun sehingga tidak lagi disebut air mutlak); serta (4) Air Mutanajjis, yaitu air yang terkena najis dan tidak boleh dipakai bersuci.",
+    "arabic_keywords": ["المياه التي يجوز التطهير بها", "الماء المطلق", "الماء المشمس", "الماء المستعمل", "الماء المتنجس"],
+    "primary_dalil": "QS. Al-Furqan: 48, QS. Al-Anfal: 11, dan Hadis tentang kesucian air laut 'Huwa ath-thahuru ma'uhu' (HR. Abu Dawud, at-Tirmidzi, an-Nasa'i, Ibnu Majah)",
+    "sanad_chain": "Imam Abu Syuja' al-Asfahani (w. 593 H, Matan al-Ghayah wat Taqrib) & Syaikh Ibn Qasim al-Ghazzi (Fathul Qarib) <- Ulama Syafi'iyah <- Imam al-Muzani <- Imam asy-Syafi'i (w. 204 H) <- Imam Malik & Muslim bin Khalid az-Zanji <- Sahabat Abu Hurairah & Ibnu Umar RA <- Rasulullah SAW",
+    "source_repository": "Maktabah Syamilah (shamela.ws) / Turath.io — Matan al-Ghayah wat Taqrib & Fathul Qarib",
+    "source_reference": "Matan Abu Syuja' / Fathul Qarib, Kitab ath-Thaharah — Fasal Macam-Macam Air",
+    "verification_status": "curated-verified-pending-role1"
+  },
+  {
+    "doc_id": "SAF-013",
+    "source_type": "Kitab Fikih",
+    "mazhab": "Syafi'i",
+    "book_or_authority": "Matan Safinatun Najah (Syaikh Salim bin Sumair al-Hadhrami, w. 1271 H)",
+    "section_or_clause": "Bab Thaharah — Fasal Air Sedikit dan Air Banyak (Dua Qullah)",
+    "title": "Ketentuan Hukum Air Sedikit dan Air Banyak (Ukuran Dua Qullah) dalam Mazhab Syafi'i",
+    "content_id": "Menurut kitab Matan Safinatun Najah dalam mazhab Syafi'i, hukum air ketika terkena benda najis dibedakan berdasarkan ukurannya menjadi dua: (1) Air sedikit (ma' qalil), yaitu air yang volumenya kurang dari dua qullah; air sedikit ini langsung menjadi najis (mutanajjis) apabila kejatuhan najis meskipun rasa, warna, maupun baunya tidak berubah sama sekali; dan (2) Air banyak (ma' katsir), yaitu air yang volumenya mencapai dua qullah atau lebih (sekitar 216 liter atau setara bak kubus berukuran kurang lebih 60 x 60 x 60 cm); air banyak tidak menjadi najis karena kemasukan najis kecuali apabila najis tersebut mengubah salah satu sifat air berupa rasa, warna, atau baunya.",
+    "arabic_keywords": ["الماء القليل", "الماء الكثير", "قلتين", "تغير طعمه أو لونه أو ريحه"],
+    "primary_dalil": "Hadis Ibnu Umar RA: 'Apabila air mencapai dua qullah, maka ia tidak mengandung najis' (HR. Abu Dawud, at-Tirmidzi, an-Nasa'i, Ibnu Majah, dinilai sahih oleh Ibnu Khuzaimah & al-Hakim)",
+    "sanad_chain": "Syaikh Salim bin Sumair al-Hadhrami (w. 1271 H, Safinatun Najah) <- Ulama Syafi'iyah <- Imam an-Nawawi <- Imam al-Muzani <- Imam asy-Syafi'i (w. 204 H) <- Imam Malik & Muslim bin Khalid az-Zanji <- Abdullah bin Umar RA <- Rasulullah SAW",
+    "source_repository": "Maktabah Syamilah (shamela.ws) / Turath.io — Safinatun Najah",
+    "source_reference": "Matan Safinatun Najah, Bab Thaharah — Fasal Air Sedikit dan Air Banyak",
+    "verification_status": "curated-verified-pending-role1"
   }
 ]

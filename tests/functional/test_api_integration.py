@@ -19,16 +19,16 @@ def test_health_and_corpus_stats(tmp_path: Path) -> None:
     health = client.get("/health")
     assert health.status_code == 200
     assert health.json()["status"] == "ok"
-    assert health.json()["corpus_documents"] == 35
+    assert health.json()["corpus_documents"] == 37
 
     stats = client.get("/corpus/stats")
     assert stats.status_code == 200
     assert stats.json()["corpus_source"] == "curated"
-    assert stats.json()["by_mazhab"]["Syafi'i"] == 22
+    assert stats.json()["by_mazhab"]["Syafi'i"] == 24
 
     corpus_list = client.get("/corpus/list")
     assert corpus_list.status_code == 200
-    assert len(corpus_list.json()) == 35
+    assert len(corpus_list.json()) == 37
 
 
 def test_ask_syarat_sah_solat_natural_prose_and_streaming(tmp_path: Path) -> None:
