@@ -202,12 +202,23 @@ export default function ChatPage() {
   );
 
   const threadEndRef = useRef<HTMLDivElement | null>(null);
+  const scrollAreaRef = useRef<HTMLDivElement | null>(null);
+  const textareaRef = useRef<HTMLTextAreaElement | null>(null);
+  const activeGenIdRef = useRef(0);
 
   useEffect(() => {
     if (chatResetTick > 0) {
+      activeGenIdRef.current += 1;
+      setIsGenerating(false);
       setTurns([]);
       setInput("");
       setHighlightedDoc(null);
+      scrollAreaRef.current?.scrollTo({ top: 0, behavior: "smooth" });
+      window.scrollTo({ top: 0, behavior: "smooth" });
+      const timer = setTimeout(() => {
+        textareaRef.current?.focus();
+      }, 60);
+      return () => clearTimeout(timer);
     }
   }, [chatResetTick]);
 
@@ -273,6 +284,7 @@ export default function ChatPage() {
 
     setTurns((prev) => [...prev, userTurn, placeholderTurn]);
     setIsGenerating(true);
+    const genId = ++activeGenIdRef.current;
 
     try {
       await streamAskWasilah(
@@ -283,6 +295,7 @@ export default function ChatPage() {
           top_k: effectiveTopK,
         },
         (deltaText) => {
+          if (activeGenIdRef.current !== genId) return;
           setTurns((prev) =>
             prev.map((t) =>
               t.id === assistantTurnId ? { ...t, content: t.content + deltaText } : t
@@ -290,6 +303,7 @@ export default function ChatPage() {
           );
         },
         (finalPayload) => {
+          if (activeGenIdRef.current !== genId) return;
           setTurns((prev) =>
             prev.map((t) =>
               t.id === assistantTurnId
@@ -309,6 +323,7 @@ export default function ChatPage() {
         }
       );
     } catch (err) {
+      if (activeGenIdRef.current !== genId) return;
       const msg =
         err instanceof Error
           ? `Maaf, backend FastAPI belum merespons (${err.message}). Pastikan server berjalan di port 8000.`
@@ -321,7 +336,9 @@ export default function ChatPage() {
         )
       );
     } finally {
-      setIsGenerating(false);
+      if (activeGenIdRef.current === genId) {
+        setIsGenerating(false);
+      }
     }
   }
 
@@ -366,6 +383,7 @@ export default function ChatPage() {
 
       {/* Workspace: Non-scrolling Hero Empty State on Desktop OR Scrollable Thread */}
       <div
+        ref={scrollAreaRef}
         className={`flex-1 min-h-0 ${
           hasConversation
             ? "overflow-y-auto custom-scroll pr-1 py-3"
@@ -581,6 +599,7 @@ export default function ChatPage() {
             className="bg-white rounded-[18px] px-3.5 py-2 shadow-sm flex items-end gap-3"
           >
             <textarea
+              ref={textareaRef}
               rows={1}
               value={input}
               onChange={(e) => setInput(e.target.value)}

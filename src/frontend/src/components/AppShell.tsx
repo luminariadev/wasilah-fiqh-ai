@@ -2,9 +2,10 @@
 
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import React from "react";
+import React, { useEffect, useRef, useState } from "react";
 import {
   BookOpen,
+  Check,
   ChevronDown,
   ClipboardCheck,
   MessageSquareText,
@@ -26,8 +27,20 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
     offline,
   } = useWasilah();
 
+  const [toastMsg, setToastMsg] = useState<string | null>(null);
+  const toastTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (toastTimerRef.current) clearTimeout(toastTimerRef.current);
+    };
+  }, []);
+
   function handleNewChat() {
     requestNewChat();
+    setToastMsg("Percakapan baru dimulai");
+    if (toastTimerRef.current) clearTimeout(toastTimerRef.current);
+    toastTimerRef.current = setTimeout(() => setToastMsg(null), 1800);
     if (pathname !== "/") {
       router.push("/");
     }
@@ -41,7 +54,17 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
     }`;
 
   return (
-    <div className="min-h-screen lg:h-screen lg:flex lg:overflow-hidden">
+    <div className="min-h-screen lg:h-screen lg:flex lg:overflow-hidden relative">
+      {/* Transient Feedback Toast */}
+      {toastMsg && (
+        <div className="fixed top-4 left-1/2 -translate-x-1/2 z-50 pointer-events-none view-enter">
+          <div className="bg-ink-900/90 text-white text-xs font-medium px-4 py-2 rounded-full shadow-lg backdrop-blur-md flex items-center gap-2 whitespace-nowrap">
+            <Check className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
+            <span>{toastMsg}</span>
+          </div>
+        </div>
+      )}
+
       {/* Persistent Desktop Left Frosted Glass Sidebar */}
       <aside className="hidden lg:flex lg:flex-col lg:w-[280px] xl:w-[288px] shrink-0 p-4 z-20">
         <div className="glass-panel rounded-[28px] h-full flex flex-col justify-between p-4 shadow-glass">
@@ -129,18 +152,18 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
 
           {/* Polished Sidebar Footer Card */}
           <div>
-            <div className="rounded-[20px] bg-gradient-to-br from-white/95 via-brand-50/70 to-white/90 border border-white p-3.5 shadow-[0_6px_20px_-6px_rgba(124,83,248,0.12)] space-y-2.5">
+            <div className="rounded-[20px] bg-gradient-to-br from-white/95 via-brand-50/70 to-white/90 border border-white px-3 py-3.5 shadow-[0_6px_20px_-6px_rgba(124,83,248,0.12)] space-y-2.5">
               <div className="flex items-center justify-between gap-2">
-                <span className="inline-flex items-center gap-2 min-w-0">
-                  <span className="w-6 h-6 rounded-lg bg-brand-100/90 text-brand-600 flex items-center justify-center shrink-0">
-                    <Scale className="w-3.5 h-3.5" />
+                <span className="inline-flex items-center gap-1.5">
+                  <span className="w-5 h-5 rounded-md bg-brand-100/90 text-brand-600 flex items-center justify-center shrink-0">
+                    <Scale className="w-3 h-3" />
                   </span>
-                  <span className="text-[12.5px] font-bold text-ink-900 whitespace-nowrap truncate">
+                  <span className="text-[12px] font-bold text-ink-900 whitespace-nowrap">
                     Prinsip Wasilah
                   </span>
                 </span>
                 <span
-                  className={`shrink-0 whitespace-nowrap inline-flex items-center gap-1.5 text-[10.5px] font-bold px-2.5 py-1 rounded-full ${
+                  className={`shrink-0 whitespace-nowrap inline-flex items-center gap-1 text-[10px] font-bold px-2 py-0.5 rounded-full ${
                     offline
                       ? "bg-rose-50 text-rose-700 border border-rose-200/80"
                       : "bg-emerald-50 text-emerald-700 border border-emerald-200/80"
@@ -154,7 +177,7 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
                   {offline
                     ? "Offline"
                     : health
-                    ? `${health.corpus_documents} Rujukan`
+                    ? `${health.corpus_documents} Fasal`
                     : "Memuat"}
                 </span>
               </div>
@@ -172,12 +195,12 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
       </aside>
 
       {/* Main Content Area */}
-      <main className="flex-1 flex flex-col min-w-0 min-h-screen lg:min-h-0 lg:h-full relative pb-20 lg:pb-0">
+      <main className="flex-1 flex flex-col min-w-0 min-h-screen lg:min-h-0 lg:h-full relative pb-24 lg:pb-0">
         {children}
       </main>
 
       {/* Mobile Floating Bottom Navigation Pill */}
-      <div className="fixed bottom-4 left-0 right-0 z-30 px-4 lg:hidden pointer-events-none">
+      <div className="fixed bottom-4 left-0 right-0 z-40 px-4 lg:hidden pointer-events-none">
         <div className="max-w-md mx-auto flex items-center justify-between gap-3">
           <nav
             className="pointer-events-auto flex-1 bg-white/95 backdrop-blur-xl rounded-full shadow-nav border border-white px-3 py-2 flex items-center justify-around"

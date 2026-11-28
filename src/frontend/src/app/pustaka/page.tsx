@@ -84,7 +84,7 @@ export default function PustakaPage() {
               <span>Korpus Kitab &amp; Fatwa Bersanad</span>
             </div>
             <h2 className="text-lg sm:text-xl font-bold text-ink-900">
-              Pustaka Kitab &amp; Fatwa Terkurasi ({items.length} Dokumen)
+              Pustaka Kitab &amp; Fatwa Terkurasi ({items.length} Fasal &amp; Fatwa)
             </h2>
             <p className="text-xs sm:text-sm text-ink-500">
               Seluruh rujukan memiliki metadata kitab atau fatwa resmi, dalil utama, serta rantai sanad keilmuan.
