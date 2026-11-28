@@ -156,6 +156,12 @@ class GroundedLLMService:
                         f"* **{extra.title}** dalam {ex_book} ({ex_clause}) [{extra.doc_id}]: {first_sentence}"
                     )
 
+            if len(query.strip().split()) <= 2 and len(items) > 1:
+                paragraphs.append(
+                    "Jika ingin mendalami bagian tertentu, Anda dapat menanyakan langsung "
+                    "rincian syarat, rukun, atau hal yang membatalkannya."
+                )
+
         return "\n\n".join(paragraphs).strip()
 
     def _call_gemini(self, prompt: str) -> str:

@@ -18,6 +18,7 @@ from src.backend.generation.llm_service import GroundedLLMService
 from src.backend.hitl.store import HITLStore
 from src.backend.retrieval.corpus_loader import default_repo_root
 from src.backend.retrieval.hybrid_retriever import HybridRetriever
+from src.backend.retrieval.query_normalizer import normalize_fiqh_text
 from src.backend.schemas import (
     AskRequest,
     AskResponse,
@@ -38,7 +39,9 @@ from src.ethics_core import (
 
 
 GREETING_PATTERN = re.compile(
-    r"^(assalamu['’]?alaikum|salam|halo|hai|hello|hi|selamat\s+(pagi|siang|sore|malam)|"
+    r"^(assalamu['’]?alaikum(?:\s+warahmatullahi(?:\s+wabarakatuh)?|\s+wr\.?\s*wb\.?)?|askum|salam|"
+    r"p|halo(?:\s+(?:min|wasilah|kak|ustadz?))?|hai(?:\s+(?:min|wasilah))?|hello|hi|tes|test|cek|"
+    r"(?:selamat\s+)?(?:pagi|siang|sore|malam)|"
     r"terima\s+kasih|makasih|syukron|siapa\s+kamu|kamu\s+siapa|apa\s+itu\s+wasilahfiqh|"
     r"kamu\s+bisa\s+apa|bisa\s+bantu\s+apa)[\s!?.]*$",
     re.IGNORECASE,
@@ -46,10 +49,12 @@ GREETING_PATTERN = re.compile(
 
 FIQH_TOPIC_CUES = re.compile(
     r"\b(hukum|fikih|fiqih|halal|haram|wajib|sunnah|makruh|mubah|batal|sah|rukun|syarat|"
-    r"shalat|sholat|solat|wudhu|wudu|tayamum|tayammum|mandi|junub|najis|qashar|puasa|"
-    r"zakat|fitrah|jual|beli|khiyar|riba|salam|qardh|qard|muathah|mazhab|syafii|hanafi|"
-    r"maliki|hanbali|fatwa|mui|dsn|fintech|kripto|cryptocurrency|talak|cerai|rujuk|waris|"
-    r"faraid|nikah|kurban|haji|umrah|vaksin|transplantasi|donor)\b",
+    r"shalat|sholat|solat|wudhu|wudu|wudhuk|tayamum|tayammum|mandi|junub|najis|qashar|puasa|"
+    r"zakat|fitrah|jual|beli|khiyar|riba|salam|qardh|qard|muathah|rahn|gadai|ijarah|sewa|"
+    r"syirkah|mudharabah|wakalah|hiwalah|ariyah|wadiah|asuransi|mazhab|syafii|hanafi|"
+    r"maliki|hanbali|fatwa|mui|dsn|fintech|online|olshop|kripto|cryptocurrency|talak|cerai|"
+    r"rujuk|waris|faraid|nikah|kurban|haji|umrah|vaksin|transplantasi|donor|diyat|jinayat|"
+    r"haid|nifas|istinja|aurat|jenazah|jumat|khutbah|basmalah)\b",
     re.IGNORECASE,
 )
 
@@ -64,14 +69,19 @@ def _build_conversational_reply(query: str) -> Optional[str]:
             "Sama-sama. Jika Anda ingin menelusuri rujukan fikih lainnya dari kitab Mazhab Syafi'i, "
             "perbandingan empat mazhab, atau fatwa DSN-MUI, silakan ketikkan pertanyaan Anda kapan saja."
         )
+    greeting_prefix = (
+        "Wa'alaikumussalam warahmatullahi wabarakatuh. Saya"
+        if any(w in lower for w in ("assalam", "askum", "salam"))
+        else "Halo! Saya"
+    )
     return (
-        "Wa'alaikumussalam warahmatullahi wabarakatuh. Saya **WasilahFiqh**, asisten pencarian rujukan "
+        f"{greeting_prefix} **WasilahFiqh**, asisten pencarian rujukan "
         "fikih terbimbing yang bersumber dari kitab Mazhab Syafi'i bersanad (seperti *Safinatun Najah*, "
         "*Matan Abu Syuja' / Fathul Qarib*, dan *Minhajut Thalibin*), perbandingan empat mazhab, serta "
         "fatwa MUI dan DSN-MUI.\n\n"
-        "Anda dapat menanyakan seputar thaharah (wudhu, tayamum, mandi wajib, najis), shalat dan qashar, "
-        "puasa dan zakat fitrah, transaksi muamalah (jual beli, khiyar, riba, salam, qardh), maupun "
-        "ekonomi digital syariah."
+        "Anda dapat menanyakan seputar thaharah (air, wudhu, tayamum, mandi wajib, najis, haid), shalat "
+        "(syarat sah, rukun, qashar, berjamaah, Jumat, jenazah), puasa, zakat, transaksi muamalah "
+        "(jual beli, khiyar, riba, rahn, ijarah, mudharabah), maupun fatwa ekonomi digital syariah."
     )
 
 
@@ -80,7 +90,11 @@ def _build_friendly_abstention_message(
     wasilah_check: WasilahCheckResult,
     ticket_id: str,
 ) -> str:
-    has_fiqh_cue = bool(FIQH_TOPIC_CUES.search(query)) or wasilah_check.sensitive_istifta
+    has_fiqh_cue = (
+        bool(FIQH_TOPIC_CUES.search(query))
+        or bool(FIQH_TOPIC_CUES.search(normalize_fiqh_text(query)))
+        or wasilah_check.sensitive_istifta
+    )
     if has_fiqh_cue:
         return (
             "Mohon maaf, saya menerapkan prinsip kehati-hatian (*Tawaqquf*, QS. Al-Isra: 36) karena topik "
@@ -172,6 +186,7 @@ def create_app(
                 ),
             )
 
+        analyzed_tokens, typo_corrections = retriever.analyze_query(payload.query)
         chunks = retriever.retrieve(
             query=payload.query,
             top_k=payload.top_k,
@@ -179,6 +194,33 @@ def create_app(
             mazhab_filter=payload.mazhab_filter,
         )
         abstention = abstention_gate.evaluate(chunks)
+
+        fallback_notice: Optional[str] = None
+        requested_filter_norm = payload.mazhab_filter.strip().lower()
+        if (
+            abstention.should_abstain
+            and requested_filter_norm not in ("semua", "all", "")
+            and not wasilah_check.sensitive_istifta
+        ):
+            fallback_chunks = retriever.retrieve(
+                query=payload.query,
+                top_k=payload.top_k,
+                mode=payload.mode,
+                mazhab_filter="Semua",
+            )
+            if fallback_chunks and fallback_chunks[0].relevance_score >= 0.55:
+                chunks = fallback_chunks
+                abstention = abstention_gate.evaluate(chunks)
+                matched_mazhabs = list(dict.fromkeys(c.mazhab for c in chunks))
+                if matched_mazhabs == ["Lintas Mazhab / MUI"]:
+                    matched_label = "**Fatwa MUI dan DSN-MUI**"
+                else:
+                    matched_label = f"**Mazhab {', '.join(matched_mazhabs)}**"
+                fallback_notice = (
+                    f"Catatan fokus pencarian: Topik ini tidak tersedia di kategori "
+                    f"**{payload.mazhab_filter}**, sehingga sistem otomatis menelusuri "
+                    f"rujukan terverifikasi dari {matched_label}."
+                )
 
         if abstention.should_abstain:
             decision = hitl_policy.evaluate(wasilah_check, abstention, citation_audit=None)
@@ -306,6 +348,15 @@ def create_app(
                 )
             )
 
+        notices: List[str] = []
+        if typo_corrections and analyzed_tokens:
+            notices.append(
+                f"Memahami maksud pertanyaan Anda sebagai: **{' '.join(analyzed_tokens)}**."
+            )
+        if fallback_notice:
+            notices.append(fallback_notice)
+        final_answer = ("\n\n".join(notices) + "\n\n" + gen_output.answer) if notices else gen_output.answer
+
         hitl_ticket_id: Optional[str] = None
         if decision.escalate:
             ticket = hitl_store.create_ticket(
@@ -315,7 +366,7 @@ def create_app(
                 reasons=decision.reasons,
                 priority=decision.priority,
                 confidence_score=abstention.max_score,
-                draft_answer=gen_output.answer,
+                draft_answer=final_answer,
                 cited_doc_ids=citation_audit.cited_doc_ids,
             )
             hitl_ticket_id = ticket["ticket_id"]
@@ -337,7 +388,7 @@ def create_app(
             request_id=request_id,
             status="grounded",
             query=payload.query,
-            answer=gen_output.answer,
+            answer=final_answer,
             wasilah_disclaimer=wasilah_check.disclaimer,
             mazhab_detected=citation_audit.cited_mazhabs,
             is_multi_mazhab=citation_audit.is_multi_mazhab,

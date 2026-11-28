@@ -279,7 +279,6 @@ export default function ChatPage() {
     const effectiveTopK =
       customTopK ?? (effectiveMazhab === "Semua" ? Math.max(topK, 4) : topK);
 
-    if (customMazhab) setMazhabFilter(customMazhab);
     if (!customQuery) setInput("");
 
     const userTurn: ChatTurn = {

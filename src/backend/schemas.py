@@ -7,7 +7,7 @@ from pydantic import BaseModel, Field
 
 
 class AskRequest(BaseModel):
-    query: str = Field(..., min_length=3, max_length=1000)
+    query: str = Field(..., min_length=2, max_length=1000)
     mazhab_filter: str = Field(default="Syafi'i")
     mode: Literal["hybrid", "bm25", "dense"] = Field(default="hybrid")
     top_k: int = Field(default=3, ge=1, le=10)

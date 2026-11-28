@@ -2,183 +2,53 @@
 
 from __future__ import annotations
 
-import re
+import math
 import uuid
+from collections import Counter
 from pathlib import Path
-from typing import Dict, List, Literal, Optional, Set
+from typing import Dict, List, Literal, Optional, Set, Tuple
 
 import chromadb
 from rank_bm25 import BM25Okapi
 
 from src.backend.retrieval.corpus_loader import load_corpus
 from src.backend.retrieval.embeddings import get_embedding_function
+from src.backend.retrieval.query_normalizer import (
+    FIQH_CANONICAL_MAP,
+    FRAMING_META_TOKENS,
+    GENERIC_LEGAL_MODIFIERS,
+    INDONESIAN_STOPWORDS,
+    QueryCorrector,
+    normalize_fiqh_text,
+    tokenize_indonesian,
+)
 from src.ethics_core.models import RetrievedChunk
 
 
 RetrievalMode = Literal["hybrid", "bm25", "dense"]
 
-INDONESIAN_STOPWORDS: Set[str] = {
-    "apa", "apakah", "bagaimana", "siapa", "kapan", "dimana", "mengapa", "kenapa",
-    "yang", "dan", "atau", "di", "ke", "dari", "untuk", "dengan", "pada", "dalam",
-    "tentang", "saja", "hal", "cara", "menurut", "ada", "tidak", "bila", "jika",
-    "apabila", "itu", "ini", "tersebut", "adalah", "yaitu", "yakni", "oleh", "sebagai",
-    "bagi", "saat", "ketika", "karena", "sebab", "agar", "supaya", "dapat", "bisa",
-    "boleh", "harus", "wajib", "secara", "antara", "satu", "dua", "tiga", "empat",
-    "hukum", "penjelasan", "tolong", "jelaskan", "sebutkan", "perbandingan",
+FOUNDATIONAL_TITLE_MARKERS: Set[str] = {
+    "fardhu", "syarat", "macam", "pembagian", "tingkatan", "batal",
+    "enam", "tujuh", "lima", "empat", "delapan", "sepuluh",
 }
 
-FRAMING_META_TOKENS: Set[str] = {
-    "kitab", "safinatun", "najah", "matan", "ghayah", "taqrib", "fathul", "qarib",
-    "minhajut", "thalibin", "abu", "syuja", "mughni", "hidayah", "mudawwanah", "majmu",
-    "mazhab", "syafii", "hanafi", "maliki", "hanbali", "fatwa", "mui", "dsn",
-    "ijtima", "ulama", "fikih", "fiqih", "bab", "fasal", "ketentuan", "pandangan",
-    "pendapat", "islam", "islami", "tahun", "nomor", "no", "2017", "2018", "2021",
-    "nawawi", "salim", "imam", "syaikh", "kasyifatus", "saja",
-}
-
-FIQH_CANONICAL_MAP: Dict[str, str] = {
-    "solat": "shalat",
-    "sholat": "shalat",
-    "salat": "shalat",
-    "sembahyang": "shalat",
-    "shalah": "shalat",
-    "wudu": "wudhu",
-    "wudlu": "wudhu",
-    "berwudhu": "wudhu",
-    "berwudu": "wudhu",
-    "tayammum": "tayamum",
-    "bertayamum": "tayamum",
-    "bertayammum": "tayamum",
-    "hadast": "hadas",
-    "hadats": "hadas",
-    "aurot": "aurat",
-    "fardu": "fardhu",
-    "fardlu": "fardhu",
-    "membatalkan": "batal",
-    "pembatal": "batal",
-    "dibatalkan": "batal",
-    "batalnya": "batal",
-    "mubthilat": "batal",
-    "bathilatus": "batal",
-    "syafiiyah": "syafii",
-    "syafiiyyah": "syafii",
-    "syafiyah": "syafii",
-    "safii": "syafii",
-    "safinah": "safinatun",
-    "safinatunnajah": "safinatun",
-    "hanafiyah": "hanafi",
-    "malikiyah": "maliki",
-    "hanabilah": "hanbali",
-    "hambali": "hanbali",
-    "ramadan": "ramadhan",
-    "shaum": "puasa",
-    "shiyam": "puasa",
-    "berpuasa": "puasa",
-    "kunut": "qunut",
-    "qasar": "qashar",
-    "qosor": "qashar",
-    "kosor": "qashar",
-    "mengqashar": "qashar",
-    "jama": "jamak",
-    "menjamak": "jamak",
-    "khiar": "khiyar",
-    "qard": "qardh",
-    "utang": "qardh",
-    "hutang": "qardh",
-    "pinjaman": "qardh",
-    "muatah": "muathah",
-    "kripto": "cryptocurrency",
-    "crypto": "cryptocurrency",
-    "bitcoin": "cryptocurrency",
-    "hoax": "hoaks",
-    "gibah": "ghibah",
-    "tabayun": "tabayyun",
-    "jakat": "zakat",
-    "bersuci": "suci",
-    "thaharah": "suci",
-    "toharoh": "suci",
-    "mensucikan": "suci",
-    "menyucikan": "suci",
-    "disucikan": "suci",
-    "sentuh": "sentuhan",
-    "bersentuhan": "sentuhan",
-    "menyentuh": "sentuhan",
-    "diperjualbelikan": "jual",
-    "berjualan": "jual",
-    "junub": "mandi",
-    "janabah": "mandi",
-    "ghusl": "mandi",
-    "solatnya": "shalat",
-    "shalatnya": "shalat",
-    "kulah": "qullah",
-    "kullah": "qullah",
-    "qulah": "qullah",
-    "mustamal": "mustamal",
-    "mutanajis": "mutanajjis",
-    "musyamas": "musyammas",
-    "mutlaq": "mutlak",
-    "thohur": "thahur",
-    "najisnya": "najis",
-    "airnya": "air",
-    "jumah": "jumat",
-    "jumatan": "jumat",
-    "khotbah": "khutbah",
-    "kutbah": "khutbah",
-    "jenasah": "jenazah",
-    "janazah": "jenazah",
-    "mayat": "mayit",
-    "haidl": "haid",
-    "mens": "haid",
-    "menstruasi": "haid",
-    "cebok": "istinja",
-    "balig": "baligh",
-    "gadai": "rahn",
-    "sewa": "ijarah",
-    "menyewa": "ijarah",
-    "titipan": "wadiah",
-    "menitipkan": "wadiah",
-    "pinjam": "ariyah",
-    "basmallah": "basmalah",
-    "bismillah": "basmalah",
-    "jamaah": "berjamaah",
-    "berjamaah": "berjamaah",
-    "olshop": "online",
-    "ecommerce": "online",
-    "marketplace": "online",
-    "profesi": "penghasilan",
-    "gaji": "penghasilan",
-    "asuransi": "asuransi",
-    "fidiyah": "fidyah",
-    "qodho": "qadha",
-    "qodo": "qadha",
-    "qodlo": "qadha",
-    "kafan": "kafan",
-    "mengkafani": "kafan",
-    "menguburkan": "kubur",
-    "kuburan": "kubur",
-}
-
-
-def normalize_fiqh_text(text: str) -> str:
-    """Normalize common Indonesian fiqih spelling variants for consistent dense & BM25 matching."""
-    cleaned = text.lower().replace("'", "").replace("’", "")
-    tokens = re.findall(r"[a-z0-9]+", cleaned)
-    mapped = [FIQH_CANONICAL_MAP.get(tok, tok) for tok in tokens]
-    return " ".join(mapped)
-
-
-def tokenize_indonesian(text: str) -> List[str]:
-    """Lowercase alphanumeric tokenization with Indonesian fiqih normalization & stopword filtering."""
-    normalized = normalize_fiqh_text(text)
-    raw_tokens = normalized.split()
-    filtered = [tok for tok in raw_tokens if len(tok) > 1 and tok not in INDONESIAN_STOPWORDS]
-    return filtered if filtered else raw_tokens
+__all__ = [
+    "FIQH_CANONICAL_MAP",
+    "FRAMING_META_TOKENS",
+    "GENERIC_LEGAL_MODIFIERS",
+    "HybridRetriever",
+    "INDONESIAN_STOPWORDS",
+    "QueryCorrector",
+    "RetrievalMode",
+    "normalize_fiqh_text",
+    "tokenize_indonesian",
+]
 
 
 class HybridRetriever:
     """
-    Hybrid BM25 + ChromaDB retriever with Reciprocal Rank Fusion (RRF)
-    and explicit Mazhab filtering/prioritization.
+    Hybrid BM25 + ChromaDB retriever with Reciprocal Rank Fusion (RRF),
+    typo/slang normalization, core-subject grounding, and Mazhab attribution diversity.
     """
 
     def __init__(
@@ -221,6 +91,9 @@ class HybridRetriever:
         self._doc_token_sets: Dict[str, Set[str]] = {}
         self._doc_substantive_sets: Dict[str, Set[str]] = {}
         self._doc_title_sets: Dict[str, Set[str]] = {}
+        self._doc_is_foundational: Dict[str, bool] = {}
+        self._vocab_freq: Counter[str] = Counter()
+        self._doc_freq: Counter[str] = Counter()
 
         for doc in self.documents:
             doc_id = doc["doc_id"]
@@ -228,11 +101,16 @@ class HybridRetriever:
             tokens = tokenize_indonesian(full_text)
             self._doc_tokens[doc_id] = tokens
             self._doc_token_sets[doc_id] = set(tokens)
-            self._doc_title_sets[doc_id] = set(tokenize_indonesian(doc["title"]))
+            title_tokens = set(tokenize_indonesian(doc["title"]))
+            self._doc_title_sets[doc_id] = title_tokens
+            self._doc_is_foundational[doc_id] = bool(title_tokens & FOUNDATIONAL_TITLE_MARKERS)
+
             sub_tokens = tokenize_indonesian(f"{doc['title']} {doc['content_id']}")
-            self._doc_substantive_sets[doc_id] = {
-                tok for tok in sub_tokens if tok not in FRAMING_META_TOKENS
-            }
+            sub_set = {tok for tok in sub_tokens if tok not in FRAMING_META_TOKENS}
+            self._doc_substantive_sets[doc_id] = sub_set
+
+            self._vocab_freq.update(sub_tokens)
+            self._doc_freq.update(set(tokens))
 
             ids.append(doc_id)
             docs_text.append(full_text)
@@ -247,11 +125,24 @@ class HybridRetriever:
                 }
             )
 
+        num_docs = max(len(self.documents), 1)
+        self._oov_idf: float = math.log(num_docs + 1.0) + 1.0
+        self._idf: Dict[str, float] = {
+            tok: math.log((num_docs + 1.0) / (df + 1.0)) + 1.0
+            for tok, df in self._doc_freq.items()
+        }
+        self._query_corrector = QueryCorrector(self._vocab_freq)
+
         existing = self.collection.get()
         if existing and existing.get("ids"):
             self.collection.delete(ids=existing["ids"])
 
         self.collection.upsert(ids=ids, documents=docs_text, metadatas=metadatas)
+
+    def analyze_query(self, query: str) -> Tuple[List[str], Dict[str, str]]:
+        """Tokenize, canonicalize, and apply bounded typo recovery against corpus vocabulary."""
+        raw_tokens = tokenize_indonesian(query)
+        return self._query_corrector.correct_tokens(raw_tokens)
 
     def _filter_candidates(self, mazhab_filter: Optional[str]) -> List[Dict]:
         if not mazhab_filter or mazhab_filter.strip().lower() in ("semua", "all"):
@@ -277,9 +168,19 @@ class HybridRetriever:
         if not candidates:
             return []
 
-        query_tokens = tokenize_indonesian(query)
+        query_tokens, typo_changes = self.analyze_query(query)
         query_token_set = set(query_tokens)
         query_substantive_set = {tok for tok in query_tokens if tok not in FRAMING_META_TOKENS}
+        core_subject_tokens = {
+            tok for tok in query_substantive_set if tok not in GENERIC_LEGAL_MODIFIERS
+        }
+        is_broad_single_topic = (
+            len(core_subject_tokens) == 1 and len(query_substantive_set) <= 2
+        )
+
+        # Apply typo recoveries onto normalized text so ChromaDB dense search benefits too
+        normalized_words = normalize_fiqh_text(query).split()
+        dense_query_text = " ".join(typo_changes.get(tok, tok) for tok in normalized_words)
 
         # 1. BM25 scoring across candidate subset
         cand_ids = [doc["doc_id"] for doc in candidates]
@@ -299,7 +200,7 @@ class HybridRetriever:
                 where_clause = {"mazhab": candidates[0]["mazhab"]}
 
         chroma_res = self.collection.query(
-            query_texts=[normalize_fiqh_text(query)],
+            query_texts=[dense_query_text or query],
             n_results=min(len(self.documents), max(len(cand_ids), top_k * 2)),
             where=where_clause,
         )
@@ -312,50 +213,96 @@ class HybridRetriever:
         dense_ranked = sorted(cand_ids, key=lambda did: dense_sim_by_id[did], reverse=True)
         dense_rank_map = {did: idx + 1 for idx, did in enumerate(dense_ranked)}
 
-        # 3. Combine scores according to retrieval mode
+        # 3. Combine scores with core-subject grounding & IDF-weighted coverage
         rrf_k = 60.0
         scored_rows = []
         is_all_mazhab = not mazhab_filter or mazhab_filter.strip().lower() in ("semua", "all")
+        total_idf = (
+            sum(self._idf.get(tok, self._oov_idf) for tok in query_substantive_set)
+            if query_substantive_set
+            else 0.0
+        )
 
         for did in cand_ids:
             doc = self.doc_by_id[did]
+            doc_sub_set = self._doc_substantive_sets[did]
             lex_overlap = len(query_token_set & self._doc_token_sets[did]) / max(len(query_token_set), 1)
-            if query_substantive_set:
-                sub_lex = len(query_substantive_set & self._doc_substantive_sets[did]) / len(query_substantive_set)
-            else:
-                sub_lex = lex_overlap
+            subject_mismatch = bool(core_subject_tokens) and len(core_subject_tokens & doc_sub_set) == 0
+            core_coverage = (
+                len(core_subject_tokens & doc_sub_set) / len(core_subject_tokens)
+                if core_subject_tokens
+                else 1.0
+            )
 
-            bm25_val = bm25_by_id[did]
-            bm25_raw_sig = (bm25_val / (bm25_val + 2.0)) if bm25_val > 0 else 0.0
-            # Gate lexical BM25 confidence by substantive topic overlap to resist kitab/mazhab baiting
-            bm25_sig = bm25_raw_sig * min(1.0, sub_lex * 2.5) if query_substantive_set else bm25_raw_sig
             dense_sim = dense_sim_by_id[did]
+            bm25_val = bm25_by_id[did]
+
+            if subject_mismatch:
+                sub_lex = 0.0
+                bm25_sig = 0.0
+            else:
+                if query_substantive_set and total_idf > 0:
+                    hit_idf = sum(
+                        self._idf.get(tok, self._oov_idf) for tok in (query_substantive_set & doc_sub_set)
+                    )
+                    sub_lex = hit_idf / total_idf
+                else:
+                    sub_lex = lex_overlap
+                bm25_raw_sig = (bm25_val / (bm25_val + 2.0)) if bm25_val > 0 else 0.0
+                bm25_sig = (
+                    bm25_raw_sig * min(1.0, sub_lex * 2.5) if query_substantive_set else bm25_raw_sig
+                )
 
             if mode == "bm25":
                 rank_score = bm25_val
-                calibrated = min(1.0, 0.60 * sub_lex + 0.40 * bm25_sig)
+                calibrated = min(0.14, 0.30 * dense_sim) if subject_mismatch else min(
+                    1.0, 0.60 * sub_lex + 0.40 * bm25_sig
+                )
             elif mode == "dense":
                 rank_score = dense_sim
-                calibrated = min(1.0, 0.70 * dense_sim + 0.30 * sub_lex)
+                calibrated = min(0.14, 0.30 * dense_sim) if subject_mismatch else min(
+                    1.0, 0.70 * dense_sim + 0.30 * sub_lex
+                )
             else:
                 rrf = (1.0 / (rrf_k + bm25_rank_map[did])) + (1.0 / (rrf_k + dense_rank_map[did]))
-                # Mild tie-breaker prioritizing Syafi'i when comparing all mazhabs without overriding RRF rank
-                syafii_tie_boost = 0.0002 if (is_all_mazhab and doc["mazhab"] == "Syafi'i") else 0.0
-                rank_score = rrf + syafii_tie_boost + (0.001 * sub_lex)
-                if sub_lex >= 0.45 and dense_sim >= 0.25 and bm25_val > 0:
-                    dense_scaled = min(1.0, dense_sim / 0.50)
-                    title_tokens = self._doc_title_sets[did]
-                    title_hit = (
-                        len(query_substantive_set & title_tokens) / max(len(query_substantive_set), 1)
-                        if query_substantive_set
-                        else 0.0
+                syafii_tie_boost = (
+                    0.0002 if (is_all_mazhab and doc["mazhab"] == "Syafi'i") else 0.0
+                )
+                title_tokens = self._doc_title_sets[did]
+                overview_boost = (
+                    0.0018
+                    if (
+                        is_broad_single_topic
+                        and not subject_mismatch
+                        and bool(core_subject_tokens & title_tokens)
+                        and self._doc_is_foundational[did]
                     )
-                    calibrated = min(
-                        0.98,
-                        (0.32 * dense_scaled) + (0.33 * sub_lex) + (0.20 * bm25_sig) + (0.15 * title_hit),
-                    )
+                    else 0.0
+                )
+                rank_score = rrf + syafii_tie_boost + overview_boost + (0.001 * sub_lex)
+
+                if subject_mismatch:
+                    calibrated = min(0.14, 0.30 * dense_sim)
                 else:
-                    calibrated = min(1.0, (0.45 * dense_sim) + (0.35 * sub_lex) + (0.20 * bm25_sig))
+                    min_dense_gate = 0.15 if len(query_substantive_set) == 1 else 0.25
+                    lex_corroborated = (
+                        sub_lex >= 0.45 and dense_sim >= min_dense_gate and bm25_val > 0
+                    ) or (sub_lex >= 0.80 and bm25_val >= 7.0)
+                    if lex_corroborated:
+                        dense_scaled = min(1.0, dense_sim / 0.50)
+                        title_hit = (
+                            len(query_substantive_set & title_tokens) / max(len(query_substantive_set), 1)
+                            if query_substantive_set
+                            else 0.0
+                        )
+                        calibrated = min(
+                            0.98,
+                            (0.32 * dense_scaled) + (0.33 * sub_lex) + (0.20 * bm25_sig) + (0.15 * title_hit),
+                        )
+                    else:
+                        calibrated = min(1.0, (0.45 * dense_sim) + (0.35 * sub_lex) + (0.20 * bm25_sig))
+                        if core_coverage < 0.40 and dense_sim < 0.22:
+                            calibrated = min(0.22, calibrated)
 
             scored_rows.append((rank_score, round(calibrated, 4), doc, bm25_val, dense_sim))
 
@@ -363,7 +310,11 @@ class HybridRetriever:
 
         results: List[RetrievedChunk] = []
         top_calibrated = scored_rows[0][1] if scored_rows else 0.0
-        min_secondary = max(0.30, top_calibrated * 0.58) if is_all_mazhab else max(0.40, top_calibrated * 0.72)
+        min_secondary = (
+            max(0.30, top_calibrated * 0.58)
+            if is_all_mazhab
+            else max(0.40, top_calibrated * 0.72)
+        )
 
         if is_all_mazhab and top_k >= 4 and top_calibrated >= 0.25:
             strong_pool = [
@@ -428,8 +379,8 @@ class HybridRetriever:
         by_status: Dict[str, int] = {}
         for doc in self.documents:
             m = doc["mazhab"]
-            s = doc.get("verification_status", "unverified")
             by_mazhab[m] = by_mazhab.get(m, 0) + 1
+            s = doc.get("verification_status", "unverified")
             by_status[s] = by_status.get(s, 0) + 1
         return {
             "total_documents": len(self.documents),
