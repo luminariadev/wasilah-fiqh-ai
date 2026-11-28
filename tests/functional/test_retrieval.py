@@ -12,14 +12,15 @@ def retriever() -> HybridRetriever:
     return HybridRetriever()
 
 
-def test_corpus_loads_seed_safinatun_najah_and_four_mazhabs(retriever: HybridRetriever) -> None:
+def test_corpus_loads_curated_multi_kitab_and_four_mazhabs(retriever: HybridRetriever) -> None:
     stats = retriever.stats()
-    assert stats["total_documents"] == 10
-    assert stats["corpus_source"] == "seed"
-    assert stats["by_mazhab"]["Syafi'i"] == 6
-    assert stats["by_mazhab"]["Hanafi"] == 1
-    assert stats["by_mazhab"]["Maliki"] == 1
-    assert stats["by_mazhab"]["Hanbali"] == 1
+    assert stats["total_documents"] == 28
+    assert stats["corpus_source"] == "curated"
+    assert stats["by_mazhab"]["Syafi'i"] == 15
+    assert stats["by_mazhab"]["Hanafi"] == 3
+    assert stats["by_mazhab"]["Maliki"] == 3
+    assert stats["by_mazhab"]["Hanbali"] == 3
+    assert stats["by_mazhab"]["Lintas Mazhab / MUI"] == 4
 
 
 @pytest.mark.parametrize("mode", ["hybrid", "bm25", "dense"])

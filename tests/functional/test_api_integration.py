@@ -18,11 +18,12 @@ def test_health_and_corpus_stats(tmp_path: Path) -> None:
     health = client.get("/health")
     assert health.status_code == 200
     assert health.json()["status"] == "ok"
-    assert health.json()["corpus_documents"] == 10
+    assert health.json()["corpus_documents"] == 28
 
     stats = client.get("/corpus/stats")
     assert stats.status_code == 200
-    assert stats.json()["by_mazhab"]["Syafi'i"] == 6
+    assert stats.json()["corpus_source"] == "curated"
+    assert stats.json()["by_mazhab"]["Syafi'i"] == 15
 
 
 def test_ask_syafii_grounded_and_fetch_citation(tmp_path: Path) -> None:
@@ -43,6 +44,8 @@ def test_ask_syafii_grounded_and_fetch_citation(tmp_path: Path) -> None:
     assert body["ethics_audit"]["citations_verified"] is True
     assert body["ethics_audit"]["mazhab_attribution_ok"] is True
     assert len(body["citations"]) >= 1
+    assert "Rasulullah SAW" in body["citations"][0]["sanad_chain"]
+    assert len(body["citations"][0]["primary_dalil"]) > 0
 
     first_doc_id = body["citations"][0]["doc_id"]
     cit_resp = client.get(f"/citations/{first_doc_id}")

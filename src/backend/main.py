@@ -211,6 +211,9 @@ def create_app(
                     section_or_clause=c.section_or_clause,
                     title=c.title,
                     excerpt=c.content_id,
+                    primary_dalil=c.primary_dalil,
+                    sanad_chain=c.sanad_chain,
+                    source_repository=c.source_repository,
                     relevance_score=c.relevance_score,
                     verification_status=c.verification_status,
                 )

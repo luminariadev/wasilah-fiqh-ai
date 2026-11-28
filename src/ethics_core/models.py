@@ -14,6 +14,9 @@ class RetrievedChunk(BaseModel):
     section_or_clause: str
     title: str
     content_id: str
+    primary_dalil: str = ""
+    sanad_chain: str = ""
+    source_repository: str = ""
     source_reference: str = ""
     verification_status: str = "unverified"
     relevance_score: float = 0.0

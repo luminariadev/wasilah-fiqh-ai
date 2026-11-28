@@ -21,6 +21,9 @@ class CitationItem(BaseModel):
     section_or_clause: str
     title: str
     excerpt: str
+    primary_dalil: str = ""
+    sanad_chain: str = ""
+    source_repository: str = ""
     relevance_score: float
     verification_status: str
 
