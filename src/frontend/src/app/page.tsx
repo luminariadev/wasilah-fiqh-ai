@@ -13,6 +13,7 @@ import {
   Droplets,
   Flag,
   GitBranch,
+  History,
   Scale,
   Send,
   ShieldAlert,
@@ -24,29 +25,12 @@ import {
 import MarkdownMessage from "@/components/MarkdownMessage";
 import { useWasilah } from "@/components/WasilahProvider";
 import {
-  AskResponse,
   CitationItem,
   RetrievalMode,
   streamAskWasilah,
   submitAuditFeedback,
 } from "@/lib/api";
-
-interface ChatTurn {
-  id: string;
-  role: "user" | "assistant";
-  content: string;
-  response?: AskResponse;
-  streaming?: boolean;
-  error?: boolean;
-  expandedCitations?: boolean;
-  feedback?: "accurate" | "mismatch" | null;
-  feedbackTicketId?: string | null;
-  feedbackOpen?: boolean;
-  feedbackNotes?: string;
-  feedbackExpected?: string;
-  feedbackSubmitting?: boolean;
-  feedbackError?: string | null;
-}
+import { ChatTurn } from "@/lib/chatTypes";
 
 interface SuggestionCard {
   title: string;
@@ -215,10 +199,14 @@ export default function ChatPage() {
     setMode,
     topK,
     chatResetTick,
+    turns,
+    setTurns,
+    activeSessionId,
+    sessions,
+    setMobileHistoryOpen,
     refreshPendingHitl,
   } = useWasilah();
 
-  const [turns, setTurns] = useState<ChatTurn[]>([]);
   const [input, setInput] = useState("");
   const [isGenerating, setIsGenerating] = useState(false);
   const [copiedId, setCopiedId] = useState<string | null>(null);
@@ -232,10 +220,15 @@ export default function ChatPage() {
   const activeGenIdRef = useRef(0);
 
   useEffect(() => {
+    activeGenIdRef.current += 1;
+    setIsGenerating(false);
+    setHighlightedDoc(null);
+  }, [activeSessionId]);
+
+  useEffect(() => {
     if (chatResetTick > 0) {
       activeGenIdRef.current += 1;
       setIsGenerating(false);
-      setTurns([]);
       setInput("");
       setHighlightedDoc(null);
       scrollAreaRef.current?.scrollTo({ top: 0, behavior: "smooth" });
@@ -484,25 +477,43 @@ export default function ChatPage() {
     <div className="flex-1 flex flex-col max-w-4xl w-full mx-auto px-4 sm:px-6 pt-3 pb-3 min-h-0 h-full">
       {/* Top Compact Mobile Bar */}
       <header className="flex items-center justify-between gap-2 pb-2 lg:hidden shrink-0">
-        <div className="flex items-center gap-2.5">
-          <div className="ai-orb-mini w-8 h-8" />
-          <div>
-            <h2 className="text-sm font-bold text-ink-900 leading-tight">WasilahFiqh</h2>
-            <p className="text-[11px] text-emerald-600 font-medium">● Rujukan Fikih Bersanad</p>
+        <div className="flex items-center gap-2 min-w-0">
+          <div className="ai-orb-mini w-8 h-8 shrink-0" />
+          <div className="min-w-0">
+            <h2 className="text-sm font-bold text-ink-900 leading-tight truncate">WasilahFiqh</h2>
+            <p className="text-[11px] text-emerald-600 font-medium truncate">
+              ● Rujukan Fikih Bersanad
+            </p>
           </div>
         </div>
-        <select
-          value={mazhabFilter}
-          onChange={(e) => setMazhabFilter(e.target.value)}
-          className="glass-btn rounded-full px-3 py-1.5 text-xs font-semibold text-ink-900 focus:outline-none"
-        >
-          <option value="Syafi'i">Syafi&apos;i</option>
-          <option value="Semua">4 Mazhab</option>
-          <option value="Lintas Mazhab / MUI">Fatwa MUI</option>
-          <option value="Hanafi">Hanafi</option>
-          <option value="Maliki">Maliki</option>
-          <option value="Hanbali">Hanbali</option>
-        </select>
+        <div className="flex items-center gap-1.5 shrink-0">
+          <button
+            type="button"
+            onClick={() => setMobileHistoryOpen(true)}
+            aria-label="Buka riwayat percakapan"
+            className="glass-btn inline-flex items-center gap-1 rounded-full px-2.5 py-1.5 text-xs font-semibold text-ink-800"
+          >
+            <History className="w-3.5 h-3.5 text-brand-600" />
+            <span>Riwayat</span>
+            {sessions.length > 0 && (
+              <span className="text-[10px] font-bold px-1.5 py-0.2 rounded-full bg-brand-100 text-brand-600">
+                {sessions.length}
+              </span>
+            )}
+          </button>
+          <select
+            value={mazhabFilter}
+            onChange={(e) => setMazhabFilter(e.target.value)}
+            className="glass-btn rounded-full px-2.5 py-1.5 text-xs font-semibold text-ink-900 focus:outline-none max-w-[104px]"
+          >
+            <option value="Syafi'i">Syafi&apos;i</option>
+            <option value="Semua">4 Mazhab</option>
+            <option value="Lintas Mazhab / MUI">Fatwa MUI</option>
+            <option value="Hanafi">Hanafi</option>
+            <option value="Maliki">Maliki</option>
+            <option value="Hanbali">Hanbali</option>
+          </select>
+        </div>
       </header>
 
       {/* Workspace: Non-scrolling Hero Empty State on Desktop OR Scrollable Thread */}
