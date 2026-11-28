@@ -7,6 +7,8 @@ Program Studi Teknik Informatika, Fakultas Sains dan Teknologi
 **Universitas Islam Negeri (UIN) Sunan Gunung Djati Bandung**, Tahun Akademik 2026/2027  
 **Kelompok 9 (Kelas D)**
 
+**Aplikasi Live (Vercel Services Beta):** [https://wasilah-fiqh-ai.vercel.app](https://wasilah-fiqh-ai.vercel.app)
+
 ---
 
 ## 1. Latar Belakang & Prinsip Dasar
