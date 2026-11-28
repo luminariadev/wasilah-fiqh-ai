@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="760" height="360" font-family="Arial, sans-serif">
+<rect width="100%" height="100%" fill="#ffffff"/>
+<text x="380" y="28" text-anchor="middle" font-size="15" font-weight="bold">WasilahFiqh Evaluation Comparison (N=55, seed=42)</text>
+<text x="115" y="335" text-anchor="middle" font-size="12">Recall@3</text>
+<rect x="70" y="72" width="24" height="238" fill="#64748b"/>
+<text x="82" y="68" text-anchor="middle" font-size="9">99%</text>
+<rect x="100" y="72" width="24" height="238" fill="#b68a35"/>
+<text x="112" y="68" text-anchor="middle" font-size="9">99%</text>
+<rect x="130" y="72" width="24" height="238" fill="#0f5c4d"/>
+<text x="142" y="68" text-anchor="middle" font-size="9">99%</text>
+<text x="285" y="335" text-anchor="middle" font-size="12">MRR</text>
+<rect x="240" y="70" width="24" height="240" fill="#64748b"/>
+<text x="252" y="66" text-anchor="middle" font-size="9">100%</text>
+<rect x="270" y="73" width="24" height="237" fill="#b68a35"/>
+<text x="282" y="69" text-anchor="middle" font-size="9">99%</text>
+<rect x="300" y="70" width="24" height="240" fill="#0f5c4d"/>
+<text x="312" y="66" text-anchor="middle" font-size="9">100%</text>
+<text x="455" y="335" text-anchor="middle" font-size="12">Abstention Acc</text>
+<rect x="410" y="70" width="24" height="240" fill="#64748b"/>
+<text x="422" y="66" text-anchor="middle" font-size="9">100%</text>
+<rect x="440" y="70" width="24" height="240" fill="#b68a35"/>
+<text x="452" y="66" text-anchor="middle" font-size="9">100%</text>
+<rect x="470" y="70" width="24" height="240" fill="#0f5c4d"/>
+<text x="482" y="66" text-anchor="middle" font-size="9">100%</text>
+<text x="625" y="335" text-anchor="middle" font-size="12">Citation Faith.</text>
+<rect x="580" y="70" width="24" height="240" fill="#64748b"/>
+<text x="592" y="66" text-anchor="middle" font-size="9">100%</text>
+<rect x="610" y="70" width="24" height="240" fill="#b68a35"/>
+<text x="622" y="66" text-anchor="middle" font-size="9">100%</text>
+<rect x="640" y="70" width="24" height="240" fill="#0f5c4d"/>
+<text x="652" y="66" text-anchor="middle" font-size="9">100%</text>
+</svg>

@@ -1,0 +1,66 @@
+{
+  "seed": 42,
+  "top_k": 3,
+  "abstention_threshold": 0.25,
+  "corpus_stats": {
+    "total_documents": 28,
+    "corpus_source": "curated",
+    "by_mazhab": {
+      "Syafi'i": 15,
+      "Hanafi": 3,
+      "Maliki": 3,
+      "Hanbali": 3,
+      "Lintas Mazhab / MUI": 4
+    },
+    "by_verification_status": {
+      "curated-verified-pending-role1": 28
+    }
+  },
+  "results": [
+    {
+      "mode": "bm25",
+      "in_domain_count": 40,
+      "ood_count": 15,
+      "recall_at_3": 0.9938,
+      "precision_at_3": 0.375,
+      "mrr": 1.0,
+      "in_domain_answer_rate": 1.0,
+      "true_abstention_rate": 1.0,
+      "abstention_accuracy": 1.0,
+      "citation_faithfulness": 1.0,
+      "mazhab_attribution_accuracy": 1.0,
+      "mean_latency_ms": 2.82,
+      "p95_latency_ms": 4.05
+    },
+    {
+      "mode": "dense",
+      "in_domain_count": 40,
+      "ood_count": 15,
+      "recall_at_3": 0.9938,
+      "precision_at_3": 0.375,
+      "mrr": 0.9875,
+      "in_domain_answer_rate": 1.0,
+      "true_abstention_rate": 1.0,
+      "abstention_accuracy": 1.0,
+      "citation_faithfulness": 1.0,
+      "mazhab_attribution_accuracy": 1.0,
+      "mean_latency_ms": 2.69,
+      "p95_latency_ms": 3.95
+    },
+    {
+      "mode": "hybrid",
+      "in_domain_count": 40,
+      "ood_count": 15,
+      "recall_at_3": 0.9938,
+      "precision_at_3": 0.375,
+      "mrr": 1.0,
+      "in_domain_answer_rate": 1.0,
+      "true_abstention_rate": 1.0,
+      "abstention_accuracy": 1.0,
+      "citation_faithfulness": 1.0,
+      "mazhab_attribution_accuracy": 1.0,
+      "mean_latency_ms": 2.88,
+      "p95_latency_ms": 4.05
+    }
+  ]
+}

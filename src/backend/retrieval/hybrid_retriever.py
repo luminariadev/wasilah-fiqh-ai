@@ -27,6 +27,15 @@ INDONESIAN_STOPWORDS: Set[str] = {
     "hukum", "penjelasan", "tolong", "jelaskan", "sebutkan", "perbandingan",
 }
 
+FRAMING_META_TOKENS: Set[str] = {
+    "kitab", "safinatun", "najah", "matan", "ghayah", "taqrib", "fathul", "qarib",
+    "minhajut", "thalibin", "abu", "syuja", "mughni", "hidayah", "mudawwanah", "majmu",
+    "mazhab", "syafii", "hanafi", "maliki", "hanbali", "fatwa", "mui", "dsn",
+    "ijtima", "ulama", "fikih", "fiqih", "bab", "fasal", "ketentuan", "pandangan",
+    "pendapat", "islam", "islami", "tahun", "nomor", "no", "2017", "2018", "2021",
+    "nawawi", "salim", "imam", "syaikh",
+}
+
 
 def tokenize_indonesian(text: str) -> List[str]:
     """Lowercase alphanumeric tokenization with Indonesian stopword filtering."""
@@ -79,6 +88,7 @@ class HybridRetriever:
         metadatas: List[Dict[str, str]] = []
         self._doc_tokens: Dict[str, List[str]] = {}
         self._doc_token_sets: Dict[str, Set[str]] = {}
+        self._doc_substantive_sets: Dict[str, Set[str]] = {}
 
         for doc in self.documents:
             doc_id = doc["doc_id"]
@@ -86,6 +96,10 @@ class HybridRetriever:
             tokens = tokenize_indonesian(full_text)
             self._doc_tokens[doc_id] = tokens
             self._doc_token_sets[doc_id] = set(tokens)
+            sub_tokens = tokenize_indonesian(f"{doc['title']} {doc['content_id']}")
+            self._doc_substantive_sets[doc_id] = {
+                tok for tok in sub_tokens if tok not in FRAMING_META_TOKENS
+            }
 
             ids.append(doc_id)
             docs_text.append(full_text)
@@ -132,6 +146,7 @@ class HybridRetriever:
 
         query_tokens = tokenize_indonesian(query)
         query_token_set = set(query_tokens)
+        query_substantive_set = {tok for tok in query_tokens if tok not in FRAMING_META_TOKENS}
 
         # 1. BM25 scoring across candidate subset
         cand_ids = [doc["doc_id"] for doc in candidates]
@@ -172,22 +187,29 @@ class HybridRetriever:
         for did in cand_ids:
             doc = self.doc_by_id[did]
             lex_overlap = len(query_token_set & self._doc_token_sets[did]) / max(len(query_token_set), 1)
+            if query_substantive_set:
+                sub_lex = len(query_substantive_set & self._doc_substantive_sets[did]) / len(query_substantive_set)
+            else:
+                sub_lex = lex_overlap
+
             bm25_val = bm25_by_id[did]
-            bm25_sig = (bm25_val / (bm25_val + 2.0)) if bm25_val > 0 else 0.0
+            bm25_raw_sig = (bm25_val / (bm25_val + 2.0)) if bm25_val > 0 else 0.0
+            # Gate lexical BM25 confidence by substantive topic overlap to resist kitab/mazhab baiting
+            bm25_sig = bm25_raw_sig * min(1.0, sub_lex * 2.5) if query_substantive_set else bm25_raw_sig
             dense_sim = dense_sim_by_id[did]
 
             if mode == "bm25":
                 rank_score = bm25_val
-                calibrated = min(1.0, 0.60 * lex_overlap + 0.40 * bm25_sig)
+                calibrated = min(1.0, 0.60 * sub_lex + 0.40 * bm25_sig)
             elif mode == "dense":
                 rank_score = dense_sim
-                calibrated = min(1.0, 0.70 * dense_sim + 0.30 * lex_overlap)
+                calibrated = min(1.0, 0.70 * dense_sim + 0.30 * sub_lex)
             else:
                 rrf = (1.0 / (rrf_k + bm25_rank_map[did])) + (1.0 / (rrf_k + dense_rank_map[did]))
                 # Mild tie-breaker prioritizing Syafi'i when comparing all mazhabs
                 syafii_tie_boost = 0.0005 if (is_all_mazhab and doc["mazhab"] == "Syafi'i") else 0.0
                 rank_score = rrf + syafii_tie_boost + (0.01 * lex_overlap)
-                calibrated = min(1.0, (0.45 * dense_sim) + (0.35 * lex_overlap) + (0.20 * bm25_sig))
+                calibrated = min(1.0, (0.45 * dense_sim) + (0.35 * sub_lex) + (0.20 * bm25_sig))
 
             scored_rows.append((rank_score, round(calibrated, 4), doc, bm25_val, dense_sim))
 
