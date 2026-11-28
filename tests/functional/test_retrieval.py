@@ -1,0 +1,59 @@
+"""Functional tests for BM25, Dense, and Hybrid RRF Retrieval (Issue #10 / #15)."""
+
+from __future__ import annotations
+
+import pytest
+
+from src.backend.retrieval.hybrid_retriever import HybridRetriever
+
+
+@pytest.fixture(scope="module")
+def retriever() -> HybridRetriever:
+    return HybridRetriever()
+
+
+def test_corpus_loads_seed_safinatun_najah_and_four_mazhabs(retriever: HybridRetriever) -> None:
+    stats = retriever.stats()
+    assert stats["total_documents"] == 10
+    assert stats["corpus_source"] == "seed"
+    assert stats["by_mazhab"]["Syafi'i"] == 6
+    assert stats["by_mazhab"]["Hanafi"] == 1
+    assert stats["by_mazhab"]["Maliki"] == 1
+    assert stats["by_mazhab"]["Hanbali"] == 1
+
+
+@pytest.mark.parametrize("mode", ["hybrid", "bm25", "dense"])
+def test_syafii_wudhu_retrieval_all_modes(retriever: HybridRetriever, mode: str) -> None:
+    results = retriever.retrieve(
+        query="Apa saja hal yang membatalkan wudhu dalam mazhab Syafi'i?",
+        top_k=3,
+        mode=mode,  # type: ignore[arg-type]
+        mazhab_filter="Syafi'i",
+    )
+    assert len(results) == 3
+    assert all(c.mazhab == "Syafi'i" for c in results)
+    top_ids = {c.doc_id for c in results[:2]}
+    assert "SAF-002" in top_ids or "SAF-004" in top_ids
+    assert results[0].relevance_score >= 0.35
+
+
+def test_four_mazhab_comparative_retrieval(retriever: HybridRetriever) -> None:
+    results = retriever.retrieve(
+        query="Bagaimana hukum bersentuhan kulit laki-laki dan perempuan non-mahram?",
+        top_k=4,
+        mode="hybrid",
+        mazhab_filter="Semua",
+    )
+    mazhabs = {c.mazhab for c in results}
+    assert {"Syafi'i", "Hanafi", "Maliki", "Hanbali"}.issubset(mazhabs)
+
+
+def test_out_of_domain_query_scores_low(retriever: HybridRetriever) -> None:
+    results = retriever.retrieve(
+        query="Bagaimana resep nasi goreng spesial dan rumus fisika kuantum?",
+        top_k=3,
+        mode="hybrid",
+        mazhab_filter="Syafi'i",
+    )
+    assert len(results) > 0
+    assert max(c.relevance_score for c in results) < 0.25
