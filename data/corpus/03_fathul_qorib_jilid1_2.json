@@ -1,0 +1,666 @@
+[
+  {
+    "doc_id": "FQ1-001",
+    "source_type": "Kitab Fikih",
+    "mazhab": "Syafi'i",
+    "book_or_authority": "Fathul Qorib Al-Mujib (Jilid 1) / Matan al-Ghayah wat Taqrib (Syaikh Ibn Qasim al-Ghazzi w. 918 H)",
+    "section_or_clause": "Kitab Thaharah, Pasal Menyamak Kulit Bangkai, Halaman 22-24",
+    "title": "Hukum Penyamakan Kulit Bangkai Hewan Halal maupun Non-Halal",
+    "matan_ar": "أيما إهاب دبغ فقد طهر إلا جلد الكلب والخنزير وما تولد منهما.",
+    "content_id": "Menurut kitab Fathul Qorib (Jilid 1, Halaman 22-24), seluruh kulit bangkai hewan (selain anjing, babi, dan hewan peranakan keduanya) menjadi suci secara hukum apabila telah disamak (dibagh), yakni dibersihkan sisa kotoran dan kelembapannya menggunakan bahan bersifat kelat atau asam yang tidak harus suci seperti kotoran burung dara atau bahan kimia penyamak. Setelah disamak, kulit tersebut harus dibasuh air suci dan wajib dijaga kesuciannya untuk pemakaian wadah atau pakaian, namun haram dimakan menurut pendapat mayoritas ulama Syafi'iyah.",
+    "arabic_keywords": [
+      "دباغ",
+      "جلد الميتة",
+      "النجاسة"
+    ],
+    "primary_dalil": "Hadis Nabi SAW: 'Kulit bangkai apa saja apabila disamak maka ia menjadi suci' (HR. Muslim no. 366)",
+    "sanad_chain": "Syaikh Ibn Qasim al-Ghazzi (w. 918 H, Fathul Qorib Al-Mujib) & Imam Abu Syuja' (w. 593 H) <- Ulama Syafi'iyah <- Imam an-Nawawi <- Imam al-Muzani <- Imam asy-Syafi'i (w. 204 H) <- Imam Malik & Muslim bin Khalid az-Zanji <- Sahabat RA <- Rasulullah SAW",
+    "source_repository": "Kitab Terjemah Fathul Qorib (Fiqih Fathul Qorib - 1.pdf, Halaman 22-24) & Maktabah Syamilah (shamela.ws)",
+    "source_reference": "Fathul Qorib Al-Mujib (Jilid 1), Kitab Thaharah, Pasal Menyamak Kulit Bangkai, Halaman 22-24",
+    "verification_status": "curated-verified-pending-role1"
+  },
+  {
+    "doc_id": "FQ1-002",
+    "source_type": "Kitab Fikih",
+    "mazhab": "Syafi'i",
+    "book_or_authority": "Fathul Qorib Al-Mujib (Jilid 1) / Matan al-Ghayah wat Taqrib (Syaikh Ibn Qasim al-Ghazzi w. 918 H)",
+    "section_or_clause": "Kitab Thaharah, Pasal Bejana Emas dan Perak, Halaman 24-27",
+    "title": "Larangan Memakai Bejana Emas dan Perak serta Kebolehan Bejana Lain",
+    "matan_ar": "ولا يجوز استعمال أواني الذهب والفضة، ويجوز استعمال غيرهما من الأواني الطاهرة.",
+    "content_id": "Dalam kitab Fathul Qorib (Jilid 1, Halaman 24-27), haram hukumnya menggunakan bejana yang terbuat dari emas murni atau perak murni untuk makan, minum, berwudhu, maupun keperluan lainnya bagi laki-laki maupun perempuan. Demikian pula dilarang menyimpan wadah emas atau perak sebagai pajangan tanpa alasan darurat. Adapun bejana dari logam lain selain emas dan perak, seperti tembaga, besi, kaca, kayu, maupun batu permata yang suci, hukumnya boleh digunakan selama aman dan tidak merusak kesehatan.",
+    "arabic_keywords": [
+      "أواني الذهب والفضة",
+      "الإناء",
+      "الطهارة"
+    ],
+    "primary_dalil": "Hadis Hudzaifah bin al-Yaman RA tentang larangan minum dan makan dari wadah emas dan perak (HR. al-Bukhari & Muslim)",
+    "sanad_chain": "Syaikh Ibn Qasim al-Ghazzi (w. 918 H, Fathul Qorib Al-Mujib) & Imam Abu Syuja' (w. 593 H) <- Ulama Syafi'iyah <- Imam an-Nawawi <- Imam al-Muzani <- Imam asy-Syafi'i (w. 204 H) <- Imam Malik & Muslim bin Khalid az-Zanji <- Sahabat RA <- Rasulullah SAW",
+    "source_repository": "Kitab Terjemah Fathul Qorib (Fiqih Fathul Qorib - 1.pdf, Halaman 24-27) & Maktabah Syamilah (shamela.ws)",
+    "source_reference": "Fathul Qorib Al-Mujib (Jilid 1), Kitab Thaharah, Pasal Bejana Emas dan Perak, Halaman 24-27",
+    "verification_status": "curated-verified-pending-role1"
+  },
+  {
+    "doc_id": "FQ1-003",
+    "source_type": "Kitab Fikih",
+    "mazhab": "Syafi'i",
+    "book_or_authority": "Fathul Qorib Al-Mujib (Jilid 1) / Matan al-Ghayah wat Taqrib (Syaikh Ibn Qasim al-Ghazzi w. 918 H)",
+    "section_or_clause": "Kitab Thaharah, Pasal Hukum Bersiwak, Halaman 27-30",
+    "title": "Keutamaan Bersiwak dan Tiga Waktu yang Sangat Disunnahkan",
+    "matan_ar": "والسواك مستحب في كل حال إلا بعد الزوال للصائم وهو في ثلاثة مواضع أشد استحبابا.",
+    "content_id": "Menurut kitab Fathul Qorib (Jilid 1, Halaman 27-30), bersiwak atau membersihkan gigi dan mulut dengan kayu arak atau sikat lembut disunnahkan di setiap waktu kecuali bagi orang berpuasa setelah tergelincir matahari (Dzuhur) hingga terbenam matahari. Kesunnahan bersiwak sangat ditekankan pada tiga keadaan: (1) saat bau mulut berubah akibat diam lama, lapar, atau makanan berbau tajam; (2) ketika bangun dari tidur; dan (3) hendak mendirikan shalat fardhu maupun sunnah.",
+    "arabic_keywords": [
+      "السواك",
+      "الوضوء",
+      "الصائم"
+    ],
+    "primary_dalil": "Hadis Nabi SAW: 'Seandainya tidak memberatkan umatku, niscaya kuperintahkan mereka bersiwak setiap hendak shalat' (HR. al-Bukhari & Muslim)",
+    "sanad_chain": "Syaikh Ibn Qasim al-Ghazzi (w. 918 H, Fathul Qorib Al-Mujib) & Imam Abu Syuja' (w. 593 H) <- Ulama Syafi'iyah <- Imam an-Nawawi <- Imam al-Muzani <- Imam asy-Syafi'i (w. 204 H) <- Imam Malik & Muslim bin Khalid az-Zanji <- Sahabat RA <- Rasulullah SAW",
+    "source_repository": "Kitab Terjemah Fathul Qorib (Fiqih Fathul Qorib - 1.pdf, Halaman 27-30) & Maktabah Syamilah (shamela.ws)",
+    "source_reference": "Fathul Qorib Al-Mujib (Jilid 1), Kitab Thaharah, Pasal Hukum Bersiwak, Halaman 27-30",
+    "verification_status": "curated-verified-pending-role1"
+  },
+  {
+    "doc_id": "FQ1-004",
+    "source_type": "Kitab Fikih",
+    "mazhab": "Syafi'i",
+    "book_or_authority": "Fathul Qorib Al-Mujib (Jilid 1) / Matan al-Ghayah wat Taqrib (Syaikh Ibn Qasim al-Ghazzi w. 918 H)",
+    "section_or_clause": "Kitab Thaharah, Pasal Mandi yang Disunnahkan, Halaman 65-68",
+    "title": "Tujuh Belas Mandi Sunnah dalam Mazhab Syafi'i",
+    "matan_ar": "والاغتسالات المسنونة سبعة عشر غسلا: غسل الجمعة والعيدين والاستسقاء والكسوف.",
+    "content_id": "Dalam kitab Fathul Qorib (Jilid 1, Halaman 65-68), terdapat tujuh belas macam mandi yang disunnahkan dalam fikih Syafi'iyah, di antaranya mandi untuk shalat Jumat (waktunya sejak terbit fajar hingga pelaksanaan Jumat), mandi dua Hari Raya (Idul Fitri dan Idul Adha), mandi untuk shalat gerhana dan istisqa', mandi setelah memandikan jenazah (baik jenazah Muslim maupun non-Muslim), mandi ketika hendak berihram haji atau umrah, mandi saat masuk kota Makkah dan wukuf di Arafah, serta mandi orang kafir yang baru masuk Islam jika sebelumnya tidak mengalami sebab mandi wajib.",
+    "arabic_keywords": [
+      "الأغسال المسنونة",
+      "غسل الجمعة",
+      "الإحرام"
+    ],
+    "primary_dalil": "Hadis keutamaan mandi Jumat 'Man ightasala yaumal jum'ati' (HR. al-Bukhari & Muslim)",
+    "sanad_chain": "Syaikh Ibn Qasim al-Ghazzi (w. 918 H, Fathul Qorib Al-Mujib) & Imam Abu Syuja' (w. 593 H) <- Ulama Syafi'iyah <- Imam an-Nawawi <- Imam al-Muzani <- Imam asy-Syafi'i (w. 204 H) <- Imam Malik & Muslim bin Khalid az-Zanji <- Sahabat RA <- Rasulullah SAW",
+    "source_repository": "Kitab Terjemah Fathul Qorib (Fiqih Fathul Qorib - 1.pdf, Halaman 65-68) & Maktabah Syamilah (shamela.ws)",
+    "source_reference": "Fathul Qorib Al-Mujib (Jilid 1), Kitab Thaharah, Pasal Mandi yang Disunnahkan, Halaman 65-68",
+    "verification_status": "curated-verified-pending-role1"
+  },
+  {
+    "doc_id": "FQ1-005",
+    "source_type": "Kitab Fikih",
+    "mazhab": "Syafi'i",
+    "book_or_authority": "Fathul Qorib Al-Mujib (Jilid 1) / Matan al-Ghayah wat Taqrib (Syaikh Ibn Qasim al-Ghazzi w. 918 H)",
+    "section_or_clause": "Kitab Thaharah, Pasal Mengusap Dua Khuf (Muzah), Halaman 68-74",
+    "title": "Syarat dan Batas Waktu Mengusap Dua Sepatu Khuf saat Wudhu",
+    "matan_ar": "والمسح على الخفين جائز بثلاث شرائط: أن يبتدئ لبسهما بعد كمال الطهارة، وأن يكونا ساترين لمحل الغسل.",
+    "content_id": "Menurut Fathul Qorib (Jilid 1, Halaman 68-74), mengusap dua khuf (sepatu kulit tinggi menutupi mata kaki) boleh menggantikan membasuh kaki khusus saat berwudhu (bukan mandi wajib atau menghilangkan najis) dengan tiga syarat utama: (1) dipakai sesudah bersuci sempurna dari hadas kecil dan besar; (2) menutupi seluruh area kaki wajib dibasuh hingga kedua mata kaki; dan (3) kuat dipakai berjalan serta kedap air dan tidak tembus pandang. Batas waktunya 1 hari 1 malam bagi mukim dan 3 hari 3 malam bagi musafir terhitung sejak hadas pertama setelah memakai khuf.",
+    "arabic_keywords": [
+      "المسح على الخفين",
+      "المقيم",
+      "المسافر"
+    ],
+    "primary_dalil": "Hadis Ali bin Abi Thalib RA tentang ketetapan Nabi SAW tiga hari bagi musafir dan sehari semalam bagi mukim (HR. Muslim)",
+    "sanad_chain": "Syaikh Ibn Qasim al-Ghazzi (w. 918 H, Fathul Qorib Al-Mujib) & Imam Abu Syuja' (w. 593 H) <- Ulama Syafi'iyah <- Imam an-Nawawi <- Imam al-Muzani <- Imam asy-Syafi'i (w. 204 H) <- Imam Malik & Muslim bin Khalid az-Zanji <- Sahabat RA <- Rasulullah SAW",
+    "source_repository": "Kitab Terjemah Fathul Qorib (Fiqih Fathul Qorib - 1.pdf, Halaman 68-74) & Maktabah Syamilah (shamela.ws)",
+    "source_reference": "Fathul Qorib Al-Mujib (Jilid 1), Kitab Thaharah, Pasal Mengusap Dua Khuf (Muzah), Halaman 68-74",
+    "verification_status": "curated-verified-pending-role1"
+  },
+  {
+    "doc_id": "FQ1-006",
+    "source_type": "Kitab Fikih",
+    "mazhab": "Syafi'i",
+    "book_or_authority": "Fathul Qorib Al-Mujib (Jilid 1) / Matan al-Ghayah wat Taqrib (Syaikh Ibn Qasim al-Ghazzi w. 918 H)",
+    "section_or_clause": "Kitab Shalat, Pasal Shalat Dua Hari Raya, Halaman 196-200",
+    "title": "Tata Cara Shalat Idul Fitri dan Idul Adha beserta Takbir Tujuh dan Lima",
+    "matan_ar": "وصلاة العيدين سنة مؤكدة وهي ركعتان يكبر في الأولى سبعا سوى تكبيرة الإحرام وفي الثانية خمسا.",
+    "content_id": "Dalam Fathul Qorib (Jilid 1, Halaman 196-200), shalat Idul Fitri dan Idul Adha hukumnya sunnah muakkadah sebanyak dua rakaat. Waktunya dimulai sejak terbit matahari hingga tergelincirnya matahari. Pada rakaat pertama disunnahkan membaca takbir tambahan tujuh kali setelah doa iftitah (selain takbiratul ihram), dan pada rakaat kedua lima kali takbir sebelum membaca Surat Al-Fatihah, diselingi bacaan tasbih. Setelah shalat dikumandangkan dua khutbah yang diawali sembilan kali takbir pada khutbah pertama dan tujuh kali pada khutbah kedua.",
+    "arabic_keywords": [
+      "صلاة العيدين",
+      "التكبير",
+      "الخطبة"
+    ],
+    "primary_dalil": "Sunnah Nabi SAW dalam riwayat Abdullah bin 'Amr bin al-'Ash tentang tujuh takbir pada rakaat pertama dan lima pada rakaat kedua (HR. Abu Dawud)",
+    "sanad_chain": "Syaikh Ibn Qasim al-Ghazzi (w. 918 H, Fathul Qorib Al-Mujib) & Imam Abu Syuja' (w. 593 H) <- Ulama Syafi'iyah <- Imam an-Nawawi <- Imam al-Muzani <- Imam asy-Syafi'i (w. 204 H) <- Imam Malik & Muslim bin Khalid az-Zanji <- Sahabat RA <- Rasulullah SAW",
+    "source_repository": "Kitab Terjemah Fathul Qorib (Fiqih Fathul Qorib - 1.pdf, Halaman 196-200) & Maktabah Syamilah (shamela.ws)",
+    "source_reference": "Fathul Qorib Al-Mujib (Jilid 1), Kitab Shalat, Pasal Shalat Dua Hari Raya, Halaman 196-200",
+    "verification_status": "curated-verified-pending-role1"
+  },
+  {
+    "doc_id": "FQ1-007",
+    "source_type": "Kitab Fikih",
+    "mazhab": "Syafi'i",
+    "book_or_authority": "Fathul Qorib Al-Mujib (Jilid 1) / Matan al-Ghayah wat Taqrib (Syaikh Ibn Qasim al-Ghazzi w. 918 H)",
+    "section_or_clause": "Kitab Shalat, Pasal Shalat Gerhana Matahari dan Bulan, Halaman 200-203",
+    "title": "Tata Cara Shalat Kusuf (Gerhana Matahari) dan Khusuf (Gerhana Bulan)",
+    "matan_ar": "وصلاة الكسوف سنة مؤكدة تصلى ركعتين في كل ركعة قيامان وقراءتان وركوعان وسجودان.",
+    "content_id": "Menurut Fathul Qorib (Jilid 1, Halaman 200-203), shalat gerhana matahari (kusuf) dan gerhana bulan (khusuf) hukumnya sunnah muakkadah tanpa adzan dan iqamah, melainkan dengan seruan 'Ash-shalatu jami'ah'. Dilakukan dua rakaat yang setiap rakaatnya berisi dua kali berdiri dengan dua kali membaca Al-Fatihah serta surat panjang, dua kali rukuk dengan tasbih panjang, lalu dua kali sujud. Setelah shalat, imam menyampaikan dua khutbah menganjurkan taubat, doa, istighfar, dan sedekah. Bacaan gerhana matahari dibaca pelan (sirr), sedangkan gerhana bulan dibaca nyaring (jahr).",
+    "arabic_keywords": [
+      "صلاة الكسوف",
+      "صلاة الخسوف",
+      "ركوعان"
+    ],
+    "primary_dalil": "Hadis Aisyah & Ibnu Abbas RA tentang shalat gerhana Nabi SAW dengan dua rukuk dalam satu rakaat (HR. al-Bukhari & Muslim)",
+    "sanad_chain": "Syaikh Ibn Qasim al-Ghazzi (w. 918 H, Fathul Qorib Al-Mujib) & Imam Abu Syuja' (w. 593 H) <- Ulama Syafi'iyah <- Imam an-Nawawi <- Imam al-Muzani <- Imam asy-Syafi'i (w. 204 H) <- Imam Malik & Muslim bin Khalid az-Zanji <- Sahabat RA <- Rasulullah SAW",
+    "source_repository": "Kitab Terjemah Fathul Qorib (Fiqih Fathul Qorib - 1.pdf, Halaman 200-203) & Maktabah Syamilah (shamela.ws)",
+    "source_reference": "Fathul Qorib Al-Mujib (Jilid 1), Kitab Shalat, Pasal Shalat Gerhana Matahari dan Bulan, Halaman 200-203",
+    "verification_status": "curated-verified-pending-role1"
+  },
+  {
+    "doc_id": "FQ1-008",
+    "source_type": "Kitab Fikih",
+    "mazhab": "Syafi'i",
+    "book_or_authority": "Fathul Qorib Al-Mujib (Jilid 1) / Matan al-Ghayah wat Taqrib (Syaikh Ibn Qasim al-Ghazzi w. 918 H)",
+    "section_or_clause": "Kitab Shalat, Pasal Shalat Istisqa' (Meminta Hujan), Halaman 203-208",
+    "title": "Tata Cara Shalat Istisqa', Puasa Tiga Hari, dan Adab Doa Meminta Hujan",
+    "matan_ar": "وصلاة الاستسقاء مسنونة فيأمرهم الإمام بالتوبة والصدقة والخروج من المظالم وصيام ثلاثة أيام.",
+    "content_id": "Dalam kitab Fathul Qorib (Jilid 1, Halaman 203-208), shalat Istisqa' (memohon turunnya hujan saat kemarau atau terhentinya sumber air) hukumnya sunnah bagi mukim maupun musafir. Sebelum pelaksanaan, pemimpin menganjurkan masyarakat memperbanyak taubat, sedekah, memulihkan kezaliman, berdamai dengan sesama, dan berpuasa tiga hari berturut-turut, lalu pada hari keempat keluar menuju tanah lapang dengan pakaian sederhana. Shalat dua rakaat dikerjakan seperti shalat Id diikuti dua khutbah berisi istighfar serta pembalikan posisi selendang imam sebagai simbol permohonan perubahan keadaan.",
+    "arabic_keywords": [
+      "صلاة الاستسقاء",
+      "الاستغفار",
+      "التوبة"
+    ],
+    "primary_dalil": "Hadis Abdullah bin Zaid RA tentang keluarnya Nabi SAW ke tanah lapang berdoa memohon hujan dan membalik selendangnya (HR. al-Bukhari & Muslim)",
+    "sanad_chain": "Syaikh Ibn Qasim al-Ghazzi (w. 918 H, Fathul Qorib Al-Mujib) & Imam Abu Syuja' (w. 593 H) <- Ulama Syafi'iyah <- Imam an-Nawawi <- Imam al-Muzani <- Imam asy-Syafi'i (w. 204 H) <- Imam Malik & Muslim bin Khalid az-Zanji <- Sahabat RA <- Rasulullah SAW",
+    "source_repository": "Kitab Terjemah Fathul Qorib (Fiqih Fathul Qorib - 1.pdf, Halaman 203-208) & Maktabah Syamilah (shamela.ws)",
+    "source_reference": "Fathul Qorib Al-Mujib (Jilid 1), Kitab Shalat, Pasal Shalat Istisqa' (Meminta Hujan), Halaman 203-208",
+    "verification_status": "curated-verified-pending-role1"
+  },
+  {
+    "doc_id": "FQ1-009",
+    "source_type": "Kitab Fikih",
+    "mazhab": "Syafi'i",
+    "book_or_authority": "Fathul Qorib Al-Mujib (Jilid 1) / Matan al-Ghayah wat Taqrib (Syaikh Ibn Qasim al-Ghazzi w. 918 H)",
+    "section_or_clause": "Kitab Shalat, Pasal Hukum Emas dan Sutra bagi Laki-Laki, Halaman 215-218",
+    "title": "Keharaman Memakai Cincin Emas dan Pakaian Sutra bagi Laki-Laki",
+    "matan_ar": "ويحرم على الرجال لبس الحرير والتختم بالذهب ويحل للنساء.",
+    "content_id": "Menurut kitab Fathul Qorib (Jilid 1, Halaman 215-218), haram bagi laki-laki baligh memakai pakaian berbahan sutra murni (atau campuran yang dominan sutranya) serta memakai perhiasan atau cincin emas, kecuali dalam kondisi darurat seperti cuaca sangat dingin ekstrem atau hajat pengobatan (misalnya penyambung hidung/gigi dari emas atau perak). Sebaliknya, memakai sutra dan perhiasan emas hukumnya halal bagi kaum perempuan, sedangkan laki-laki diperbolehkan memakai cincin perak yang wajar tidak berlebih-lebihan.",
+    "arabic_keywords": [
+      "تحريم الحرير",
+      "الذهب",
+      "الرجال"
+    ],
+    "primary_dalil": "Hadis Ali bin Abi Thalib RA bahwa Nabi SAW memegang sutra dan emas lalu bersabda keduanya haram bagi laki-laki umatnya (HR. Abu Dawud & an-Nasa'i)",
+    "sanad_chain": "Syaikh Ibn Qasim al-Ghazzi (w. 918 H, Fathul Qorib Al-Mujib) & Imam Abu Syuja' (w. 593 H) <- Ulama Syafi'iyah <- Imam an-Nawawi <- Imam al-Muzani <- Imam asy-Syafi'i (w. 204 H) <- Imam Malik & Muslim bin Khalid az-Zanji <- Sahabat RA <- Rasulullah SAW",
+    "source_repository": "Kitab Terjemah Fathul Qorib (Fiqih Fathul Qorib - 1.pdf, Halaman 215-218) & Maktabah Syamilah (shamela.ws)",
+    "source_reference": "Fathul Qorib Al-Mujib (Jilid 1), Kitab Shalat, Pasal Hukum Emas dan Sutra bagi Laki-Laki, Halaman 215-218",
+    "verification_status": "curated-verified-pending-role1"
+  },
+  {
+    "doc_id": "FQ1-010",
+    "source_type": "Kitab Fikih",
+    "mazhab": "Syafi'i",
+    "book_or_authority": "Fathul Qorib Al-Mujib (Jilid 1) / Matan al-Ghayah wat Taqrib (Syaikh Ibn Qasim al-Ghazzi w. 918 H)",
+    "section_or_clause": "Kitab Puasa, Pasal I'tikaf di Masjid, Halaman 280-284",
+    "title": "Rukun, Syarat Sah, dan Pembatal I'tikaf di Masjid",
+    "matan_ar": "والاعتكاف سنة مستحبة وله شرطان: النية واللبث في المسجد، ولا يصح إلا في المسجد.",
+    "content_id": "Dalam kitab Fathul Qorib (Jilid 1, Halaman 280-284), i'tikaf (berdiam diri di masjid untuk mendekatkan diri kepada Allah) hukumnya sunnah kapan saja dan sangat dianjurkan pada sepuluh hari terakhir bulan Ramadhan. I'tikaf hanya sah jika memenuhi dua rukun utama: berniat i'tikaf dan berdiam di dalam masjid sekurang-kurangnya melampaui batas tuma'ninah shalat, dilakukan oleh Muslim yang berakal sehat serta suci dari hadas besar (junub, haid, nifas). I'tikaf menjadi batal apabila keluar masjid tanpa hajat darurat (selain buang hajat atau wudhu mendesak), murtad, mabuk sengaja, haid, atau berhubungan badan.",
+    "arabic_keywords": [
+      "الاعتكاف",
+      "المسجد",
+      "النية"
+    ],
+    "primary_dalil": "QS. Al-Baqarah: 187 dan hadis Aisyah RA bahwa Nabi SAW senantiasa beri'tikaf sepuluh hari terakhir Ramadhan (HR. al-Bukhari & Muslim)",
+    "sanad_chain": "Syaikh Ibn Qasim al-Ghazzi (w. 918 H, Fathul Qorib Al-Mujib) & Imam Abu Syuja' (w. 593 H) <- Ulama Syafi'iyah <- Imam an-Nawawi <- Imam al-Muzani <- Imam asy-Syafi'i (w. 204 H) <- Imam Malik & Muslim bin Khalid az-Zanji <- Sahabat RA <- Rasulullah SAW",
+    "source_repository": "Kitab Terjemah Fathul Qorib (Fiqih Fathul Qorib - 1.pdf, Halaman 280-284) & Maktabah Syamilah (shamela.ws)",
+    "source_reference": "Fathul Qorib Al-Mujib (Jilid 1), Kitab Puasa, Pasal I'tikaf di Masjid, Halaman 280-284",
+    "verification_status": "curated-verified-pending-role1"
+  },
+  {
+    "doc_id": "FQ1-011",
+    "source_type": "Kitab Fikih",
+    "mazhab": "Syafi'i",
+    "book_or_authority": "Fathul Qorib Al-Mujib (Jilid 1) / Matan al-Ghayah wat Taqrib (Syaikh Ibn Qasim al-Ghazzi w. 918 H)",
+    "section_or_clause": "Kitab Haji, Pasal Syarat Wajib, Rukun Haji, dan Rukun Umrah, Halaman 284-295",
+    "title": "Tujuh Syarat Wajib Haji, Rukun Haji, Rukun Umrah, dan Wajib Haji",
+    "matan_ar": "وشرائط وجوب الحج سبع خصال: الإسلام والبلوغ والعقل والحرية ووجود الزاد والراحلة وتخلية الطريق وإمكان المسير. وأركان الحج خمسة: الإحرام مع النية والوقوف بعرفة والطواف والسعي والحلق أو التقصير.",
+    "content_id": "Menurut Fathul Qorib (Jilid 1, Halaman 284-295), haji wajib sekali seumur hidup bila memenuhi tujuh syarat: Islam, baligh, berakal, merdeka, memiliki bekal dan kendaraan (biaya aman perjalanan beserta nafkah keluarga yang ditinggalkan), aman perjalanan, dan mampu menempuh perjalanan. Rukun haji ada lima yaitu: ihram disertai niat, wukuf di Arafah, thawaf ifadhah, sa'i antara Shafa dan Marwah, serta mencukur atau memotong rambut (tahallul), dan tertib pada sebagian besar rukun. Rukun umrah sama kecuali tanpa wukuf di Arafah. Adapun wajib haji meliputi ihram dari miqat, melempar tiga jamrah, dan bermalam (mabit) di Muzdalifah serta Mina.",
+    "arabic_keywords": [
+      "أركان الحج",
+      "العمرة",
+      "الوقوف بعرفة",
+      "الطواف",
+      "السعي"
+    ],
+    "primary_dalil": "QS. Ali Imran: 97 tentang kewajiban haji bagi yang mampu dan sabda Nabi SAW 'Al-Hajju Arafah' (HR. at-Tirmidzi & an-Nasa'i)",
+    "sanad_chain": "Syaikh Ibn Qasim al-Ghazzi (w. 918 H, Fathul Qorib Al-Mujib) & Imam Abu Syuja' (w. 593 H) <- Ulama Syafi'iyah <- Imam an-Nawawi <- Imam al-Muzani <- Imam asy-Syafi'i (w. 204 H) <- Imam Malik & Muslim bin Khalid az-Zanji <- Sahabat RA <- Rasulullah SAW",
+    "source_repository": "Kitab Terjemah Fathul Qorib (Fiqih Fathul Qorib - 1.pdf, Halaman 284-295) & Maktabah Syamilah (shamela.ws)",
+    "source_reference": "Fathul Qorib Al-Mujib (Jilid 1), Kitab Haji, Pasal Syarat Wajib, Rukun Haji, dan Rukun Umrah, Halaman 284-295",
+    "verification_status": "curated-verified-pending-role1"
+  },
+  {
+    "doc_id": "FQ1-012",
+    "source_type": "Kitab Fikih",
+    "mazhab": "Syafi'i",
+    "book_or_authority": "Fathul Qorib Al-Mujib (Jilid 1) / Matan al-Ghayah wat Taqrib (Syaikh Ibn Qasim al-Ghazzi w. 918 H)",
+    "section_or_clause": "Kitab Haji, Pasal Larangan Ihram dan Dam (Denda), Halaman 295-311",
+    "title": "Sepuluh Larangan Ketika Berihram dan Ketentuan Dam (Denda Pelanggaran)",
+    "matan_ar": "ومحرمات الإحرام عشرة أشياء: لبس المخيط وتغطية الرأس للرجل والوجه للمرأة وترجيل الشعر وحلقه وتقليم الأظفار والطيب وقتل الصيد وعقد النكاح والوطء.",
+    "content_id": "Dalam kitab Fathul Qorib (Jilid 1, Halaman 295-311), terdapat sepuluh perkara yang diharamkan selama berihram haji atau umrah: (1) memakai pakaian berjahit/berbentuk anggota tubuh bagi laki-laki; (2) menutup kepala bagi laki-laki atau menutup wajah serta telapak tangan bagi perempuan; (3) menyisir rambut jika khawatir rontok; (4) mencukur rambut atau bulu; (5) memotong kuku; (6) memakai wewangian; (7) membunuh binatang buruan darat; (8) melangsungkan akad nikah; (9) berjima' (membatalkan haji/umrah dan mewajibkan dam seekor unta/sapi serta qadha); dan (10) bermesraan dengan syahwat. Pelanggaran non-jima' mewajibkan fidyah berupa menyembelih kambing, berpuasa tiga hari, atau memberi makan enam orang miskin.",
+    "arabic_keywords": [
+      "محرمات الإحرام",
+      "الدم",
+      "الفدية"
+    ],
+    "primary_dalil": "QS. Al-Baqarah: 196-197 dan QS. Al-Ma'idah: 95 tentang larangan berburu dan ketentuan fidyah ihram",
+    "sanad_chain": "Syaikh Ibn Qasim al-Ghazzi (w. 918 H, Fathul Qorib Al-Mujib) & Imam Abu Syuja' (w. 593 H) <- Ulama Syafi'iyah <- Imam an-Nawawi <- Imam al-Muzani <- Imam asy-Syafi'i (w. 204 H) <- Imam Malik & Muslim bin Khalid az-Zanji <- Sahabat RA <- Rasulullah SAW",
+    "source_repository": "Kitab Terjemah Fathul Qorib (Fiqih Fathul Qorib - 1.pdf, Halaman 295-311) & Maktabah Syamilah (shamela.ws)",
+    "source_reference": "Fathul Qorib Al-Mujib (Jilid 1), Kitab Haji, Pasal Larangan Ihram dan Dam (Denda), Halaman 295-311",
+    "verification_status": "curated-verified-pending-role1"
+  },
+  {
+    "doc_id": "FQ2-001",
+    "source_type": "Kitab Fikih",
+    "mazhab": "Syafi'i",
+    "book_or_authority": "Fathul Qorib Al-Mujib (Jilid 2) / Matan al-Ghayah wat Taqrib (Syaikh Ibn Qasim al-Ghazzi w. 918 H)",
+    "section_or_clause": "Kitab Muamalah, Pasal Shulhu (Perdamaian Sengketa), Halaman 24-28",
+    "title": "Ketentuan Akad Shulhu (Perdamaian Sengketa Hak dan Harta)",
+    "matan_ar": "ويصح الصلح مع الإقرار في الأموال وما يفضي إليها وهو نوعان: إبراء ومعاوضة.",
+    "content_id": "Menurut kitab Fathul Qorib (Jilid 2, Halaman 24-28), akad shulhu (perdamaian mengakhiri sengketa harta atau hak) sah apabila didahului pengakuan pihak tergugat. Shulhu terbagi menjadi shulhu ibra' (pembebasan sebagian hak tanpa pengganti syarat yang mengikat) dan shulhu mu'awadhah (mengganti objek hak yang diakui dengan barang atau pembayaran lain yang hukumnya mengikuti ketentuan jual beli). Pemilik jalan buntu pribadi atau tetangga tidak boleh membuka pintu baru atau menjulurkan talang ke jalan umum yang mengganggu pengguna jalan.",
+    "arabic_keywords": [
+      "الصلح",
+      "الإبراء",
+      "المعاوضة"
+    ],
+    "primary_dalil": "QS. An-Nisa: 128 dan Hadis 'Ash-shulhu ja'izun bainal muslimin illa shulhan harrama halalan aw ahalla haraman' (HR. Abu Dawud & at-Tirmidzi)",
+    "sanad_chain": "Syaikh Ibn Qasim al-Ghazzi (w. 918 H, Fathul Qorib Al-Mujib) & Imam Abu Syuja' (w. 593 H) <- Ulama Syafi'iyah <- Imam an-Nawawi <- Imam al-Muzani <- Imam asy-Syafi'i (w. 204 H) <- Imam Malik & Muslim bin Khalid az-Zanji <- Sahabat RA <- Rasulullah SAW",
+    "source_repository": "Kitab Terjemah Fathul Qorib (Fiqih Fathul Qorib - 2.pdf, Halaman 24-28) & Maktabah Syamilah (shamela.ws)",
+    "source_reference": "Fathul Qorib Al-Mujib (Jilid 2), Kitab Muamalah, Pasal Shulhu (Perdamaian Sengketa), Halaman 24-28",
+    "verification_status": "curated-verified-pending-role1"
+  },
+  {
+    "doc_id": "FQ2-002",
+    "source_type": "Kitab Fikih",
+    "mazhab": "Syafi'i",
+    "book_or_authority": "Fathul Qorib Al-Mujib (Jilid 2) / Matan al-Ghayah wat Taqrib (Syaikh Ibn Qasim al-Ghazzi w. 918 H)",
+    "section_or_clause": "Kitab Muamalah, Pasal Dhaman (Jaminan Utang) dan Kafalah, Halaman 31-34",
+    "title": "Hukum Penanggungan Utang (Dhaman) dan Jaminan Badan (Kafalah)",
+    "matan_ar": "ويصح ضمان الديون المستقرة في الذمة إذا علم قدرها ولصاحب الحق مطالبة من شاء من الضامن والمضمون عنه.",
+    "content_id": "Dalam kitab Fathul Qorib (Jilid 2, Halaman 31-34), sah hukumnya menanggung utang orang lain (dhaman/penjaminan) apabila jumlah utangnya sudah pasti dan tetap di tanggungan pihak berutang, selama penjamin (dhamin) cakap bertindak hukum. Kreditor berhak menagih pelunasan kepada penjamin ataupun kepada pihak berutang asli, dan jika penjamin melunasi utang dengan izin pihak berutang maka ia berhak menagih penggantian. Demikian pula sah kafalah badan untuk menghadirkan orang yang terbebani hak manusia dalam perkara harta.",
+    "arabic_keywords": [
+      "الضمان",
+      "الكفالة",
+      "الدين"
+    ],
+    "primary_dalil": "Hadis 'Az-za'imu gharimun' (Penjamin itu bertanggung jawab melunasi) riwayat Abu Dawud & at-Tirmidzi serta hadis Abu Qatadah RA tentang tanggungan utang jenazah",
+    "sanad_chain": "Syaikh Ibn Qasim al-Ghazzi (w. 918 H, Fathul Qorib Al-Mujib) & Imam Abu Syuja' (w. 593 H) <- Ulama Syafi'iyah <- Imam an-Nawawi <- Imam al-Muzani <- Imam asy-Syafi'i (w. 204 H) <- Imam Malik & Muslim bin Khalid az-Zanji <- Sahabat RA <- Rasulullah SAW",
+    "source_repository": "Kitab Terjemah Fathul Qorib (Fiqih Fathul Qorib - 2.pdf, Halaman 31-34) & Maktabah Syamilah (shamela.ws)",
+    "source_reference": "Fathul Qorib Al-Mujib (Jilid 2), Kitab Muamalah, Pasal Dhaman (Jaminan Utang) dan Kafalah, Halaman 31-34",
+    "verification_status": "curated-verified-pending-role1"
+  },
+  {
+    "doc_id": "FQ2-003",
+    "source_type": "Kitab Fikih",
+    "mazhab": "Syafi'i",
+    "book_or_authority": "Fathul Qorib Al-Mujib (Jilid 2) / Matan al-Ghayah wat Taqrib (Syaikh Ibn Qasim al-Ghazzi w. 918 H)",
+    "section_or_clause": "Kitab Muamalah, Pasal Ghashab (Merampas Hak Orang), Halaman 48-51",
+    "title": "Kewajiban Mengembalikan Barang Ghashab dan Mengganti Kerugiannya",
+    "matan_ar": "ومن غصب مالا لأحد لزمه رده وأرش نقصه وأجرة مثله.",
+    "content_id": "Menurut kitab Fathul Qorib (Jilid 2, Halaman 48-51), siapa saja yang mengambil atau menguasai harta orang lain secara tidak sah tanpa izin pemiliknya (ghashab), ia berdosa besar dan wajib mengembalikan barang itu seutuhnya beserta ganti rugi penyusutan nilai dan ongkos sewa wajar selama barang dikuasai meski tidak dimanfaatkan. Jika barang ghashab rusak atau hilang di tangannya, pelaku wajib menggantinya dengan barang serupa yang sepadan (mitsli) atau nilai harganya yang tertinggi sejak hari merampas hingga hari rusaknya.",
+    "arabic_keywords": [
+      "الغصب",
+      "الضمان",
+      "أرش النقص"
+    ],
+    "primary_dalil": "QS. An-Nisa: 29 dan Hadis 'Ala al-yadi ma akhadzat hatta tu'addiyahu' (HR. Ahmad, Abu Dawud, & at-Tirmidzi)",
+    "sanad_chain": "Syaikh Ibn Qasim al-Ghazzi (w. 918 H, Fathul Qorib Al-Mujib) & Imam Abu Syuja' (w. 593 H) <- Ulama Syafi'iyah <- Imam an-Nawawi <- Imam al-Muzani <- Imam asy-Syafi'i (w. 204 H) <- Imam Malik & Muslim bin Khalid az-Zanji <- Sahabat RA <- Rasulullah SAW",
+    "source_repository": "Kitab Terjemah Fathul Qorib (Fiqih Fathul Qorib - 2.pdf, Halaman 48-51) & Maktabah Syamilah (shamela.ws)",
+    "source_reference": "Fathul Qorib Al-Mujib (Jilid 2), Kitab Muamalah, Pasal Ghashab (Merampas Hak Orang), Halaman 48-51",
+    "verification_status": "curated-verified-pending-role1"
+  },
+  {
+    "doc_id": "FQ2-004",
+    "source_type": "Kitab Fikih",
+    "mazhab": "Syafi'i",
+    "book_or_authority": "Fathul Qorib Al-Mujib (Jilid 2) / Matan al-Ghayah wat Taqrib (Syaikh Ibn Qasim al-Ghazzi w. 918 H)",
+    "section_or_clause": "Kitab Muamalah, Pasal Syuf'ah (Hak Beli Prioritas Mitra), Halaman 51-54",
+    "title": "Ketentuan Hak Syuf'ah bagi Mitra Kepemilikan Bersama (Syirkah Properti)",
+    "matan_ar": "والشفعة واجبة بالخلطة دون الجوار فيما ينقسم دون ما لا ينقسم.",
+    "content_id": "Dalam Fathul Qorib (Jilid 2, Halaman 51-54), syuf'ah adalah hak membeli secara paksa bagian harta tetap (seperti tanah atau bangunan yang belum terbagi) yang dijual oleh salah satu mitra kepemilikan bersama kepada pihak luar, dengan menebusnya seharga transaksi jual beli tersebut guna mencegah kemudaratan mitra baru. Hak syuf'ah harus segera diminta begitu mitra mengetahui terjadinya penjualan tanpa menunda-nunda tanpa uzur.",
+    "arabic_keywords": [
+      "الشفعة",
+      "الشريك",
+      "العقار"
+    ],
+    "primary_dalil": "Hadis Jabir bin Abdillah RA bahwa Rasulullah SAW menetapkan syuf'ah pada setiap kepemilikan bersama yang belum dibagi (HR. al-Bukhari)",
+    "sanad_chain": "Syaikh Ibn Qasim al-Ghazzi (w. 918 H, Fathul Qorib Al-Mujib) & Imam Abu Syuja' (w. 593 H) <- Ulama Syafi'iyah <- Imam an-Nawawi <- Imam al-Muzani <- Imam asy-Syafi'i (w. 204 H) <- Imam Malik & Muslim bin Khalid az-Zanji <- Sahabat RA <- Rasulullah SAW",
+    "source_repository": "Kitab Terjemah Fathul Qorib (Fiqih Fathul Qorib - 2.pdf, Halaman 51-54) & Maktabah Syamilah (shamela.ws)",
+    "source_reference": "Fathul Qorib Al-Mujib (Jilid 2), Kitab Muamalah, Pasal Syuf'ah (Hak Beli Prioritas Mitra), Halaman 51-54",
+    "verification_status": "curated-verified-pending-role1"
+  },
+  {
+    "doc_id": "FQ2-005",
+    "source_type": "Kitab Fikih",
+    "mazhab": "Syafi'i",
+    "book_or_authority": "Fathul Qorib Al-Mujib (Jilid 2) / Matan al-Ghayah wat Taqrib (Syaikh Ibn Qasim al-Ghazzi w. 918 H)",
+    "section_or_clause": "Kitab Muamalah, Pasal Hukum Wakaf, Halaman 77-80",
+    "title": "Tiga Syarat Sah Wakaf dan Keharaman Mengubah Peruntukan Wakaf",
+    "matan_ar": "والوقف جائز بثلاث شرائط: أن يكون مما ينتفع به مع بقاء عينه، وأن يكون على أصل موجود وفرع لا ينقطع، وأن لا يكون في محظور.",
+    "content_id": "Menurut Fathul Qorib (Jilid 2, Halaman 77-80), wakaf hukumnya sah dan mengikat dengan tiga syarat: (1) barang wakaf harus tetap utuh fisiknya saat diambil manfaatnya secara berkelanjutan dan boleh dimiliki menurut syariat; (2) diberikan kepada penerima yang ada pada saat akad dan berlanjut kepada jalur kebajikan yang tidak pernah putus; serta (3) bukan untuk tujuan maksiat atau hal yang dilarang agama. Harta yang telah sah diwakafkan berpindah dari kepemilikan pribadi, tidak boleh dijual, dihibahkan, maupun diwariskan, dan pemanfaatannya wajib mengikuti syarat sah yang ditetapkan pewakaf (waqif).",
+    "arabic_keywords": [
+      "الوقف",
+      "الواقف",
+      "بقاء عينه"
+    ],
+    "primary_dalil": "Hadis Ibnu Umar RA tentang sedekah tanah Khaibar yang pokoknya ditahan dan hasilnya disedekahkan (HR. al-Bukhari & Muslim)",
+    "sanad_chain": "Syaikh Ibn Qasim al-Ghazzi (w. 918 H, Fathul Qorib Al-Mujib) & Imam Abu Syuja' (w. 593 H) <- Ulama Syafi'iyah <- Imam an-Nawawi <- Imam al-Muzani <- Imam asy-Syafi'i (w. 204 H) <- Imam Malik & Muslim bin Khalid az-Zanji <- Sahabat RA <- Rasulullah SAW",
+    "source_repository": "Kitab Terjemah Fathul Qorib (Fiqih Fathul Qorib - 2.pdf, Halaman 77-80) & Maktabah Syamilah (shamela.ws)",
+    "source_reference": "Fathul Qorib Al-Mujib (Jilid 2), Kitab Muamalah, Pasal Hukum Wakaf, Halaman 77-80",
+    "verification_status": "curated-verified-pending-role1"
+  },
+  {
+    "doc_id": "FQ2-006",
+    "source_type": "Kitab Fikih",
+    "mazhab": "Syafi'i",
+    "book_or_authority": "Fathul Qorib Al-Mujib (Jilid 2) / Matan al-Ghayah wat Taqrib (Syaikh Ibn Qasim al-Ghazzi w. 918 H)",
+    "section_or_clause": "Kitab Muamalah, Pasal Hibah (Pemberian) dan Serah Terima, Halaman 80-88",
+    "title": "Syarat Sah Hibah dan Larangan Menarik Kembali Pemberian",
+    "matan_ar": "وكل ما جاز بيعه جازت هبته، ولا تلزم الهبة إلا بالقبض وإذا قبضها الموهوب له لم يكن للواهب أن يرجع فيها إلا أن يكون والدا.",
+    "content_id": "Dalam kitab Fathul Qorib (Jilid 2, Halaman 80-88), setiap benda yang sah diperjualbelikan sah pula dihibahkan secara cuma-cuma. Hibah baru mengikat secara hukum setelah terjadi serah terima (qabdh) dengan izin pemberi hibah. Apabila penerima sudah menerimanya, pemberi hibah tidak boleh mencabut kembali hibah tersebut kecuali hibah yang diberikan oleh orang tua (ayah/ibu atau kakek/nenek) kepada anak atau cucunya.",
+    "arabic_keywords": [
+      "الهبة",
+      "القبض",
+      "الرجوع في الهبة"
+    ],
+    "primary_dalil": "Hadis Ibnu Abbas RA bahwa tidak halal bagi seseorang memberi pemberian lalu menariknya kembali kecuali orang tua kepada anaknya (HR. Abu Dawud & at-Tirmidzi)",
+    "sanad_chain": "Syaikh Ibn Qasim al-Ghazzi (w. 918 H, Fathul Qorib Al-Mujib) & Imam Abu Syuja' (w. 593 H) <- Ulama Syafi'iyah <- Imam an-Nawawi <- Imam al-Muzani <- Imam asy-Syafi'i (w. 204 H) <- Imam Malik & Muslim bin Khalid az-Zanji <- Sahabat RA <- Rasulullah SAW",
+    "source_repository": "Kitab Terjemah Fathul Qorib (Fiqih Fathul Qorib - 2.pdf, Halaman 80-88) & Maktabah Syamilah (shamela.ws)",
+    "source_reference": "Fathul Qorib Al-Mujib (Jilid 2), Kitab Muamalah, Pasal Hibah (Pemberian) dan Serah Terima, Halaman 80-88",
+    "verification_status": "curated-verified-pending-role1"
+  },
+  {
+    "doc_id": "FQ2-007",
+    "source_type": "Kitab Fikih",
+    "mazhab": "Syafi'i",
+    "book_or_authority": "Fathul Qorib Al-Mujib (Jilid 2) / Matan al-Ghayah wat Taqrib (Syaikh Ibn Qasim al-Ghazzi w. 918 H)",
+    "section_or_clause": "Kitab Muamalah, Pasal Luqathah (Barang Temuan), Halaman 88-90",
+    "title": "Kewajiban Mengumumkan Barang Temuan Selama Satu Tahun dan Status Haknya",
+    "matan_ar": "وإذا وجد لقطة في موات أو طريق فله أخذها أو تركها، فإن أخذها وجب عليه تعريفها سنة.",
+    "content_id": "Menurut Fathul Qorib (Jilid 2, Halaman 88-90), siapa menemukan barang berharga hilang tak bertuan (luqathah) di tempat umum boleh mengambilnya apabila percaya diri amanah untuk menjaganya dan wajib mengumumkannya di keramaian (seperti pintu masjid atau sarana pengumuman umum) selama satu tahun penuh bagi barang bernilai tinggi dengan menyebutkan ciri umum tanpa membuka rahasia pengikat/wadahnya. Jika pemilik sah datang membuktikan ciri barang wajib diserahkan; jika setahun berlalu pemilik belum ditemukan, penemu boleh memilikinya dengan tanggungan mengganti nilai apabila pemiliknya kelak muncul.",
+    "arabic_keywords": [
+      "اللقطة",
+      "التعريف",
+      "سنة"
+    ],
+    "primary_dalil": "Hadis Zaid bin Khalid al-Juhani RA tentang perintah Nabi SAW mengumumkan barang temuan selama setahun (HR. al-Bukhari & Muslim)",
+    "sanad_chain": "Syaikh Ibn Qasim al-Ghazzi (w. 918 H, Fathul Qorib Al-Mujib) & Imam Abu Syuja' (w. 593 H) <- Ulama Syafi'iyah <- Imam an-Nawawi <- Imam al-Muzani <- Imam asy-Syafi'i (w. 204 H) <- Imam Malik & Muslim bin Khalid az-Zanji <- Sahabat RA <- Rasulullah SAW",
+    "source_repository": "Kitab Terjemah Fathul Qorib (Fiqih Fathul Qorib - 2.pdf, Halaman 88-90) & Maktabah Syamilah (shamela.ws)",
+    "source_reference": "Fathul Qorib Al-Mujib (Jilid 2), Kitab Muamalah, Pasal Luqathah (Barang Temuan), Halaman 88-90",
+    "verification_status": "curated-verified-pending-role1"
+  },
+  {
+    "doc_id": "FQ2-008",
+    "source_type": "Kitab Fikih",
+    "mazhab": "Syafi'i",
+    "book_or_authority": "Fathul Qorib Al-Mujib (Jilid 2) / Matan al-Ghayah wat Taqrib (Syaikh Ibn Qasim al-Ghazzi w. 918 H)",
+    "section_or_clause": "Kitab Faraid & Wasiat, Pasal Bagian Warisan (Furudh Muqaddarah), Halaman 92-104",
+    "title": "Daftar Ahli Waris Laki-Laki/Perempuan dan Bagian Pasti dalam Ilmu Faraid",
+    "matan_ar": "والوارثون من الرجال عشرة ومن النساء سبع، والفروض المذكورة في كتاب الله تعالى ستة: النصف والربع والثمن والثلثان والثلث والسدس.",
+    "content_id": "Dalam kitab Fathul Qorib (Jilid 2, Halaman 92-104), ahli waris golongan laki-laki ada sepuluh (di antaranya anak laki-laki, cucu laki-laki dari anak laki-laki, ayah, kakek, saudara laki-laki, suami) dan golongan perempuan ada tujuh (anak perempuan, cucu perempuan dari anak laki-laki, ibu, nenek, saudara perempuan, istri, serta tuan/nyonya yang memerdekakan). Bagian pasti warisan (furudh muqaddarah) ada enam: setengah (1/2), seperempat (1/4), seperdelapan (1/8), dua pertiga (2/3), sepertiga (1/3), dan seperenam (1/6), setelah harta pewaris dilunasi biaya jenazah, utang-piutangnya, dan wasiat maksimal sepertiga harta.",
+    "arabic_keywords": [
+      "الفرائض",
+      "المواريث",
+      "الوارثون"
+    ],
+    "primary_dalil": "QS. An-Nisa: 11-12 & 176 tentang pembagian bagian pasti ahli waris",
+    "sanad_chain": "Syaikh Ibn Qasim al-Ghazzi (w. 918 H, Fathul Qorib Al-Mujib) & Imam Abu Syuja' (w. 593 H) <- Ulama Syafi'iyah <- Imam an-Nawawi <- Imam al-Muzani <- Imam asy-Syafi'i (w. 204 H) <- Imam Malik & Muslim bin Khalid az-Zanji <- Sahabat RA <- Rasulullah SAW",
+    "source_repository": "Kitab Terjemah Fathul Qorib (Fiqih Fathul Qorib - 2.pdf, Halaman 92-104) & Maktabah Syamilah (shamela.ws)",
+    "source_reference": "Fathul Qorib Al-Mujib (Jilid 2), Kitab Faraid & Wasiat, Pasal Bagian Warisan (Furudh Muqaddarah), Halaman 92-104",
+    "verification_status": "curated-verified-pending-role1"
+  },
+  {
+    "doc_id": "FQ2-009",
+    "source_type": "Kitab Fikih",
+    "mazhab": "Syafi'i",
+    "book_or_authority": "Fathul Qorib Al-Mujib (Jilid 2) / Matan al-Ghayah wat Taqrib (Syaikh Ibn Qasim al-Ghazzi w. 918 H)",
+    "section_or_clause": "Kitab Faraid & Wasiat, Pasal Hukum Wasiat Maksimal Sepertiga, Halaman 104-109",
+    "title": "Batas Maksimal Wasiat Sepertiga Harta dan Larangan Wasiat untuk Ahli Waris",
+    "matan_ar": "وتجوز الوصية بالمعلوم والمجهول، وهي من الثلث فإن زاد وقف على إجازة الورثة، ولا تجوز الوصية لوارث إلا أن يجيزها باقي الورثة.",
+    "content_id": "Menurut kitab Fathul Qorib (Jilid 2, Halaman 104-109), wasiat (pemberian harta yang berlaku sesudah pemilik wafat) disyariatkan maksimal sebesar sepertiga (1/3) dari sisa harta bersih setelah pelunasan utang. Apabila wasiat melebihi sepertiga atau ditujukan kepada salah satu ahli waris, kelebihannya atau wasiat kepada ahli waris itu tidak berlaku kecuali atas kerelaan dan persetujuan seluruh ahli waris dewasa yang sah sesudah pewaris meninggal dunia.",
+    "arabic_keywords": [
+      "الوصية",
+      "الثلث",
+      "الوارث"
+    ],
+    "primary_dalil": "Hadis Sa'ad bin Abi Waqqash RA: 'Sepertiga, dan sepertiga itu sudah banyak' (HR. al-Bukhari & Muslim) dan hadis 'La washiyyata liwarits'",
+    "sanad_chain": "Syaikh Ibn Qasim al-Ghazzi (w. 918 H, Fathul Qorib Al-Mujib) & Imam Abu Syuja' (w. 593 H) <- Ulama Syafi'iyah <- Imam an-Nawawi <- Imam al-Muzani <- Imam asy-Syafi'i (w. 204 H) <- Imam Malik & Muslim bin Khalid az-Zanji <- Sahabat RA <- Rasulullah SAW",
+    "source_repository": "Kitab Terjemah Fathul Qorib (Fiqih Fathul Qorib - 2.pdf, Halaman 104-109) & Maktabah Syamilah (shamela.ws)",
+    "source_reference": "Fathul Qorib Al-Mujib (Jilid 2), Kitab Faraid & Wasiat, Pasal Hukum Wasiat Maksimal Sepertiga, Halaman 104-109",
+    "verification_status": "curated-verified-pending-role1"
+  },
+  {
+    "doc_id": "FQ2-010",
+    "source_type": "Kitab Fikih",
+    "mazhab": "Syafi'i",
+    "book_or_authority": "Fathul Qorib Al-Mujib (Jilid 2) / Matan al-Ghayah wat Taqrib (Syaikh Ibn Qasim al-Ghazzi w. 918 H)",
+    "section_or_clause": "Kitab Pernikahan, Pasal Rukun, Wali, dan Syarat Sah Nikah, Halaman 109-120",
+    "title": "Lima Rukun Nikah, Syarat Wali Nasab, dan Syarat Dua Saksi Adil",
+    "matan_ar": "ولا يصح عقد النكاح إلا بولي وشاهدي عدل، ويفتقر الولي والشاهدان إلى ستة شرائط: الإسلام والبلوغ والعقل والحرية والذكورة والعدالة.",
+    "content_id": "Dalam Fathul Qorib (Jilid 2, Halaman 109-120), pernikahan hukumnya sunnah bagi orang yang berkeinginan kuat dan telah memiliki nafkah serta mahar. Akad nikah sah dengan terpenuhinya lima rukun: calon suami, calon istri, wali laki-laki yang sah, dua saksi adil, dan shighat ijab-qabul. Tidak sah pernikahan tanpa wali dan dua saksi adil, di mana wali dan kedua saksi wajib memenuhi enam syarat yaitu Islam, baligh, berakal sehat, merdeka, laki-laki, dan adil (tidak fasik). Urutan wali nikah dimulai dari ayah, kakek dari jalur ayah, saudara laki-laki kandung, saudara laki-laki seayah, paman, hingga hakim apabila wali nasab tidak ada atau enggan secara zalim (adhal).",
+    "arabic_keywords": [
+      "النكاح",
+      "الولي",
+      "شاهدي عدل"
+    ],
+    "primary_dalil": "Hadis Abu Musa al-Asy'ari RA: 'La nikaha illa biwaliyyin wa syahiday 'adlin' (HR. Abu Dawud, at-Tirmidzi, & Ibnu Majah)",
+    "sanad_chain": "Syaikh Ibn Qasim al-Ghazzi (w. 918 H, Fathul Qorib Al-Mujib) & Imam Abu Syuja' (w. 593 H) <- Ulama Syafi'iyah <- Imam an-Nawawi <- Imam al-Muzani <- Imam asy-Syafi'i (w. 204 H) <- Imam Malik & Muslim bin Khalid az-Zanji <- Sahabat RA <- Rasulullah SAW",
+    "source_repository": "Kitab Terjemah Fathul Qorib (Fiqih Fathul Qorib - 2.pdf, Halaman 109-120) & Maktabah Syamilah (shamela.ws)",
+    "source_reference": "Fathul Qorib Al-Mujib (Jilid 2), Kitab Pernikahan, Pasal Rukun, Wali, dan Syarat Sah Nikah, Halaman 109-120",
+    "verification_status": "curated-verified-pending-role1"
+  },
+  {
+    "doc_id": "FQ2-011",
+    "source_type": "Kitab Fikih",
+    "mazhab": "Syafi'i",
+    "book_or_authority": "Fathul Qorib Al-Mujib (Jilid 2) / Matan al-Ghayah wat Taqrib (Syaikh Ibn Qasim al-Ghazzi w. 918 H)",
+    "section_or_clause": "Kitab Pernikahan, Pasal Wanita yang Haram Dinikahi (Mahram), Halaman 120-126",
+    "title": "Empat Belas Golongan Wanita Haram Dinikahi sebab Nasab, Persusuan, dan Perkawinan",
+    "matan_ar": "والمحرمات بالنص أربع عشرة: سبع بالنسب، واثنتان بالرضاع، وأربع بالمصاهرة، وواحدة من جهة الجمع.",
+    "content_id": "Menurut Fathul Qorib (Jilid 2, Halaman 120-126), terdapat empat belas golongan wanita yang haram dinikahi secara tegas: tujuh sebab nasab (ibu hingga ke atas, anak perempuan hingga ke bawah, saudara perempuan, bibi dari jalur ayah, bibi dari jalur ibu, anak perempuan dari saudara laki-laki, anak perempuan dari saudara perempuan); dua sebab persusuan (ibu susuan dan saudara perempuan sesusuan serta segala jalur seperti nasab); empat sebab perkawinan/mushaharah (ibu mertua, anak tiri apabila ibunya sudah digauli, ibu tiri/istri ayah, dan menantu perempuan); serta haram mengumpulkan dua wanita bersaudara atau wanita dengan bibinya dalam pernikahan secara bersamaan.",
+    "arabic_keywords": [
+      "المحرمات في النكاح",
+      "النسب",
+      "الرضاع",
+      "المصاهرة"
+    ],
+    "primary_dalil": "QS. An-Nisa: 23 tentang daftar wanita yang diharamkan untuk dinikahi",
+    "sanad_chain": "Syaikh Ibn Qasim al-Ghazzi (w. 918 H, Fathul Qorib Al-Mujib) & Imam Abu Syuja' (w. 593 H) <- Ulama Syafi'iyah <- Imam an-Nawawi <- Imam al-Muzani <- Imam asy-Syafi'i (w. 204 H) <- Imam Malik & Muslim bin Khalid az-Zanji <- Sahabat RA <- Rasulullah SAW",
+    "source_repository": "Kitab Terjemah Fathul Qorib (Fiqih Fathul Qorib - 2.pdf, Halaman 120-126) & Maktabah Syamilah (shamela.ws)",
+    "source_reference": "Fathul Qorib Al-Mujib (Jilid 2), Kitab Pernikahan, Pasal Wanita yang Haram Dinikahi (Mahram), Halaman 120-126",
+    "verification_status": "curated-verified-pending-role1"
+  },
+  {
+    "doc_id": "FQ2-012",
+    "source_type": "Kitab Fikih",
+    "mazhab": "Syafi'i",
+    "book_or_authority": "Fathul Qorib Al-Mujib (Jilid 2) / Matan al-Ghayah wat Taqrib (Syaikh Ibn Qasim al-Ghazzi w. 918 H)",
+    "section_or_clause": "Kitab Pernikahan, Pasal Mahar (Maskawin) dan Walimah, Halaman 126-132",
+    "title": "Ketentuan Maskawin (Mahar), Mahar Mitsil, dan Hukum Walimah Pernikahan",
+    "matan_ar": "ويستحب تسمية المهر في النكاح، وما صح ثمنا أو مثمنا صح جعله صداقا، والوليمة على العرس مستحبة.",
+    "content_id": "Dalam kitab Fathul Qorib (Jilid 2, Halaman 126-132), menyebut jumlah atau wujud mahar dalam akad nikah hukumnya sunnah, dan semua benda bernilai atau jasa halal yang sah diperjualbelikan atau dijadikan upah sah menjadi mahar. Jika mahar tidak disebut dalam akad maka nikah tetap sah dan wajib membayar mahar mitsil setelah dukhul atau meninggal, atau separuh mahar bila bercerai sebelum dukhul. Mengadakan walimah pernikahan hukumnya sunnah muakkadah dan wajib menghadiri undangan walimah hari pertama bagi orang yang diundang secara khusus tanpa adanya uzur syar'i atau kemungkaran di dalamnya.",
+    "arabic_keywords": [
+      "الصداق",
+      "المهر",
+      "الوليمة"
+    ],
+    "primary_dalil": "QS. An-Nisa: 4 dan Hadis Abdurrahman bin 'Auf RA: 'Adakanlah walimah sekalipun hanya dengan seekor kambing' (HR. al-Bukhari & Muslim)",
+    "sanad_chain": "Syaikh Ibn Qasim al-Ghazzi (w. 918 H, Fathul Qorib Al-Mujib) & Imam Abu Syuja' (w. 593 H) <- Ulama Syafi'iyah <- Imam an-Nawawi <- Imam al-Muzani <- Imam asy-Syafi'i (w. 204 H) <- Imam Malik & Muslim bin Khalid az-Zanji <- Sahabat RA <- Rasulullah SAW",
+    "source_repository": "Kitab Terjemah Fathul Qorib (Fiqih Fathul Qorib - 2.pdf, Halaman 126-132) & Maktabah Syamilah (shamela.ws)",
+    "source_reference": "Fathul Qorib Al-Mujib (Jilid 2), Kitab Pernikahan, Pasal Mahar (Maskawin) dan Walimah, Halaman 126-132",
+    "verification_status": "curated-verified-pending-role1"
+  },
+  {
+    "doc_id": "FQ2-013",
+    "source_type": "Kitab Fikih",
+    "mazhab": "Syafi'i",
+    "book_or_authority": "Fathul Qorib Al-Mujib (Jilid 2) / Matan al-Ghayah wat Taqrib (Syaikh Ibn Qasim al-Ghazzi w. 918 H)",
+    "section_or_clause": "Kitab Pernikahan, Pasal Khulu', Talak, dan Rujuk, Halaman 132-149",
+    "title": "Ketentuan Khulu', Pembagian Talak Sunni-Bid'i, Bilangan Talak, dan Rujuk",
+    "matan_ar": "والطلاق ضربان: سني وبدعي؛ ويملك الحر ثلاث تطليقات، وإذا طلق امرأته واحدة أو اثنتين فله مراجعتها ما لم تنقض عدتها.",
+    "content_id": "Menurut Fathul Qorib (Jilid 2, Halaman 132-149), suami merdeka memiliki hak hingga tiga kali talak; jika menjatuhkan talak satu atau dua (talak raj'i), ia berhak merujuk istrinya tanpa akad baru selama masa iddah belum habis, sedangkan setelah talak tiga (ba'in kubra) istri tidak halal dinikahi lagi sampai menikah sah dan bercerai secara wajar dengan suami lain. Talak sunni dijatuhkan saat istri suci dan belum digauli dalam masa suci itu, sedangkan menjatuhkannya saat haid atau suci sesudah digauli termasuk talak bid'i yang diharamkan. Adapun khulu' (gugat cerai dengan tebusan harta dari istri) sah bila diiringi kerelaan iwadh yang jelas dan mengakibatkan putusnya ikatan nikah ba'in sughra.",
+    "arabic_keywords": [
+      "الطلاق",
+      "الخلع",
+      "الرجعة"
+    ],
+    "primary_dalil": "QS. Al-Baqarah: 229-230 dan QS. Ath-Thalaq: 1 tentang talak raj'i, khulu', dan ketentuan iddah",
+    "sanad_chain": "Syaikh Ibn Qasim al-Ghazzi (w. 918 H, Fathul Qorib Al-Mujib) & Imam Abu Syuja' (w. 593 H) <- Ulama Syafi'iyah <- Imam an-Nawawi <- Imam al-Muzani <- Imam asy-Syafi'i (w. 204 H) <- Imam Malik & Muslim bin Khalid az-Zanji <- Sahabat RA <- Rasulullah SAW",
+    "source_repository": "Kitab Terjemah Fathul Qorib (Fiqih Fathul Qorib - 2.pdf, Halaman 132-149) & Maktabah Syamilah (shamela.ws)",
+    "source_reference": "Fathul Qorib Al-Mujib (Jilid 2), Kitab Pernikahan, Pasal Khulu', Talak, dan Rujuk, Halaman 132-149",
+    "verification_status": "curated-verified-pending-role1"
+  },
+  {
+    "doc_id": "FQ2-014",
+    "source_type": "Kitab Fikih",
+    "mazhab": "Syafi'i",
+    "book_or_authority": "Fathul Qorib Al-Mujib (Jilid 2) / Matan al-Ghayah wat Taqrib (Syaikh Ibn Qasim al-Ghazzi w. 918 H)",
+    "section_or_clause": "Kitab Pernikahan, Pasal Iddah Wanita Cerai dan Wafat, Halaman 159-170",
+    "title": "Ketentuan Masa Iddah Hamil, Talak (Tiga Quru'), dan Wafat Suami",
+    "matan_ar": "والمعتدة على ضربين: متوفى عنها زوجها وغيرها؛ فالحامل عدتها بوضع الحمل، والحائل المتوفى عنها زوجها أربعة أشهر وعشر، والمطلقة ذوات الأقراء ثلاثة قروء.",
+    "content_id": "Dalam kitab Fathul Qorib (Jilid 2, Halaman 159-170), wanita yang menjalani masa iddah (menunggu sebelum boleh menikah lagi) dirinci menjadi: (1) wanita hamil, baik cerai hidup maupun wafat suami, iddahnya berakhir setelah melahirkan seluruh kandungannya; (2) wanita tidak hamil yang suaminya wafat iddahnya selama 4 bulan 10 hari; (3) wanita masih haid yang ditalak iddahnya tiga kali masa suci (quru'); dan (4) wanita yang belum atau sudah berhenti haid iddahnya tiga bulan qamariyah. Wanita ditalak raj'i tetap berhak menerima tempat tinggal dan nafkah selama masa iddah.",
+    "arabic_keywords": [
+      "العدة",
+      "الأقراء",
+      "أربعة أشهر وعشر"
+    ],
+    "primary_dalil": "QS. Al-Baqarah: 228 & 234 serta QS. Ath-Thalaq: 4 tentang masa iddah wanita haid, hamil, dan ditinggal wafat",
+    "sanad_chain": "Syaikh Ibn Qasim al-Ghazzi (w. 918 H, Fathul Qorib Al-Mujib) & Imam Abu Syuja' (w. 593 H) <- Ulama Syafi'iyah <- Imam an-Nawawi <- Imam al-Muzani <- Imam asy-Syafi'i (w. 204 H) <- Imam Malik & Muslim bin Khalid az-Zanji <- Sahabat RA <- Rasulullah SAW",
+    "source_repository": "Kitab Terjemah Fathul Qorib (Fiqih Fathul Qorib - 2.pdf, Halaman 159-170) & Maktabah Syamilah (shamela.ws)",
+    "source_reference": "Fathul Qorib Al-Mujib (Jilid 2), Kitab Pernikahan, Pasal Iddah Wanita Cerai dan Wafat, Halaman 159-170",
+    "verification_status": "curated-verified-pending-role1"
+  },
+  {
+    "doc_id": "FQ2-015",
+    "source_type": "Kitab Fikih",
+    "mazhab": "Syafi'i",
+    "book_or_authority": "Fathul Qorib Al-Mujib (Jilid 2) / Matan al-Ghayah wat Taqrib (Syaikh Ibn Qasim al-Ghazzi w. 918 H)",
+    "section_or_clause": "Kitab Pernikahan, Pasal Penyusuan (Radha') dan Pengasuhan Anak (Hadhanah), Halaman 170-185",
+    "title": "Syarat Radha' yang Menimbulkan Hubungan Mahram dan Hak Pengasuhan Anak",
+    "matan_ar": "وإذا أرضعت المرأة بلبنها ولدا صار الرضيع ولدها بشرطين: أن يكون له دون الحولين، وأن ترضعه خمس رضعات متفرقات.",
+    "content_id": "Menurut Fathul Qorib (Jilid 2, Halaman 170-185), penyusuan (radha') menjadikan anak susuan berstatus mahram seperti anak kandung dengan dua syarat: (1) usia bayi belum genap dua tahun qamariyah; dan (2) penyusuan terjadi sekurang-kurangnya lima kali susuan terpisah yang mengenyangkan. Terkait hak asuh anak (hadhanah) saat orang tua berpisah, ibu lebih berhak mengasuh anak yang belum tamyiz dengan syarat berakal sehat, merdeka, beragama Islam bagi anak Muslim, menjaga kehormatan diri (iffah), amanah, bermukim, dan belum menikah dengan laki-laki asing yang bukan mahram anak.",
+    "arabic_keywords": [
+      "الرضاع",
+      "الحضانة",
+      "خمس رضعات"
+    ],
+    "primary_dalil": "QS. Al-Baqarah: 233 dan Hadis Aisyah RA tentang lima kali susuan yang mengharamkan pernikahan (HR. Muslim)",
+    "sanad_chain": "Syaikh Ibn Qasim al-Ghazzi (w. 918 H, Fathul Qorib Al-Mujib) & Imam Abu Syuja' (w. 593 H) <- Ulama Syafi'iyah <- Imam an-Nawawi <- Imam al-Muzani <- Imam asy-Syafi'i (w. 204 H) <- Imam Malik & Muslim bin Khalid az-Zanji <- Sahabat RA <- Rasulullah SAW",
+    "source_repository": "Kitab Terjemah Fathul Qorib (Fiqih Fathul Qorib - 2.pdf, Halaman 170-185) & Maktabah Syamilah (shamela.ws)",
+    "source_reference": "Fathul Qorib Al-Mujib (Jilid 2), Kitab Pernikahan, Pasal Penyusuan (Radha') dan Pengasuhan Anak (Hadhanah), Halaman 170-185",
+    "verification_status": "curated-verified-pending-role1"
+  },
+  {
+    "doc_id": "FQ2-016",
+    "source_type": "Kitab Fikih",
+    "mazhab": "Syafi'i",
+    "book_or_authority": "Fathul Qorib Al-Mujib (Jilid 2) / Matan al-Ghayah wat Taqrib (Syaikh Ibn Qasim al-Ghazzi w. 918 H)",
+    "section_or_clause": "Kitab Jinayat & Hudud, Pasal Pembagian Pembunuhan, Qishash, dan Diyat, Halaman 185-207",
+    "title": "Tiga Jenis Pembunuhan (Sengaja, Semi Sengaja, Tersalah) serta Ketentuan Qishash dan Diyat",
+    "matan_ar": "القتل على ثلاثة أضرب: عمد محض، وخطأ محض، وعمد خطأ. والعمد المحض فيه القود فإن عفي عنه وجبت دية مغلظة.",
+    "content_id": "Dalam Fathul Qorib (Jilid 2, Halaman 185-207), tindak pidana pembunuhan dibagi menjadi tiga kategori: (1) pembunuhan sengaja murni (qatl 'amd) dengan alat yang lazim mematikan, mewajibkan hukuman qishash oleh penguasa sah kecuali ahli waris korban memaafkannya dengan diyat berat (mughallazhah) berupa 100 ekor unta; (2) pembunuhan tersalah tanpa niat melukai sama sekali, mewajibkan diyat ringan yang ditanggung 'aqilah dan kaffarah; serta (3) pembunuhan semi sengaja dengan alat yang umumnya tidak mematikan, tidak dikenai qishash melainkan diyat berat yang dibayarkan bertahap dan kaffarah memerdekakan budak atau puasa dua bulan berturut-turut.",
+    "arabic_keywords": [
+      "الجنايات",
+      "القصاص",
+      "الدية"
+    ],
+    "primary_dalil": "QS. Al-Baqarah: 178 dan QS. An-Nisa: 92 tentang hukum qishash, pemaafan ahli waris, dan diyat pembunuhan",
+    "sanad_chain": "Syaikh Ibn Qasim al-Ghazzi (w. 918 H, Fathul Qorib Al-Mujib) & Imam Abu Syuja' (w. 593 H) <- Ulama Syafi'iyah <- Imam an-Nawawi <- Imam al-Muzani <- Imam asy-Syafi'i (w. 204 H) <- Imam Malik & Muslim bin Khalid az-Zanji <- Sahabat RA <- Rasulullah SAW",
+    "source_repository": "Kitab Terjemah Fathul Qorib (Fiqih Fathul Qorib - 2.pdf, Halaman 185-207) & Maktabah Syamilah (shamela.ws)",
+    "source_reference": "Fathul Qorib Al-Mujib (Jilid 2), Kitab Jinayat & Hudud, Pasal Pembagian Pembunuhan, Qishash, dan Diyat, Halaman 185-207",
+    "verification_status": "curated-verified-pending-role1"
+  },
+  {
+    "doc_id": "FQ2-017",
+    "source_type": "Kitab Fikih",
+    "mazhab": "Syafi'i",
+    "book_or_authority": "Fathul Qorib Al-Mujib (Jilid 2) / Matan al-Ghayah wat Taqrib (Syaikh Ibn Qasim al-Ghazzi w. 918 H)",
+    "section_or_clause": "Kitab Sembelihan & Makanan Halal, Pasal Hewan Buruan, Sembelihan, dan Makanan, Halaman 250-258",
+    "title": "Syarat Sah Penyembelihan Syar'i serta Hewan Halal dan Haram Dimakan",
+    "matan_ar": "وما عجز عن ذكاته فذكانه عقره حيث قدر عليه، والذكاة تكون بقطع الحلقوم والمريء، وكل ما استطابته العرب فهو حلال إلا ما ورد الشرع بتحريمه.",
+    "content_id": "Menurut Fathul Qorib (Jilid 2, Halaman 250-258), hewan darat halal tidak boleh dimakan kecuali melalui penyembelihan syar'i oleh Muslim atau ahli kitab, dengan memutus tuntas saluran pernapasan (hulqum) dan saluran makan/minum (mari') memakai alat tajam selain tulang dan kuku. Adapun ikan dan belalang halal bangkainya tanpa disembelih. Setiap hewan yang dianggap baik (thayyib) halal dimakan kecuali yang diharamkan syariat, seperti hewan bertaring kuat (singa, serigala), burung bercakar tajam pemburu (elang), hewan yang diperintahkan dibunuh (ular, kalajengking, tikus), hewan yang dilarang dibunuh (semut, lebah, burung hud-hud), serta hewan pemakan kotoran najis berat.",
+    "arabic_keywords": [
+      "الذبائح",
+      "الحلقوم والمريء",
+      "الأطعمة"
+    ],
+    "primary_dalil": "QS. Al-Ma'idah: 3, QS. Al-A'raf: 157, dan Hadis larangan memakan binatang bertaring dan burung bercakar tajam (HR. Muslim)",
+    "sanad_chain": "Syaikh Ibn Qasim al-Ghazzi (w. 918 H, Fathul Qorib Al-Mujib) & Imam Abu Syuja' (w. 593 H) <- Ulama Syafi'iyah <- Imam an-Nawawi <- Imam al-Muzani <- Imam asy-Syafi'i (w. 204 H) <- Imam Malik & Muslim bin Khalid az-Zanji <- Sahabat RA <- Rasulullah SAW",
+    "source_repository": "Kitab Terjemah Fathul Qorib (Fiqih Fathul Qorib - 2.pdf, Halaman 250-258) & Maktabah Syamilah (shamela.ws)",
+    "source_reference": "Fathul Qorib Al-Mujib (Jilid 2), Kitab Sembelihan & Makanan Halal, Pasal Hewan Buruan, Sembelihan, dan Makanan, Halaman 250-258",
+    "verification_status": "curated-verified-pending-role1"
+  },
+  {
+    "doc_id": "FQ2-018",
+    "source_type": "Kitab Fikih",
+    "mazhab": "Syafi'i",
+    "book_or_authority": "Fathul Qorib Al-Mujib (Jilid 2) / Matan al-Ghayah wat Taqrib (Syaikh Ibn Qasim al-Ghazzi w. 918 H)",
+    "section_or_clause": "Kitab Kurban & Aqiqah, Pasal Hukum Kurban (Udhiyah), Halaman 258-264",
+    "title": "Hukum Berkurban (Sunnah Muakkadah), Usia Hewan Kurban, Cacat yang Menggugurkan, dan Waktunya",
+    "matan_ar": "والأضحية سنة مؤكدة، ويجزئ فيها الجذع من الضأن والثني من المعز والإبل والبقر، وتجزئ البدنة عن سبعة والبقرة عن سبعة والشاة عن واحد. وأربع لا تجزئ في الضحايا: العوراء البين عورها، والعرجاء البين عرجها، والمريضة البين مرضها، والعجفاء التي لا تنقي.",
+    "content_id": "Menurut kitab Fathul Qorib (Jilid 2, Halaman 258-264), berkurban (udhiyah) pada hari raya Idul Adha dan tiga hari Tasyriq (10-13 Dzulhijjah) hukumnya sunnah muakkadah (sunnah kifayah bagi satu keluarga, dan wajib apabila dinadzarkan). Syarat usia minimal hewan kurban: domba jadza'ah genap 1 tahun masuk tahun ke-2 (atau sudah berganti gigi), kambing kacang tsaniyyah genap 2 tahun masuk tahun ke-3, sapi tsaniyyah genap 2 tahun masuk tahun ke-3, dan unta genap 5 tahun masuk tahun ke-6. Seekor unta atau sapi mencukupi untuk tujuh orang, sedangkan seekor kambing/domba untuk satu orang. Terdapat empat cacat yang menggugurkan sahnya kurban: (1) buta sebelah yang jelas; (2) pincang yang nyata; (3) sakit yang tampak jelas; dan (4) sangat kurus hingga kering sumsumnya (serta hewan yang terputus seluruh atau sebagian telinga maupun ekornya). Waktu penyembelihan dimulai sesudah matahari terbit dan berlalu seukuran dua rakaat shalat Id serta dua khutbah pada 10 Dzulhijjah hingga terbenam matahari 13 Dzulhijjah. Disunnahkan pula menyedekahkan sebagian besar dagingnya kepada fakir miskin.",
+    "arabic_keywords": [
+      "الأضحية",
+      "يوم النحر",
+      "أيام التشريق",
+      "العيوب"
+    ],
+    "primary_dalil": "QS. Al-Kautsar: 2 dan Hadis al-Bara' bin 'Azib RA tentang empat cacat yang tidak sah untuk berkurban (HR. Abu Dawud, at-Tirmidzi, & an-Nasa'i)",
+    "sanad_chain": "Syaikh Ibn Qasim al-Ghazzi (w. 918 H, Fathul Qorib Al-Mujib) & Imam Abu Syuja' (w. 593 H) <- Ulama Syafi'iyah <- Imam an-Nawawi <- Imam al-Muzani <- Imam asy-Syafi'i (w. 204 H) <- Imam Malik & Muslim bin Khalid az-Zanji <- Sahabat RA <- Rasulullah SAW",
+    "source_repository": "Kitab Terjemah Fathul Qorib (Fiqih Fathul Qorib - 2.pdf, Halaman 258-264) & Maktabah Syamilah (shamela.ws)",
+    "source_reference": "Fathul Qorib Al-Mujib (Jilid 2), Kitab Kurban & Aqiqah, Pasal Hukum Kurban (Udhiyah), Halaman 258-264",
+    "verification_status": "curated-verified-pending-role1"
+  },
+  {
+    "doc_id": "FQ2-019",
+    "source_type": "Kitab Fikih",
+    "mazhab": "Syafi'i",
+    "book_or_authority": "Fathul Qorib Al-Mujib (Jilid 2) / Matan al-Ghayah wat Taqrib (Syaikh Ibn Qasim al-Ghazzi w. 918 H)",
+    "section_or_clause": "Kitab Kurban & Aqiqah, Pasal Hukum Aqiqah Anak Baru Lahir, Halaman 264-267",
+    "title": "Kesunnahan Aqiqah pada Hari Ketujuh (2 Kambing Anak Laki-Laki, 1 Kambing Perempuan)",
+    "matan_ar": "والعقيقة مستحبة، يذبح عن الغلام شاتان وعن الجارية شاة، ويطعم الفقراء والمساكين.",
+    "content_id": "Dalam kitab Fathul Qorib (Jilid 2, Halaman 264-267), menyembelih aqiqah bagi bayi yang baru lahir hukumnya sunnah muakkadah bagi wali yang menanggung nafkahnya, dianjurkan dilaksanakan pada hari ketujuh kelahiran sekaligus memberi nama baik dan mencukur rambut bayi. Anak laki-laki diaqiqahi dengan dua ekor kambing dan anak perempuan satu ekor kambing (ketentuan usia dan bebas cacat hewan sama dengan hewan kurban). Jika terlewat hingga anak mencapai baligh, kewajiban sunnah orang tua gugur dan anak boleh mengaqiqahi dirinya sendiri. Disunnahkan daging aqiqah dimasak matang manis lalu dibagikan kepada fakir miskin tanpa memperjualbelikannya, serta mengadzankan telinga kanan, mengiqamahkan telinga kiri, dan mentahnik langit-langit mulut bayi dengan kurma.",
+    "arabic_keywords": [
+      "العقيقة",
+      "الغلام شاتان",
+      "الجارية شاة"
+    ],
+    "primary_dalil": "Hadis Samurah bin Jundab RA: 'Setiap anak tergadai dengan aqiqahnya yang disembelih pada hari ketujuh, diberi nama, dan dicukur kepalanya' (HR. Abu Dawud & at-Tirmidzi)",
+    "sanad_chain": "Syaikh Ibn Qasim al-Ghazzi (w. 918 H, Fathul Qorib Al-Mujib) & Imam Abu Syuja' (w. 593 H) <- Ulama Syafi'iyah <- Imam an-Nawawi <- Imam al-Muzani <- Imam asy-Syafi'i (w. 204 H) <- Imam Malik & Muslim bin Khalid az-Zanji <- Sahabat RA <- Rasulullah SAW",
+    "source_repository": "Kitab Terjemah Fathul Qorib (Fiqih Fathul Qorib - 2.pdf, Halaman 264-267) & Maktabah Syamilah (shamela.ws)",
+    "source_reference": "Fathul Qorib Al-Mujib (Jilid 2), Kitab Kurban & Aqiqah, Pasal Hukum Aqiqah Anak Baru Lahir, Halaman 264-267",
+    "verification_status": "curated-verified-pending-role1"
+  },
+  {
+    "doc_id": "FQ2-020",
+    "source_type": "Kitab Fikih",
+    "mazhab": "Syafi'i",
+    "book_or_authority": "Fathul Qorib Al-Mujib (Jilid 2) / Matan al-Ghayah wat Taqrib (Syaikh Ibn Qasim al-Ghazzi w. 918 H)",
+    "section_or_clause": "Kitab Sumpah & Nadzar, Pasal Sumpah, Kaffarah Sumpah, dan Nadzar, Halaman 270-280",
+    "title": "Ketentuan Sah Sumpah, Kaffarah Pelanggaran Sumpah, dan Kewajiban Menunaikan Nadzar",
+    "matan_ar": "ولا ينعقد اليمين إلا بالله تعالى أو باسم من أسمائه أو صفة من صفات ذاته، وكفارة اليمين إطعام عشرة مساكين أو كسوتهم أو تحرير رقبة فإن لم يجد فصيام ثلاثة أيام. والنذر يلزم في المجازاة على مباح وطاعة.",
+    "content_id": "Menurut kitab Fathul Qorib (Jilid 2, Halaman 270-280), sumpah hanya sah jika menggunakan nama Allah atau sifat Dzat-Nya, dan sumpah yang terucap tanpa sengaja (laghw) tidak terkena kaffarah. Jika seseorang melanggar sumpah yang disengaja, ia wajib membayar kaffarah memilih satu dari tiga hal: memberi makan sepuluh orang miskin (masing-masing 1 mud makanan pokok), memberi pakaian sepuluh orang miskin, atau memerdekakan budak; bila tidak mampu barulah berpuasa tiga hari. Adapun nadzar hukumnya wajib dipenuhi apabila menadzarkan ibadah atau ketaatan kepada Allah, sedangkan nadzar dalam kemaksiatan tidak sah dilakukan.",
+    "arabic_keywords": [
+      "الأيمان",
+      "كفارة اليمين",
+      "النذر"
+    ],
+    "primary_dalil": "QS. Al-Ma'idah: 89 tentang kaffarah sumpah dan Hadis Nabi SAW tentang kewajiban menunaikan nadzar ketaatan (HR. al-Bukhari)",
+    "sanad_chain": "Syaikh Ibn Qasim al-Ghazzi (w. 918 H, Fathul Qorib Al-Mujib) & Imam Abu Syuja' (w. 593 H) <- Ulama Syafi'iyah <- Imam an-Nawawi <- Imam al-Muzani <- Imam asy-Syafi'i (w. 204 H) <- Imam Malik & Muslim bin Khalid az-Zanji <- Sahabat RA <- Rasulullah SAW",
+    "source_repository": "Kitab Terjemah Fathul Qorib (Fiqih Fathul Qorib - 2.pdf, Halaman 270-280) & Maktabah Syamilah (shamela.ws)",
+    "source_reference": "Fathul Qorib Al-Mujib (Jilid 2), Kitab Sumpah & Nadzar, Pasal Sumpah, Kaffarah Sumpah, dan Nadzar, Halaman 270-280",
+    "verification_status": "curated-verified-pending-role1"
+  },
+  {
+    "doc_id": "FQ2-021",
+    "source_type": "Kitab Fikih",
+    "mazhab": "Syafi'i",
+    "book_or_authority": "Fathul Qorib Al-Mujib (Jilid 2) / Matan al-Ghayah wat Taqrib (Syaikh Ibn Qasim al-Ghazzi w. 918 H)",
+    "section_or_clause": "Kitab Peradilan & Kesaksian, Pasal Syarat Hakim dan Saksi Adil, Halaman 280-306",
+    "title": "Tugas Hakim, Syarat Lima Orang Menjadi Saksi Adil, dan Pembuktian Hak",
+    "matan_ar": "ولا تقبل الشهادة إلا ممن اجتمعت فيه خمس خصال: الإسلام والبلوغ والعقل والحرية والعدالة.",
+    "content_id": "Dalam kitab Fathul Qorib (Jilid 2, Halaman 280-306), peradilan wajib berlaku adil menyetarakan dua pihak yang bersengketa dalam tempat duduk dan perhatian, tidak boleh menerima hadiah dari pihak berperkara, serta memutus perkara berdasarkan alat bukti syar'i (pembuktian dibebankan kepada penggugat dan sumpah kepada tergugat yang mengingkari). Saksi hanya diterima apabila memenuhi lima syarat: Islam, baligh, berakal sehat, merdeka, dan adil (menjauhi dosa besar, tidak terus-menerus melakukan dosa kecil, menjaga muru'ah/kehormatan, serta bersih dari permusuhan pribadi maupun keberpihakan keluarga dekat).",
+    "arabic_keywords": [
+      "الأقضية",
+      "الشهادات",
+      "العدالة"
+    ],
+    "primary_dalil": "QS. An-Nisa: 58, QS. Al-Ma'idah: 8, dan Hadis 'Al-bayyinatu 'alal mudda'i wal yaminu 'ala man ankara' (HR. al-Baihaqi & at-Tirmidzi)",
+    "sanad_chain": "Syaikh Ibn Qasim al-Ghazzi (w. 918 H, Fathul Qorib Al-Mujib) & Imam Abu Syuja' (w. 593 H) <- Ulama Syafi'iyah <- Imam an-Nawawi <- Imam al-Muzani <- Imam asy-Syafi'i (w. 204 H) <- Imam Malik & Muslim bin Khalid az-Zanji <- Sahabat RA <- Rasulullah SAW",
+    "source_repository": "Kitab Terjemah Fathul Qorib (Fiqih Fathul Qorib - 2.pdf, Halaman 280-306) & Maktabah Syamilah (shamela.ws)",
+    "source_reference": "Fathul Qorib Al-Mujib (Jilid 2), Kitab Peradilan & Kesaksian, Pasal Syarat Hakim dan Saksi Adil, Halaman 280-306",
+    "verification_status": "curated-verified-pending-role1"
+  }
+]

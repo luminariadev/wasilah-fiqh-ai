@@ -56,12 +56,20 @@ FIQH_TOPIC_CUES = re.compile(
     r"\b(hukum(?:nya)?|fikih|fiqih|halal|haram|wajib|sunnah|makruh|mubah|batal|sah|rukun|syarat|"
     r"shalat|sholat|solat|wudhu|wudu|wudhuk|tayamum|tayammum|mandi|junub|najis|qashar|puasa|"
     r"zakat|fitrah|jual|beli|khiyar|riba|salam|qardh|qard|muathah|rahn|gadai|ijarah|sewa|"
-    r"syirkah|mudharabah|wakalah|hiwalah|ariyah|wadiah|asuransi|mazhab|syafii|hanafi|"
-    r"maliki|hanbali|fatwa|mui|dsn|fintech|online|olshop|kripto|cryptocurrency|talak|cerai|"
-    r"rujuk|waris|faraid|nikah|kurban|qurban|rokok|merokok|operasi\s+plastik|tindik|tato|"
-    r"musik|maulid|tahlil|aqiqah|khitan|poligami|wasiat|wakaf|hibah|sedekah|infak|infaq|"
-    r"haji|umrah|vaksin|transplantasi|donor|diyat|jinayat|haid|nifas|istinja|aurat|"
-    r"jenazah|jumat|khutbah|basmalah)\b",
+    r"syirkah|mudharabah|wakalah|hiwalah|ariyah|wadiah|asuransi|mazhab|syafii|safinah|safinatun|"
+    r"kasyifatus|fathul|qorib|qarib|fatwa|mui|dsn|fintech|online|olshop|kripto|cryptocurrency|"
+    r"talak|cerai|rujuk|waris|faraid|nikah|kurban|qurban|aqiqah|akikah|rokok|merokok|"
+    r"operasi\s+plastik|tindik|tato|musik|maulid|tahlil|khitan|poligami|wasiat|wakaf|hibah|"
+    r"sedekah|infak|infaq|haji|umrah|vaksin|meningitis|transplantasi|donor|diyat|jinayat|"
+    r"haid|nifas|istinja|aurat|jenazah|jumat|khutbah|basmalah|khuf|muzah|siwak|itikaf|"
+    r"gerhana|istisqa|aborsi|kloning|vasektomi|tubektomi|natal|narkotika|pornografi|bunga|"
+    r"korupsi|risywah|luwak|daur\s+ulang)\b",
+    re.IGNORECASE,
+)
+
+UNSUPPORTED_MAZHAB_RE = re.compile(
+    r"\b(?:mazhab|madzhab|madhab|fikih)\s+(hanafi|maliki|hanbali|hambali)\b"
+    r"|\b(hanafi|maliki|hanbali|hambali)\b",
     re.IGNORECASE,
 )
 
@@ -73,8 +81,8 @@ def _build_conversational_reply(query: str) -> Optional[str]:
     lower = cleaned.lower()
     if any(w in lower for w in ("terima kasih", "makasih", "syukron")):
         return (
-            "Sama-sama. Jika Anda ingin menelusuri rujukan fikih lainnya dari kitab Mazhab Syafi'i, "
-            "perbandingan empat mazhab, atau fatwa DSN-MUI, silakan ketikkan pertanyaan Anda kapan saja."
+            "Sama-sama. Jika Anda ingin menelusuri rujukan fikih lainnya dari kitab Mazhab Syafi'i "
+            "atau fatwa MUI dan DSN-MUI, silakan ketikkan pertanyaan Anda kapan saja."
         )
     greeting_prefix = (
         "Wa'alaikumussalam warahmatullahi wabarakatuh. Saya"
@@ -89,12 +97,12 @@ def _build_conversational_reply(query: str) -> Optional[str]:
     )
     return (
         f"{greeting_prefix} **WasilahFiqh**, asisten pencarian rujukan "
-        "fikih terbimbing yang bersumber dari kitab Mazhab Syafi'i bersanad (seperti *Safinatun Najah*, "
-        "*Matan Abu Syuja' / Fathul Qarib*, dan *Minhajut Thalibin*), perbandingan empat mazhab, serta "
-        "fatwa MUI dan DSN-MUI.\n\n"
-        "Anda dapat menanyakan seputar thaharah (air, wudhu, tayamum, mandi wajib, najis, haid), shalat "
-        "(syarat sah, rukun, qashar, berjamaah, Jumat, jenazah), puasa, zakat, transaksi muamalah "
-        "(jual beli, khiyar, riba, rahn, ijarah, mudharabah), maupun fatwa ekonomi digital syariah."
+        "fikih terbimbing yang berfokus pada kitab Mazhab Syafi'i bersanad (seperti *Matan Safinatun Najah*, "
+        "*Kasyifatus Saja*, *Fathul Qorib Al-Mujib Jilid 1 & 2*, dan *Minhajut Thalibin*) serta "
+        "himpunan resmi **Fatwa MUI** dan **DSN-MUI**.\n\n"
+        "Anda dapat menanyakan seputar thaharah (macam air, air daur ulang, wudhu, tayamum, mandi, khuf), shalat "
+        "(rukun, syarat sah, qashar, berjamaah, Jumat, jenazah), puasa, zakat, haji, kurban, aqiqah, pernikahan, "
+        "muamalah, hingga fatwa MUI kontemporer."
         f"{extra_salam_hint}"
     )
 
@@ -103,11 +111,11 @@ def _build_clarification_reply(query: str) -> str:
     cleaned = query.strip()
     return (
         f"Permintaan Anda (**{cleaned}**) masih terlalu umum sehingga bisa merujuk ke banyak bab sekaligus.\n\n"
-        "Agar rujukan kitab dan sanadnya tepat sasaran, silakan sebutkan topik spesifik yang ingin ditelusuri, misalnya:\n"
-        "1. **Thaharah & Shalat:** `rukun wudhu`, `syarat sah shalat`, `tayamum`, `mandi wajib`, atau `sholat qashar`.\n"
-        "2. **Puasa, Zakat & Jenazah:** `syarat puasa`, `zakat fitrah`, `zakat profesi`, atau `rukun shalat jenazah`.\n"
-        "3. **Muamalah & Fatwa Ekonomi:** `jual beli khiyar`, `hukum riba`, `gadai / rahn`, `akad salam`, `fintech`, atau `kripto`.\n"
-        "4. **Komparasi Mazhab:** `4 mazhab qunut`, `4 mazhab basmalah`, atau `sentuhan kulit hanafi`."
+        "Agar rujukan kitab dan fatwanya tepat sasaran, silakan sebutkan topik spesifik yang ingin ditelusuri, misalnya:\n"
+        "1. **Thaharah & Shalat:** `hukum air daur ulang`, `rukun wudhu`, `rukun shalat`, `syarat sah shalat`, atau `tayamum`.\n"
+        "2. **Puasa, Zakat, Haji & Kurban:** `syarat puasa`, `zakat fitrah`, `syarat wajib haji`, `kurban`, atau `aqiqah`.\n"
+        "3. **Muamalah & Pernikahan:** `jual beli khiyar`, `gadai / rahn`, `akad salam`, `syarat wali nikah`, atau `waris faraid`.\n"
+        "4. **Fatwa MUI Kontemporer:** `vaksin meningitis`, `transplantasi organ`, `donor asi`, `fintech syariah`, atau `uang elektronik`."
     )
 
 
@@ -115,7 +123,16 @@ def _build_friendly_abstention_message(
     query: str,
     wasilah_check: WasilahCheckResult,
     ticket_id: str,
+    unsupported_mazhab: Optional[str] = None,
 ) -> str:
+    if unsupported_mazhab:
+        return (
+            f"Mohon maaf, cakupan korpus WasilahFiqh saat ini difokuskan khusus pada **kitab Mazhab Syafi'i** "
+            "(*Safinatun Najah*, *Kasyifatus Saja*, *Fathul Qorib*, *Minhajut Thalibin*) serta **Fatwa MUI / DSN-MUI**. "
+            f"Rujukan khusus **Mazhab {unsupported_mazhab}** sedang dinonaktifkan sementara agar jawaban tidak tercampur lintas mazhab.\n\n"
+            f"Pertanyaan Anda tetap dicatat untuk tinjauan pakar (**HITL**) dengan nomor tiket **{ticket_id}**."
+        )
+
     has_fiqh_cue = (
         bool(FIQH_TOPIC_CUES.search(query))
         or bool(FIQH_TOPIC_CUES.search(normalize_fiqh_text(query)))
@@ -124,21 +141,21 @@ def _build_friendly_abstention_message(
     if has_fiqh_cue:
         return (
             "Mohon maaf, saya menerapkan prinsip kehati-hatian (*Tawaqquf*, QS. Al-Isra: 36) karena topik "
-            "tersebut belum tersedia di dalam korpus kitab dan fatwa yang sudah terverifikasi sanadnya di "
-            "sistem kami saat ini, atau menyangkut persoalan *istifta* yang memerlukan pertimbangan langsung ulama.\n\n"
+            "tersebut belum tersedia di dalam korpus kitab Mazhab Syafi'i maupun Fatwa MUI yang terverifikasi "
+            "di sistem kami saat ini, atau menyangkut persoalan *istifta* yang memerlukan pertimbangan langsung ulama.\n\n"
             f"Agar tidak berspekulasi dalam urusan hukum agama, pertanyaan Anda telah diteruskan ke antrean "
             f"peninjauan pakar (*Human-in-the-Loop*) dengan nomor tiket **{ticket_id}**."
         )
 
     return (
-        "Sepertinya pertanyaan ini berada di luar cakupan kajian fikih Islam dan fatwa ekonomi syariah "
+        "Sepertinya pertanyaan ini berada di luar cakupan kajian fikih Islam dan fatwa MUI "
         "yang menjadi spesialisasi saya, atau berupa teks yang belum dapat dikenali sebagai pertanyaan fikih.\n\n"
         "Sebagai **WasilahFiqh**, saya difokuskan untuk menelusuri rujukan bersanad dari kitab Mazhab Syafi'i "
-        "(*Safinatun Najah*, *Matan Abu Syuja' / Fathul Qarib*, *Minhajut Thalibin*), perbandingan empat mazhab, "
-        "serta fatwa DSN-MUI dan MUI. Anda dapat mencoba menanyakan hal seperti:\n"
-        "1. Syarat sah shalat, pembatal wudhu, tayamum, mandi wajib, najis, atau shalat qashar.\n"
-        "2. Ketentuan jual beli, khiyar, larangan riba, akad salam, atau utang piutang (qardh).\n"
-        "3. Perbandingan pendapat empat mazhab atau fatwa DSN-MUI tentang uang elektronik dan fintech syariah.\n\n"
+        "(*Safinatun Najah*, *Kasyifatus Saja*, *Fathul Qorib*, *Minhajut Thalibin*) serta **Fatwa MUI** dan **DSN-MUI**. "
+        "Anda dapat mencoba menanyakan hal seperti:\n"
+        "1. Hukum air bersuci & air daur ulang, rukun shalat, pembatal wudhu, tayamum, atau shalat qashar.\n"
+        "2. Ketentuan kurban, aqiqah, zakat, puasa, haji, pernikahan, maupun jual beli (khiyar, riba, salam).\n"
+        "3. Fatwa resmi MUI tentang vaksinasi, transplantasi organ, donor ASI, fintech syariah, atau kripto.\n\n"
         f"Permintaan ini tetap tercatat pada log tinjauan sistem dengan kode **{ticket_id}**."
     )
 
@@ -286,6 +303,65 @@ def create_app(
                 ),
             )
 
+        unsup_match = UNSUPPORTED_MAZHAB_RE.search(payload.query) or UNSUPPORTED_MAZHAB_RE.search(
+            payload.mazhab_filter
+        )
+        if unsup_match:
+            unsup_name = (unsup_match.group(1) or unsup_match.group(2) or "selain Syafi'i").capitalize()
+            ticket = hitl_store.create_ticket(
+                request_id=request_id,
+                query=payload.query,
+                mazhab_filter=payload.mazhab_filter,
+                reasons=["unsupported_mazhab_scope"],
+                priority="normal",
+                confidence_score=0.0,
+                draft_answer=None,
+                cited_doc_ids=[],
+            )
+            msg = _build_friendly_abstention_message(
+                payload.query,
+                wasilah_check,
+                ticket["ticket_id"],
+                unsupported_mazhab=unsup_name,
+            )
+            hitl_store.log_audit(
+                request_id=request_id,
+                query=payload.query,
+                status="abstained_escalated",
+                retrieval_mode=payload.mode,
+                generation_mode="none",
+                mazhab_filter=payload.mazhab_filter,
+                confidence_score=0.0,
+                cited_doc_ids=[],
+                hitl_escalated=True,
+                hitl_ticket_id=ticket["ticket_id"],
+                answer_text=msg,
+                normalized_tokens=analyzed_tokens,
+                effective_mazhab_filter=payload.mazhab_filter,
+            )
+            return AskResponse(
+                request_id=request_id,
+                status="abstained_escalated",
+                query=payload.query,
+                answer=msg,
+                wasilah_disclaimer=wasilah_check.disclaimer,
+                mazhab_detected=[],
+                is_multi_mazhab=False,
+                generation_mode="none",
+                retrieval_mode=payload.mode,
+                confidence_score=0.0,
+                citations=[],
+                ethics_audit=EthicsAuditSummary(
+                    abstained=True,
+                    citations_verified=True,
+                    mazhab_attribution_ok=True,
+                    sensitive_istifta=wasilah_check.sensitive_istifta,
+                    hitl_escalated=True,
+                    hitl_ticket_id=ticket["ticket_id"],
+                    hitl_reasons=["unsupported_mazhab_scope"],
+                ),
+            )
+
         effective_filter = payload.mazhab_filter
         effective_top_k = payload.top_k
         fallback_notice: Optional[str] = None
@@ -293,16 +369,17 @@ def create_app(
         if explicit_mazhab and explicit_mazhab.lower() != payload.mazhab_filter.strip().lower():
             effective_filter = explicit_mazhab
             if effective_filter == "Semua":
-                effective_top_k = max(payload.top_k, 4)
-            filter_label = (
-                "Seluruh Mazhab (4 Mazhab)"
-                if effective_filter == "Semua"
-                else f"Mazhab {effective_filter}"
-            )
-            fallback_notice = (
-                f"Catatan fokus pencarian: Pertanyaan Anda menyebut **{filter_label}**, "
-                f"sehingga sistem otomatis menyesuaikan fokus rujukan dari pilihan filter **{payload.mazhab_filter}**."
-            )
+                effective_top_k = max(payload.top_k, 3)
+            if payload.mazhab_filter.strip().lower() not in ("semua", "all", ""):
+                filter_label = (
+                    "Kitab Mazhab Syafi'i & Fatwa MUI"
+                    if effective_filter == "Semua"
+                    else ("Fatwa MUI" if "mui" in effective_filter.lower() else f"Mazhab {effective_filter}")
+                )
+                fallback_notice = (
+                    f"Catatan fokus pencarian: Pertanyaan Anda menyebut **{filter_label}**, "
+                    f"sehingga sistem otomatis menyesuaikan fokus rujukan dari pilihan filter **{payload.mazhab_filter}**."
+                )
 
         chunks = retriever.retrieve(
             query=payload.query,
@@ -341,10 +418,12 @@ def create_app(
                 chunks = fallback_chunks
                 abstention = abstention_gate.evaluate(chunks)
                 matched_mazhabs = list(dict.fromkeys(c.mazhab for c in chunks))
-                if matched_mazhabs == ["Lintas Mazhab / MUI"]:
+                if matched_mazhabs == ["Fatwa MUI"] or matched_mazhabs == ["Lintas Mazhab / MUI"]:
                     matched_label = "**Fatwa MUI dan DSN-MUI**"
+                elif matched_mazhabs == ["Syafi'i"]:
+                    matched_label = "**Kitab Mazhab Syafi'i**"
                 else:
-                    matched_label = f"**Mazhab {', '.join(matched_mazhabs)}**"
+                    matched_label = "**Kitab Mazhab Syafi'i & Fatwa MUI**"
                 fallback_notice = (
                     f"Catatan fokus pencarian: Topik ini lebih sesuai pada kategori "
                     f"{matched_label} dibandingkan filter **{effective_filter}**, "

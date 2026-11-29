@@ -5,7 +5,7 @@ export default function manifest(): MetadataRoute.Manifest {
     name: "WasilahFiqh | Asisten Fikih Bersanad",
     short_name: "WasilahFiqh",
     description:
-      "Asisten pencarian rujukan fikih bersanad berbasis kitab Mazhab Syafi'i, komparasi empat mazhab, dan fatwa DSN-MUI.",
+      "Asisten pencarian rujukan fikih bersanad berbasis kitab Mazhab Syafi'i (Safinatun Najah, Kasyifatus Saja, Fathul Qorib) dan Fatwa MUI / DSN-MUI.",
     start_url: "/",
     scope: "/",
     display: "standalone",

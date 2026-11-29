@@ -51,12 +51,21 @@ interface WasilahContextValue {
 
 const WasilahContext = createContext<WasilahContextValue | null>(null);
 
+const ALLOWED_MAZHAB_FILTERS = new Set(["Semua", "Syafi'i", "Fatwa MUI"]);
+
+export function normalizeMazhabFilter(mazhab?: string | null): string {
+  const val = (mazhab || "").trim();
+  if (val === "Lintas Mazhab / MUI") return "Fatwa MUI";
+  if (ALLOWED_MAZHAB_FILTERS.has(val)) return val;
+  return "Semua";
+}
+
 /**
  * Shared client workspace state persisted across Next.js App Router transitions
  * plus privacy-first localStorage chat history.
  */
 export function WasilahProvider({ children }: { children: React.ReactNode }) {
-  const [mazhabFilter, setMazhabFilterState] = useState("Syafi'i");
+  const [mazhabFilter, setMazhabFilterState] = useState("Semua");
   const [mode, setMode] = useState<RetrievalMode>("hybrid");
   const [topK, setTopK] = useState(3);
   const [chatResetTick, setChatResetTick] = useState(0);
@@ -78,7 +87,10 @@ export function WasilahProvider({ children }: { children: React.ReactNode }) {
 
   // Hydrate saved local chat sessions once on client mount (avoids SSR mismatch)
   useEffect(() => {
-    const stored = loadSavedSessions();
+    const stored = loadSavedSessions().map((s) => ({
+      ...s,
+      mazhabFilter: normalizeMazhabFilter(s.mazhabFilter),
+    }));
     setSessions(stored);
     setHistoryHydrated(true);
   }, []);
@@ -110,10 +122,13 @@ export function WasilahProvider({ children }: { children: React.ReactNode }) {
   }, [turns, activeSessionId, historyHydrated]);
 
   const setMazhabFilter = useCallback((mazhab: string) => {
-    mazhabRef.current = mazhab;
-    setMazhabFilterState(mazhab);
-    if (mazhab === "Semua") {
+    const normalized = normalizeMazhabFilter(mazhab);
+    mazhabRef.current = normalized;
+    setMazhabFilterState(normalized);
+    if (normalized === "Semua") {
       setTopK((prev) => Math.max(prev, 4));
+    } else {
+      setTopK(3);
     }
   }, []);
 

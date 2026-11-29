@@ -14,7 +14,7 @@ Memeriksa kesiapan layanan backend, jumlah dokumen korpus termuat, penyedia sint
 {
   "status": "ok",
   "service": "wasilah-fiqh-ai",
-  "corpus_documents": 84,
+  "corpus_documents": 296,
   "llm_provider": "grounded_extractive",
   "ethics_core": "active"
 }
@@ -23,22 +23,19 @@ Memeriksa kesiapan layanan backend, jumlah dokumen korpus termuat, penyedia sint
 ---
 
 ## 2. `GET /corpus/stats`
-Mengembalikan ringkasan distribusi korpus terkurasi berdasarkan Mazhab dan status verifikasi.
+Mengembalikan ringkasan distribusi korpus terkurasi berdasarkan sumber rujukan dan status verifikasi.
 
 **Response `200 OK`:**
 ```json
 {
-  "total_documents": 84,
+  "total_documents": 296,
   "corpus_source": "curated",
   "by_mazhab": {
-    "Syafi'i": 58,
-    "Hanafi": 5,
-    "Maliki": 5,
-    "Hanbali": 5,
-    "Lintas Mazhab / MUI": 11
+    "Syafi'i": 91,
+    "Fatwa MUI": 205
   },
   "by_verification_status": {
-    "curated-verified-pending-role1": 84
+    "curated-verified-pending-role1": 296
   }
 }
 ```
@@ -46,7 +43,7 @@ Mengembalikan ringkasan distribusi korpus terkurasi berdasarkan Mazhab dan statu
 ---
 
 ## 3. `GET /corpus/list`
-Mengembalikan seluruh daftar dokumen korpus (84 fasal & fatwa) untuk halaman direktori `/pustaka` dan tautan cepat rujukan.
+Mengembalikan seluruh daftar dokumen korpus (296 rujukan Syafi'i & Fatwa MUI) untuk halaman direktori `/pustaka` dan tautan cepat rujukan `/pustaka?doc=<DOC_ID>`.
 
 **Response `200 OK` (array JSON):**
 Setiap elemen memuat `doc_id`, `mazhab`, `source_type`, `book_or_authority`, `section_or_clause`, `title`, `matan_ar`, `primary_dalil`, `sanad_chain`, `source_repository`, dan `verification_status`.
@@ -66,13 +63,13 @@ Menjalankan pipeline lengkap: Wasilah Guardrail -> Greeting / Clarification Rout
 }
 ```
 * `query` (`string`, wajib, panjang `2..1000` karakter)
-* `mazhab_filter` (`string`, opsional, default `"Syafi'i"`): `"Syafi'i"`, `"Hanafi"`, `"Maliki"`, `"Hanbali"`, `"Lintas Mazhab / MUI"`, atau `"Semua"`.
+* `mazhab_filter` (`string`, opsional, default `"Semua"`): `"Semua"` (Syafi'i & Fatwa MUI), `"Syafi'i"`, atau `"Fatwa MUI"` (alias `"Lintas Mazhab / MUI"` juga didukung). Permintaan atau filter khusus `Hanafi` / `Maliki` / `Hanbali` ditahan (*Tawaqquf*) dengan alasan `unsupported_mazhab_scope`.
 * `mode` (`string`, opsional, default `"hybrid"`): `"hybrid"`, `"bm25"`, atau `"dense"`.
 * `top_k` (`integer`, opsional, default `3`, rentang `1..10`).
 
 ### Variasi Status Response `200 OK`
-1. **`status: "grounded"`:** Rujukan ditemukan di atas ambang *abstention* (`0.25`) dan lolos verifikasi sitasi serta pemisahan mazhab. Menyertakan daftar `citations` lengkap (`matan_ar`, `primary_dalil`, `sanad_chain`, `relevance_score`). Jika pertanyaan menyentuh *istifta* sensitif (misal talak/waris), `ethics_audit.hitl_escalated` bernilai `true`.
-2. **`status: "abstained_escalated"`:** Terjadi saat pertanyaan berada di luar korpus (misal `syarat sah nikah` atau topik OOD) sehingga skor `< 0.25` atau verifikasi sitasi ditahan (*Tawaqquf*, QS. Al-Isra: 36). Otomatis membuat tiket HITL (`hitl_ticket_id`) dan mengosongkan `citations`.
+1. **`status: "grounded"`:** Rujukan ditemukan di atas ambang *abstention* (`0.25`) dan lolos verifikasi sitasi serta pemisahan sumber (Kitab Syafi'i dan/atau Fatwa MUI) dalam format 2 bagian (`1. Jawaban`, `2. Sumber Referensi` lengkap `/pustaka?doc=`, & `Catatan WasilahFiqh`). Jika pertanyaan menyentuh *istifta* sensitif (misal talak/waris), `ethics_audit.hitl_escalated` bernilai `true`.
+2. **`status: "abstained_escalated"`:** Terjadi saat pertanyaan berada di luar korpus atau meminta mazhab non-aktif (skor `< 0.25` atau `unsupported_mazhab_scope`, merujuk prinsip *Tawaqquf* QS. Al-Isra: 36). Otomatis membuat tiket HITL (`hitl_ticket_id`) dan mengosongkan `citations`.
 3. **`status: "conversational"`:**
    * `generation_mode: "conversational_router"` untuk sapaan/ucapan terima kasih (`assalamualaikum`, `halo`, `makasih`, `salam`).
    * `generation_mode: "clarification_router"` untuk kueri fikih yang terlalu umum tanpa subjek spesifik (misal hanya mengetik `"syarat sah"` atau `"rukun"`).

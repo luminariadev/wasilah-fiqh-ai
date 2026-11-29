@@ -19,17 +19,18 @@ def test_health_and_corpus_stats(tmp_path: Path) -> None:
     health = client.get("/health")
     assert health.status_code == 200
     assert health.json()["status"] == "ok"
-    assert health.json()["corpus_documents"] == 84
+    assert health.json()["corpus_documents"] == 296
 
     stats = client.get("/corpus/stats")
     assert stats.status_code == 200
     assert stats.json()["corpus_source"] == "curated"
-    assert stats.json()["by_mazhab"]["Syafi'i"] == 58
+    assert stats.json()["by_mazhab"]["Syafi'i"] == 91
+    assert stats.json()["by_mazhab"]["Fatwa MUI"] == 205
 
     corpus_list = client.get("/corpus/list")
     assert corpus_list.status_code == 200
     corpus_data = corpus_list.json()
-    assert len(corpus_data) == 84
+    assert len(corpus_data) == 296
     assert len(corpus_data[0]["matan_ar"].strip()) > 0
 
 
@@ -100,12 +101,12 @@ def test_ask_syafii_grounded_and_fetch_citation(tmp_path: Path) -> None:
     assert cit_resp.json()["doc_id"] == first_doc_id
 
 
-def test_ask_four_mazhabs_comparative_attribution(tmp_path: Path) -> None:
+def test_ask_dual_source_syafii_and_fatwa_mui_synthesis(tmp_path: Path) -> None:
     client = _make_client(tmp_path)
     resp = client.post(
         "/ask",
         json={
-            "query": "Bagaimana hukum bersentuhan kulit laki-laki dan perempuan non-mahram?",
+            "query": "Bagaimana hukum air untuk bersuci dan air daur ulang untuk berwudhu menurut Fathul Qorib dan Fatwa MUI?",
             "mazhab_filter": "Semua",
             "mode": "hybrid",
             "top_k": 4,
@@ -115,8 +116,33 @@ def test_ask_four_mazhabs_comparative_attribution(tmp_path: Path) -> None:
     body = resp.json()
     assert body["status"] == "grounded"
     assert body["is_multi_mazhab"] is True
-    assert set(body["mazhab_detected"]) == {"Syafi'i", "Hanafi", "Maliki", "Hanbali"}
+    assert {"Syafi'i", "Fatwa MUI"}.issubset(set(body["mazhab_detected"]))
     assert body["ethics_audit"]["mazhab_attribution_ok"] is True
+    assert "**1. Jawaban**" in body["answer"]
+    assert "**2. Sumber Referensi**" in body["answer"]
+    assert "Sejalan dengan kaidah tersebut, menurut **Fatwa MUI**" in body["answer"]
+    assert "/pustaka?doc=MUI-02-2010" in body["answer"]
+    assert "Catatan WasilahFiqh:" in body["answer"]
+
+
+def test_unsupported_mazhab_scope_abstains_cleanly(tmp_path: Path) -> None:
+    client = _make_client(tmp_path)
+    resp = client.post(
+        "/ask",
+        json={
+            "query": "Apa hukum menyentuh kulit non-mahram menurut mazhab Hanafi?",
+            "mazhab_filter": "Semua",
+            "mode": "hybrid",
+            "top_k": 3,
+        },
+    )
+    assert resp.status_code == 200
+    body = resp.json()
+    assert body["status"] == "abstained_escalated"
+    assert body["ethics_audit"]["abstained"] is True
+    assert body["ethics_audit"]["hitl_escalated"] is True
+    assert "unsupported_mazhab_scope" in body["ethics_audit"]["hitl_reasons"]
+    assert "Mazhab Hanafi" in body["answer"]
 
 
 def test_out_of_domain_abstains_escalates_and_reviews_hitl(tmp_path: Path) -> None:

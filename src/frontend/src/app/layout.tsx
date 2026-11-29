@@ -18,7 +18,7 @@ export const metadata: Metadata = {
     template: "%s | WasilahFiqh",
   },
   description:
-    "Asisten pencarian rujukan fikih bersanad berbasis kitab Mazhab Syafi'i, komparasi empat mazhab, fatwa MUI, dan Ethics-in-Code.",
+    "Asisten pencarian rujukan fikih bersanad berbasis kitab Mazhab Syafi'i (Safinatun Najah, Kasyifatus Saja, Fathul Qorib), Fatwa MUI, dan Ethics-in-Code.",
   manifest: "/manifest.webmanifest",
   appleWebApp: {
     capable: true,

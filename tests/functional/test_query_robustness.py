@@ -26,7 +26,7 @@ def test_core_subject_grounding_prevents_mui_false_match(retriever: HybridRetrie
         query="syarat sah wudhu",
         top_k=3,
         mode="hybrid",
-        mazhab_filter="Lintas Mazhab / MUI",
+        mazhab_filter="Fatwa MUI",
     )
     assert len(res) >= 1
     assert res[0].relevance_score < 0.25
@@ -90,7 +90,7 @@ def test_cross_filter_fallback_wudhu_and_syarat_wudhu_from_mui(tmp_path: Path) -
         "/ask",
         json={
             "query": "syarat sah wudhu",
-            "mazhab_filter": "Lintas Mazhab / MUI",
+            "mazhab_filter": "Fatwa MUI",
             "mode": "hybrid",
             "top_k": 3,
         },
@@ -124,13 +124,18 @@ def test_ood_subject_mismatch_abstains_and_short_greetings_succeed(tmp_path: Pat
     client = _make_client(tmp_path)
 
     # Subject-mismatched OOD fiqih query must abstain (never match shalat/jual beli)
-    nikah_resp = client.post(
+    iss_resp = client.post(
         "/ask",
-        json={"query": "syarat sah nikah", "mazhab_filter": "Syafi'i", "mode": "hybrid", "top_k": 3},
+        json={
+            "query": "Apa hukum shalat di stasiun luar angkasa ISS saat mengorbit bumi?",
+            "mazhab_filter": "Syafi'i",
+            "mode": "hybrid",
+            "top_k": 3,
+        },
     )
-    assert nikah_resp.status_code == 200
-    assert nikah_resp.json()["status"] == "abstained_escalated"
-    assert nikah_resp.json()["citations"] == []
+    assert iss_resp.status_code == 200
+    assert iss_resp.json()["status"] == "abstained_escalated"
+    assert iss_resp.json()["citations"] == []
 
     # 2-char greeting and informal check stay conversational without creating HITL tickets
     for greeting in ("hi", "tes"):
@@ -170,13 +175,35 @@ def test_rukun_shalat_does_not_return_jenazah_and_uses_structured_format(tmp_pat
     ).json()
     assert jenazah["citations"][0]["doc_id"] == "SAF-032"
 
-    # Out-of-corpus fiqih queries (Qurban, merokok) get fiqih Tawaqquf wording (not 'di luar cakupan')
-    for fiqh_ood_q, mazhab in (("Qurban", "Syafi'i"), ("Hallo hukumnya merokok gimana", "Hanbali")):
-        r_ood = client.post(
-            "/ask",
-            json={"query": fiqh_ood_q, "mazhab_filter": mazhab, "mode": "hybrid", "top_k": 3},
-        )
-        assert r_ood.status_code == 200
-        b_ood = r_ood.json()
-        assert b_ood["status"] == "abstained_escalated"
-        assert "belum tersedia di dalam korpus" in b_ood["answer"]
+    # Qurban is now covered in-domain by Fathul Qorib Jilid 2 (FQ2-018) and Fatwa MUI
+    r_qurban = client.post(
+        "/ask",
+        json={"query": "Qurban", "mazhab_filter": "Syafi'i", "mode": "hybrid", "top_k": 3},
+    )
+    assert r_qurban.status_code == 200
+    assert r_qurban.json()["status"] == "grounded"
+    assert r_qurban.json()["citations"][0]["doc_id"] == "FQ2-018"
+
+    # Out-of-scope mazhab filter (Hanbali) triggers polite Tawaqquf & HITL
+    r_hanbali = client.post(
+        "/ask",
+        json={"query": "Hallo hukumnya merokok gimana", "mazhab_filter": "Hanbali", "mode": "hybrid", "top_k": 3},
+    )
+    assert r_hanbali.status_code == 200
+    assert r_hanbali.json()["status"] == "abstained_escalated"
+    assert "unsupported_mazhab_scope" in r_hanbali.json()["ethics_audit"]["hitl_reasons"]
+
+    # Truly out-of-corpus modern fiqih query gets fiqih Tawaqquf wording
+    r_ood = client.post(
+        "/ask",
+        json={
+            "query": "Apa hukum shalat di stasiun luar angkasa ISS saat mengorbit bumi?",
+            "mazhab_filter": "Semua",
+            "mode": "hybrid",
+            "top_k": 3,
+        },
+    )
+    assert r_ood.status_code == 200
+    b_ood = r_ood.json()
+    assert b_ood["status"] == "abstained_escalated"
+    assert "belum tersedia di dalam korpus" in b_ood["answer"]

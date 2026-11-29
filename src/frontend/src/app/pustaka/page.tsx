@@ -5,14 +5,8 @@ import { BookOpen, GitBranch, Search } from "lucide-react";
 import { useWasilah } from "@/components/WasilahProvider";
 import { CorpusListItem, getCorpusList } from "@/lib/api";
 
-const MAZHAB_TABS = [
-  "Semua",
-  "Syafi'i",
-  "Hanafi",
-  "Maliki",
-  "Hanbali",
-  "Lintas Mazhab / MUI",
-];
+const MAZHAB_TABS = ["Semua", "Syafi'i", "Fatwa MUI"];
+const PAGE_BATCH_SIZE = 30;
 
 export default function PustakaPage() {
   const { mazhabFilter, setMazhabFilter } = useWasilah();
@@ -24,6 +18,11 @@ export default function PustakaPage() {
     MAZHAB_TABS.includes(mazhabFilter) ? mazhabFilter : "Semua"
   );
   const [focusedDocId, setFocusedDocId] = useState<string | null>(null);
+  const [visibleCount, setVisibleCount] = useState<number>(PAGE_BATCH_SIZE);
+
+  useEffect(() => {
+    setVisibleCount(PAGE_BATCH_SIZE);
+  }, [search, selectedMazhab]);
 
   useEffect(() => {
     if (typeof window === "undefined") return;
@@ -68,7 +67,7 @@ export default function PustakaPage() {
 
   const filtered = useMemo(() => {
     const q = search.trim().toLowerCase();
-    return items.filter((doc) => {
+    const matched = items.filter((doc) => {
       const matchMazhab = selectedMazhab === "Semua" || doc.mazhab === selectedMazhab;
       if (!matchMazhab) return false;
       if (!q) return true;
@@ -82,7 +81,18 @@ export default function PustakaPage() {
         doc.sanad_chain.toLowerCase().includes(q)
       );
     });
-  }, [items, selectedMazhab, search]);
+    if (focusedDocId) {
+      const targetId = focusedDocId.toLowerCase();
+      return [...matched].sort((a, b) => {
+        const aExact = a.doc_id.toLowerCase() === targetId ? 0 : 1;
+        const bExact = b.doc_id.toLowerCase() === targetId ? 0 : 1;
+        return aExact - bExact;
+      });
+    }
+    return matched;
+  }, [items, selectedMazhab, search, focusedDocId]);
+
+  const visibleDocs = filtered.slice(0, visibleCount);
 
   return (
     <div className="flex-1 overflow-y-auto custom-scroll px-4 sm:px-6 py-5">
@@ -151,7 +161,7 @@ export default function PustakaPage() {
                     : "glass-btn text-ink-700 hover:text-brand-600"
                 }`}
               >
-                {m}
+                {m === "Syafi'i" ? "Mazhab Syafi'i" : m}
               </button>
             ))}
           </div>
@@ -172,18 +182,30 @@ export default function PustakaPage() {
             Tidak ada dokumen yang cocok dengan pencarian atau filter mazhab saat ini.
           </div>
         ) : (
-          <div className="space-y-3 pb-4">
-            {filtered.map((doc) => (
+          <div className="space-y-3 pb-6">
+            <div className="flex items-center justify-between px-1 text-xs text-ink-500">
+              <span>
+                Menampilkan <strong>{visibleDocs.length}</strong> dari{" "}
+                <strong>{filtered.length}</strong> dokumen terkurasi
+              </span>
+            </div>
+            {visibleDocs.map((doc) => (
               <article
                 key={doc.doc_id}
-                className="glass-card rounded-[22px] p-4 sm:p-5 space-y-2.5"
+                className={`glass-card rounded-[22px] p-4 sm:p-5 space-y-2.5 ${
+                  focusedDocId && doc.doc_id.toLowerCase() === focusedDocId.toLowerCase()
+                    ? "ring-2 ring-brand-400"
+                    : ""
+                }`}
               >
                 <div className="flex flex-wrap items-center gap-2">
                   <span className="font-mono text-[11px] font-bold px-2.5 py-0.5 rounded-md bg-brand-50 text-brand-600 border border-brand-100">
                     {doc.doc_id}
                   </span>
                   <span className="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700">
-                    Mazhab {doc.mazhab}
+                    {doc.mazhab === "Fatwa MUI" || doc.mazhab.includes("MUI")
+                      ? doc.mazhab
+                      : `Mazhab ${doc.mazhab}`}
                   </span>
                   <span className="text-[11px] px-2.5 py-0.5 rounded-full bg-amber-50 text-amber-800">
                     {doc.source_type}
@@ -230,6 +252,17 @@ export default function PustakaPage() {
                 </div>
               </article>
             ))}
+            {visibleCount < filtered.length && (
+              <div className="pt-2 flex justify-center">
+                <button
+                  type="button"
+                  onClick={() => setVisibleCount((prev) => prev + PAGE_BATCH_SIZE)}
+                  className="glass-btn rounded-full px-5 py-2 text-xs font-bold text-brand-700 hover:text-brand-900 shadow-sm"
+                >
+                  Muat 30 Dokumen Lagi ({filtered.length - visibleDocs.length} tersisa)
+                </button>
+              </div>
+            )}
           </div>
         )}
       </div>

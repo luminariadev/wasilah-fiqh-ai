@@ -45,9 +45,20 @@ interface SuggestionCard {
 
 const SUGGESTIONS: SuggestionCard[] = [
   {
-    title: "Syarat Sah Shalat",
+    title: "Air & Air Daur Ulang",
+    subtitle: "Fathul Qorib Jilid 1 & Fatwa MUI No. 02/2010",
+    query:
+      "Bagaimana hukum air untuk bersuci dan air daur ulang untuk berwudhu menurut Fathul Qorib dan Fatwa MUI?",
+    mazhab: "Semua",
+    topK: 4,
+    iconBg: "bg-[#E8F3FE]",
+    iconColor: "text-[#3B82F6]",
+    category: "air",
+  },
+  {
+    title: "Rukun & Syarat Shalat",
     subtitle: "Telaah rukun, syarat shalat, & pembatal wudhu",
-    query: "Apa saja syarat sah shalat menurut kitab Safinatun Najah?",
+    query: "Apa saja rukun shalat dan syarat sah shalat menurut kitab Safinatun Najah?",
     mazhab: "Syafi'i",
     topK: 3,
     iconBg: "bg-[#EFEAFF]",
@@ -55,34 +66,26 @@ const SUGGESTIONS: SuggestionCard[] = [
     category: "ibadah",
   },
   {
-    title: "Komparasi 4 Mazhab",
-    subtitle: "Bandingkan Syafi'i, Hanafi, Maliki, & Hanbali",
-    query: "Bagaimana perbandingan 4 mazhab tentang bersentuhan kulit non-mahram?",
-    mazhab: "Semua",
-    topK: 4,
+    title: "Kurban & Aqiqah",
+    subtitle: "Fathul Qorib Jilid 2: usia hewan & ketentuannya",
+    query:
+      "Bagaimana hukum berkurban, syarat usia hewan kurban, dan ketentuan aqiqah menurut Fathul Qorib?",
+    mazhab: "Syafi'i",
+    topK: 3,
     iconBg: "bg-[#E6F9EE]",
     iconColor: "text-[#22C55E]",
     category: "mazhab",
   },
   {
-    title: "Muamalah & DSN-MUI",
-    subtitle: "Khiyar, larangan riba, & uang elektronik syariah",
-    query: "Bagaimana ketentuan akad uang elektronik syariah dan denda ta'zir fintech menurut Fatwa DSN-MUI?",
-    mazhab: "Lintas Mazhab / MUI",
+    title: "Fatwa MUI Kontemporer",
+    subtitle: "Muamalah, DSN-MUI, & 200+ fatwa resmi MUI",
+    query:
+      "Bagaimana ketentuan akad uang elektronik syariah dan denda ta'zir fintech menurut Fatwa DSN-MUI?",
+    mazhab: "Fatwa MUI",
     topK: 3,
     iconBg: "bg-[#FEF4E4]",
     iconColor: "text-[#F59E0B]",
     category: "muamalah",
-  },
-  {
-    title: "Hukum Air & Bersuci",
-    subtitle: "Empat kategori air suci, dua qullah, & thaharah",
-    query: "Bagaimana hukum air dan pembagian empat kategori air untuk bersuci dalam mazhab Syafi'i?",
-    mazhab: "Syafi'i",
-    topK: 3,
-    iconBg: "bg-[#E8F3FE]",
-    iconColor: "text-[#3B82F6]",
-    category: "air",
   },
 ];
 
@@ -125,7 +128,9 @@ function CitationDrawer({
                   {item.doc_id}
                 </span>
                 <span className="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700">
-                  Mazhab {item.mazhab}
+                  {item.mazhab === "Fatwa MUI" || item.mazhab.includes("MUI")
+                    ? item.mazhab
+                    : `Mazhab ${item.mazhab}`}
                 </span>
                 <span className="text-[11px] px-2 py-0.5 rounded-full bg-amber-50 text-amber-800">
                   {item.source_type}
@@ -504,14 +509,11 @@ export default function ChatPage() {
           <select
             value={mazhabFilter}
             onChange={(e) => setMazhabFilter(e.target.value)}
-            className="glass-btn rounded-full px-2.5 py-1.5 text-xs font-semibold text-ink-900 focus:outline-none max-w-[104px]"
+            className="glass-btn rounded-full px-2.5 py-1.5 text-xs font-semibold text-ink-900 focus:outline-none max-w-[120px]"
           >
+            <option value="Semua">Syafi&apos;i &amp; MUI</option>
             <option value="Syafi'i">Syafi&apos;i</option>
-            <option value="Semua">4 Mazhab</option>
-            <option value="Lintas Mazhab / MUI">Fatwa MUI</option>
-            <option value="Hanafi">Hanafi</option>
-            <option value="Maliki">Maliki</option>
-            <option value="Hanbali">Hanbali</option>
+            <option value="Fatwa MUI">Fatwa MUI</option>
           </select>
         </div>
       </header>
@@ -537,8 +539,8 @@ export default function ChatPage() {
                 Ada pertanyaan fikih apa hari ini?
               </h2>
               <p className="text-xs sm:text-[13.5px] text-ink-500 max-w-lg leading-relaxed">
-                Saya membantu menelusuri kitab Mazhab Syafi&apos;i bersanad, perbandingan empat mazhab,
-                dan fatwa DSN-MUI secara terstruktur tanpa mengarang hukum.
+                Saya membantu menelusuri kitab Mazhab Syafi&apos;i (Safinatun Najah, Kasyifatus Saja,
+                Fathul Qorib) dan Fatwa MUI / DSN-MUI secara terstruktur tanpa mengarang hukum.
               </p>
             </div>
 
@@ -789,9 +791,9 @@ export default function ChatPage() {
           <div className="flex flex-wrap items-center justify-between gap-2 px-3 py-1 text-[11px]">
             <div className="flex flex-wrap items-center gap-1.5">
               {[
-                { label: "Syafi'i (Utama)", val: "Syafi'i" },
-                { label: "4 Mazhab + MUI", val: "Semua" },
-                { label: "Fatwa MUI", val: "Lintas Mazhab / MUI" },
+                { label: "Syafi'i & MUI", val: "Semua" },
+                { label: "Kitab Syafi'i", val: "Syafi'i" },
+                { label: "Fatwa MUI", val: "Fatwa MUI" },
               ].map((opt) => (
                 <button
                   key={opt.val}
@@ -836,7 +838,7 @@ export default function ChatPage() {
               value={input}
               onChange={(e) => setInput(e.target.value)}
               onKeyDown={handleKeyDown}
-              placeholder="Tanyakan masalah fikih (mis. hukum air, syarat sah shalat, atau 4 mazhab)..."
+              placeholder="Tanyakan masalah fikih (mis. hukum air daur ulang, rukun shalat, atau fatwa MUI)..."
               className="flex-1 resize-none text-[13.5px] sm:text-sm text-ink-900 placeholder:text-ink-400 focus:outline-none bg-transparent max-h-24 leading-relaxed py-1"
             />
             <button

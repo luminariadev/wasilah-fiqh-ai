@@ -255,7 +255,7 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
                 htmlFor="sidebar-mazhab-select"
                 className="block text-[10.5px] font-bold uppercase tracking-wider text-ink-500"
               >
-                Fokus Rujukan Mazhab
+                Fokus Sumber Rujukan
               </label>
               <div className="relative">
                 <select
@@ -264,12 +264,9 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
                   onChange={(e) => setMazhabFilter(e.target.value)}
                   className="appearance-none w-full rounded-xl border border-brand-100/90 bg-white pl-3 pr-8 py-2 text-[12.5px] font-semibold text-ink-900 focus:outline-none focus:ring-2 focus:ring-brand-400 cursor-pointer"
                 >
-                  <option value="Syafi'i">Mazhab Syafi&apos;i (Utama)</option>
-                  <option value="Semua">Komparasi 4 Mazhab + MUI</option>
-                  <option value="Hanafi">Mazhab Hanafi</option>
-                  <option value="Maliki">Mazhab Maliki</option>
-                  <option value="Hanbali">Mazhab Hanbali</option>
-                  <option value="Lintas Mazhab / MUI">Fatwa MUI &amp; DSN-MUI</option>
+                  <option value="Semua">Syafi&apos;i &amp; Fatwa MUI</option>
+                  <option value="Syafi'i">Kitab Mazhab Syafi&apos;i</option>
+                  <option value="Fatwa MUI">Fatwa MUI &amp; DSN-MUI</option>
                 </select>
                 <ChevronDown className="w-4 h-4 text-ink-500 pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2" />
               </div>
@@ -315,7 +312,7 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
                   {offline
                     ? "Offline"
                     : health
-                    ? `${health.corpus_documents} Fasal`
+                    ? `${health.corpus_documents} Rujukan`
                     : "Memuat"}
                 </span>
               </div>

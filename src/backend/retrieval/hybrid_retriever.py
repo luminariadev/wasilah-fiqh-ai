@@ -1,4 +1,4 @@
-"""Hybrid retrieval engine combining BM25 and ChromaDB dense vector search."""
+"""Hybrid retrieval engine combining BM25 and ChromaDB / NumPy dense vector search."""
 
 from __future__ import annotations
 
@@ -44,10 +44,15 @@ FOUNDATIONAL_TITLE_MARKERS: Set[str] = {
 
 SHALAT_SUBTYPES: Set[str] = {
     "jenazah", "mayit", "jumat", "qashar", "jamak", "sahwi", "berjamaah",
+    "gerhana", "istisqa", "khauf", "apd",
 }
 
-MULTI_MAZHAB_INTENT_RE = re.compile(
-    r"\b(4|empat|perbandingan|lintas|beda)\s+(mazhab|mzhb)\b",
+KITAB_INTENT_RE = re.compile(
+    r"\b(?:safinatun|safinah|kasyifatus|fathul\s+q[ao]rib|abu\s+syuja|minhajut|kitab|syafi['’]?i)\b",
+    re.IGNORECASE,
+)
+MUI_INTENT_RE = re.compile(
+    r"\b(?:fatwa\s+mui|dsn\s*-?\s*mui|fatwa\s+dsn|mui)\b",
     re.IGNORECASE,
 )
 
@@ -70,8 +75,8 @@ __all__ = [
 
 class HybridRetriever:
     """
-    Hybrid BM25 + ChromaDB retriever with Reciprocal Rank Fusion (RRF),
-    typo/slang normalization, core-subject grounding, and Mazhab attribution diversity.
+    Hybrid BM25 + dense vector retriever tuned for Mazhab Syafi'i classical
+    kitabs (Safinatun Najah, Kasyifatus Saja, Fathul Qorib) and Fatwa MUI / DSN-MUI.
     """
 
     def __init__(
@@ -183,30 +188,23 @@ class HybridRetriever:
         return self._query_corrector.correct_tokens(raw_tokens)
 
     def inspect_query_intent(self, query: str) -> Dict[str, Any]:
-        """Extract structured query intent: tokens, core subjects, ambiguity, & explicit mazhab."""
+        """Extract structured query intent: tokens, core subjects, ambiguity, & explicit source scope."""
         tokens, typo_corrections = self.analyze_query(query)
         dedup_tokens = list(dict.fromkeys(tokens))
-        token_set = set(dedup_tokens)
         substantive_tokens = {tok for tok in dedup_tokens if tok not in FRAMING_META_TOKENS}
         core_subject_tokens = {
             tok for tok in substantive_tokens if tok not in GENERIC_LEGAL_MODIFIERS
         }
 
+        has_kitab = bool(KITAB_INTENT_RE.search(query))
+        has_mui = bool(MUI_INTENT_RE.search(query))
         explicit_mazhab: Optional[str] = None
-        if MULTI_MAZHAB_INTENT_RE.search(query) or MULTI_MAZHAB_INTENT_RE.search(
-            expand_query_colloquialisms(query)
-        ):
+        if has_kitab and has_mui:
             explicit_mazhab = "Semua"
-        else:
-            for label, key in (
-                ("Hanafi", "hanafi"),
-                ("Maliki", "maliki"),
-                ("Hanbali", "hanbali"),
-            ):
-                others = {"syafii", "hanafi", "maliki", "hanbali"} - {key}
-                if key in token_set and not (token_set & others):
-                    explicit_mazhab = label
-                    break
+        elif has_mui:
+            explicit_mazhab = "Fatwa MUI"
+        elif has_kitab:
+            explicit_mazhab = "Syafi'i"
 
         return {
             "tokens": dedup_tokens,
@@ -215,6 +213,7 @@ class HybridRetriever:
             "core_subject_tokens": core_subject_tokens,
             "is_ambiguous_generic": bool(dedup_tokens) and len(core_subject_tokens) == 0,
             "explicit_mazhab": explicit_mazhab,
+            "dual_source_requested": has_kitab and has_mui,
         }
 
     def _filter_candidates(self, mazhab_filter: Optional[str]) -> List[Dict]:
@@ -222,20 +221,23 @@ class HybridRetriever:
             return list(self.documents)
 
         target = mazhab_filter.strip().lower().replace("’", "'")
-        matched = [
+        if target in ("syafi'i", "syafii"):
+            return [doc for doc in self.documents if doc["mazhab"] == "Syafi'i"]
+        if "mui" in target:
+            return [doc for doc in self.documents if "mui" in doc["mazhab"].lower()]
+
+        return [
             doc
             for doc in self.documents
             if doc["mazhab"].lower().replace("’", "'") == target
-            or target in doc["mazhab"].lower().replace("’", "'")
         ]
-        return matched
 
     def retrieve(
         self,
         query: str,
         top_k: int = 3,
         mode: RetrievalMode = "hybrid",
-        mazhab_filter: str = "Syafi'i",
+        mazhab_filter: str = "Semua",
     ) -> List[RetrievedChunk]:
         candidates = self._filter_candidates(mazhab_filter)
         if not candidates:
@@ -250,8 +252,9 @@ class HybridRetriever:
         is_broad_single_topic = (
             len(core_subject_tokens) == 1 and len(query_substantive_set) <= 2
         )
+        dual_source_explicit = bool(KITAB_INTENT_RE.search(query) and MUI_INTENT_RE.search(query))
 
-        # Apply typo recoveries & strip conversational fillers while preserving legal modifiers (e.g. sebab, syarat, rukun)
+        # Strip conversational fillers while preserving legal modifiers so dense vectors focus cleanly
         normalized_words = [
             tok
             for tok in expand_query_colloquialisms(query).split()
@@ -299,10 +302,10 @@ class HybridRetriever:
         dense_ranked = sorted(cand_ids, key=lambda did: dense_sim_by_id[did], reverse=True)
         dense_rank_map = {did: idx + 1 for idx, did in enumerate(dense_ranked)}
 
-        # 3. Combine scores with core-subject grounding & IDF-weighted coverage
+        # 3. Combine scores with core-subject grounding, IDF weighting, & sub-topic guards
         rrf_k = 60.0
         scored_rows = []
-        is_all_mazhab = not mazhab_filter or mazhab_filter.strip().lower() in ("semua", "all")
+        is_all_sources = not mazhab_filter or mazhab_filter.strip().lower() in ("semua", "all")
         total_idf = (
             sum(self._idf.get(tok, self._oov_idf) for tok in query_substantive_set)
             if query_substantive_set
@@ -368,7 +371,9 @@ class HybridRetriever:
             else:
                 rrf = (1.0 / (rrf_k + bm25_rank_map[did])) + (1.0 / (rrf_k + dense_rank_map[did]))
                 syafii_tie_boost = (
-                    0.0002 if (is_all_mazhab and doc["mazhab"] == "Syafi'i") else 0.0
+                    0.0006
+                    if (is_all_sources and not subject_mismatch and doc["mazhab"] == "Syafi'i")
+                    else 0.0
                 )
                 overview_boost = (
                     0.0018
@@ -381,11 +386,24 @@ class HybridRetriever:
                     )
                     else 0.0
                 )
-                title_rank_boost = (0.0022 * title_hit) + (
-                    0.0012 if (title_hit >= 0.75 and not unrequested_shalat and self._doc_is_foundational[did]) else 0.0
+                title_rank_boost = (0.0024 * title_hit) + (
+                    0.0012
+                    if (title_hit >= 0.75 and not unrequested_shalat and self._doc_is_foundational[did])
+                    else 0.0
                 )
-                spec_penalty = 0.0055 * len(unrequested_shalat) if (not subject_mismatch and unrequested_shalat) else 0.0
-                rank_score = rrf + syafii_tie_boost + overview_boost + title_rank_boost + (0.001 * sub_lex) - spec_penalty
+                spec_penalty = (
+                    0.0055 * len(unrequested_shalat)
+                    if (not subject_mismatch and unrequested_shalat)
+                    else 0.0
+                )
+                rank_score = (
+                    rrf
+                    + syafii_tie_boost
+                    + overview_boost
+                    + title_rank_boost
+                    + (0.001 * sub_lex)
+                    - spec_penalty
+                )
 
                 if subject_mismatch:
                     calibrated = min(0.14, 0.30 * dense_sim)
@@ -407,42 +425,65 @@ class HybridRetriever:
                         if core_coverage < 0.40 and dense_sim < 0.22:
                             calibrated = min(0.22, calibrated)
 
-            scored_rows.append((rank_score, round(calibrated, 4), doc, bm25_val, dense_sim, bool(unrequested_shalat)))
+            scored_rows.append(
+                (rank_score, round(calibrated, 4), doc, bm25_val, dense_sim, bool(unrequested_shalat), core_coverage)
+            )
 
         scored_rows.sort(key=lambda item: (item[0], item[1]), reverse=True)
 
         results: List[RetrievedChunk] = []
         top_calibrated = scored_rows[0][1] if scored_rows else 0.0
-        min_secondary = (
-            max(0.30, top_calibrated * 0.58)
-            if is_all_mazhab
-            else max(0.40, top_calibrated * 0.72)
-        )
+        min_secondary = max(0.42, top_calibrated * 0.72)
 
-        if is_all_mazhab and top_k >= 4 and top_calibrated >= 0.25:
-            strong_pool = [
-                row
-                for idx, row in enumerate(scored_rows[: max(top_k * 3, 12)])
-                if idx == 0 or row[1] >= min_secondary
-            ]
+        if is_all_sources and top_calibrated >= 0.25 and dual_source_explicit:
+            # Explicit dual-source query ("Fathul Qorib dan Fatwa MUI"): pair best Kitab Syafi'i + best Fatwa MUI
+            best_kitab = next(
+                (r for r in scored_rows if r[2]["mazhab"] == "Syafi'i" and not r[5] and r[1] >= 0.28 and r[6] > 0),
+                None,
+            )
+            best_mui = next(
+                (r for r in scored_rows if "mui" in r[2]["mazhab"].lower() and not r[5] and r[1] >= 0.28 and r[6] > 0),
+                None,
+            )
             selected_rows = []
-            seen_mazhabs: Set[str] = set()
-            used_doc_ids: Set[str] = set()
-            for row in strong_pool:
-                m_key = row[2]["mazhab"]
-                if m_key not in seen_mazhabs:
+            used_ids: Set[str] = set()
+            if best_kitab:
+                selected_rows.append(best_kitab)
+                used_ids.add(best_kitab[2]["doc_id"])
+            if best_mui and best_mui[2]["doc_id"] not in used_ids:
+                selected_rows.append(best_mui)
+                used_ids.add(best_mui[2]["doc_id"])
+            for row in scored_rows[:top_k]:
+                if len(selected_rows) >= top_k:
+                    break
+                if row[2]["doc_id"] not in used_ids and not row[5] and row[1] >= min_secondary:
                     selected_rows.append(row)
-                    seen_mazhabs.add(m_key)
-                    used_doc_ids.add(row[2]["doc_id"])
-                    if len(selected_rows) >= top_k:
+                    used_ids.add(row[2]["doc_id"])
+            if not selected_rows:
+                selected_rows = scored_rows[:top_k]
+        elif is_all_sources and top_calibrated >= 0.25:
+            # Normal "Semua" query: include complementary other source if genuinely relevant
+            selected_rows = []
+            used_ids: Set[str] = set()
+            for idx, row in enumerate(scored_rows[:top_k]):
+                if idx == 0 or (row[1] >= min_secondary and not row[5]):
+                    selected_rows.append(row)
+                    used_ids.add(row[2]["doc_id"])
+
+            represented = {r[2]["mazhab"] for r in selected_rows}
+            companion_threshold = max(0.45, top_calibrated * 0.62)
+            for row in scored_rows[1:25]:
+                m_name = row[2]["mazhab"]
+                if m_name not in represented and not row[5] and row[1] >= companion_threshold and row[6] >= 0.50:
+                    selected_rows.append(row)
+                    represented.add(m_name)
+                    used_ids.add(row[2]["doc_id"])
+                    if len(selected_rows) >= max(top_k, 2):
                         break
-            if len(selected_rows) < top_k:
-                for row in strong_pool:
-                    if row[2]["doc_id"] not in used_doc_ids:
-                        selected_rows.append(row)
-                        used_doc_ids.add(row[2]["doc_id"])
-                        if len(selected_rows) >= top_k:
-                            break
+            # Order Kitab Syafi'i first when paired with Fatwa MUI
+            if len(represented) > 1:
+                selected_rows.sort(key=lambda r: (0 if r[2]["mazhab"] == "Syafi'i" else 1, -r[0]))
+            selected_rows = selected_rows[:top_k]
         else:
             selected_rows = [
                 row
@@ -454,7 +495,7 @@ class HybridRetriever:
                 )
             ]
 
-        for rank_score, calibrated, doc, bm25_val, dense_sim, _unreq in selected_rows:
+        for rank_score, calibrated, doc, bm25_val, dense_sim, _unreq, _cov in selected_rows:
             results.append(
                 RetrievedChunk(
                     doc_id=doc["doc_id"],

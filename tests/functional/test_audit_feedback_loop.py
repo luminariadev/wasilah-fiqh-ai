@@ -97,7 +97,12 @@ def test_all_response_paths_are_audited_with_full_context(tmp_path: Path) -> Non
     ).json()
     r_abstain = client.post(
         "/ask",
-        json={"query": "syarat sah nikah", "mazhab_filter": "Syafi'i", "mode": "hybrid", "top_k": 3},
+        json={
+            "query": "Apa hukum shalat di stasiun luar angkasa ISS saat mengorbit bumi?",
+            "mazhab_filter": "Syafi'i",
+            "mode": "hybrid",
+            "top_k": 3,
+        },
     ).json()
 
     stats = client.get("/audit/stats").json()
