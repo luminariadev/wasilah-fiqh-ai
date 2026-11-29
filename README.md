@@ -58,10 +58,10 @@ Dokumentasi teknis lengkap:
 * **Deploy Produksi:** Satu proyek Vercel menggunakan **Vercel Services (Beta pada seluruh paket Vercel)** sesuai [vercel.json](vercel.json).
 
 **Hasil Evaluasi Reproducible (`experiments/run_eval.py`, `seed=42`, 84 dokumen, 85 pertanyaan [70 *in-domain*, 15 *out-of-domain / adversarial*], mode `hybrid`):**
-* `Recall@3`: `0.9464` | `Precision@3`: `0.8952` | `MRR`: `1.0000`
+* `Recall@3`: `0.9393` | `Precision@3`: `0.9167` | `MRR`: `1.0000`
 * `In-Domain Answer Rate`: `1.0000` | `True Abstention Rate`: `1.0000` | `Abstention Accuracy`: `1.0000`
-* `Citation Faithfulness`: `1.0000` | `Mazhab Attribution`: `1.0000` | `Mean Latency`: `5.78 ms`
-* **Suite Pengujian Fungsional & Etika (`pytest -v`):** `41/41` lulus; build produksi Next.js (`npm run build`) lulus bersih untuk seluruh halaman.
+* `Citation Faithfulness`: `1.0000` | `Mazhab Attribution`: `1.0000` | `Mean Latency`: `5.27 ms`
+* **Suite Pengujian Fungsional & Etika (`pytest -v`):** `42/42` lulus; build produksi Next.js (`npm run build`) lulus bersih untuk seluruh halaman.
 
 ---
 

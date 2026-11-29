@@ -53,13 +53,15 @@ GREETING_PATTERN = re.compile(
 )
 
 FIQH_TOPIC_CUES = re.compile(
-    r"\b(hukum|fikih|fiqih|halal|haram|wajib|sunnah|makruh|mubah|batal|sah|rukun|syarat|"
+    r"\b(hukum(?:nya)?|fikih|fiqih|halal|haram|wajib|sunnah|makruh|mubah|batal|sah|rukun|syarat|"
     r"shalat|sholat|solat|wudhu|wudu|wudhuk|tayamum|tayammum|mandi|junub|najis|qashar|puasa|"
     r"zakat|fitrah|jual|beli|khiyar|riba|salam|qardh|qard|muathah|rahn|gadai|ijarah|sewa|"
     r"syirkah|mudharabah|wakalah|hiwalah|ariyah|wadiah|asuransi|mazhab|syafii|hanafi|"
     r"maliki|hanbali|fatwa|mui|dsn|fintech|online|olshop|kripto|cryptocurrency|talak|cerai|"
-    r"rujuk|waris|faraid|nikah|kurban|haji|umrah|vaksin|transplantasi|donor|diyat|jinayat|"
-    r"haid|nifas|istinja|aurat|jenazah|jumat|khutbah|basmalah)\b",
+    r"rujuk|waris|faraid|nikah|kurban|qurban|rokok|merokok|operasi\s+plastik|tindik|tato|"
+    r"musik|maulid|tahlil|aqiqah|khitan|poligami|wasiat|wakaf|hibah|sedekah|infak|infaq|"
+    r"haji|umrah|vaksin|transplantasi|donor|diyat|jinayat|haid|nifas|istinja|aurat|"
+    r"jenazah|jumat|khutbah|basmalah)\b",
     re.IGNORECASE,
 )
 

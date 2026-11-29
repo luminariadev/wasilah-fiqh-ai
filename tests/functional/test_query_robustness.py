@@ -141,3 +141,42 @@ def test_ood_subject_mismatch_abstains_and_short_greetings_succeed(tmp_path: Pat
         assert resp.status_code == 200
         assert resp.json()["status"] == "conversational"
         assert resp.json()["ethics_audit"]["hitl_escalated"] is False
+
+
+def test_rukun_shalat_does_not_return_jenazah_and_uses_structured_format(tmp_path: Path) -> None:
+    """Live log regressions: 'rukun shalat ada apa saja' -> SAF-006 (not SAF-032) + structured format."""
+    client = _make_client(tmp_path)
+
+    for q in ("rukun shalat ada apa saja", "rukun solat", "rukun shalat"):
+        resp = client.post(
+            "/ask",
+            json={"query": q, "mazhab_filter": "Syafi'i", "mode": "hybrid", "top_k": 3},
+        )
+        assert resp.status_code == 200
+        body = resp.json()
+        assert body["status"] == "grounded"
+        cited_ids = [c["doc_id"] for c in body["citations"]]
+        assert cited_ids[0] == "SAF-006"
+        assert "SAF-032" not in cited_ids
+        assert "**1. Jawaban**" in body["answer"]
+        assert "**2. Sumber Referensi**" in body["answer"]
+        assert "/pustaka?doc=SAF-006" in body["answer"]
+        assert "Catatan WasilahFiqh:" in body["answer"]
+
+    # Asking explicitly for jenazah still resolves cleanly to SAF-032
+    jenazah = client.post(
+        "/ask",
+        json={"query": "rukun shalat jenazah", "mazhab_filter": "Syafi'i", "mode": "hybrid", "top_k": 3},
+    ).json()
+    assert jenazah["citations"][0]["doc_id"] == "SAF-032"
+
+    # Out-of-corpus fiqih queries (Qurban, merokok) get fiqih Tawaqquf wording (not 'di luar cakupan')
+    for fiqh_ood_q, mazhab in (("Qurban", "Syafi'i"), ("Hallo hukumnya merokok gimana", "Hanbali")):
+        r_ood = client.post(
+            "/ask",
+            json={"query": fiqh_ood_q, "mazhab_filter": mazhab, "mode": "hybrid", "top_k": 3},
+        )
+        assert r_ood.status_code == 200
+        b_ood = r_ood.json()
+        assert b_ood["status"] == "abstained_escalated"
+        assert "belum tersedia di dalam korpus" in b_ood["answer"]

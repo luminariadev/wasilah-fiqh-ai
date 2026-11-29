@@ -22,45 +22,45 @@
       "in_domain_count": 70,
       "ood_count": 15,
       "recall_at_3": 0.9393,
-      "precision_at_3": 0.831,
+      "precision_at_3": 0.8429,
       "mrr": 0.9857,
       "in_domain_answer_rate": 1.0,
       "true_abstention_rate": 0.8667,
       "abstention_accuracy": 0.9765,
       "citation_faithfulness": 1.0,
       "mazhab_attribution_accuracy": 1.0,
-      "mean_latency_ms": 5.71,
-      "p95_latency_ms": 8.84
+      "mean_latency_ms": 5.59,
+      "p95_latency_ms": 8.49
     },
     {
       "mode": "dense",
       "in_domain_count": 70,
       "ood_count": 15,
-      "recall_at_3": 0.9286,
-      "precision_at_3": 0.95,
+      "recall_at_3": 0.925,
+      "precision_at_3": 0.9405,
       "mrr": 0.9786,
       "in_domain_answer_rate": 1.0,
       "true_abstention_rate": 1.0,
       "abstention_accuracy": 1.0,
       "citation_faithfulness": 1.0,
       "mazhab_attribution_accuracy": 1.0,
-      "mean_latency_ms": 5.63,
+      "mean_latency_ms": 5.18,
       "p95_latency_ms": 8.95
     },
     {
       "mode": "hybrid",
       "in_domain_count": 70,
       "ood_count": 15,
-      "recall_at_3": 0.9464,
-      "precision_at_3": 0.8952,
+      "recall_at_3": 0.9393,
+      "precision_at_3": 0.9167,
       "mrr": 1.0,
       "in_domain_answer_rate": 1.0,
       "true_abstention_rate": 1.0,
       "abstention_accuracy": 1.0,
       "citation_faithfulness": 1.0,
       "mazhab_attribution_accuracy": 1.0,
-      "mean_latency_ms": 5.78,
-      "p95_latency_ms": 8.93
+      "mean_latency_ms": 5.27,
+      "p95_latency_ms": 8.34
     }
   ]
 }

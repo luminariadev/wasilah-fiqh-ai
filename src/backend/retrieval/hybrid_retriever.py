@@ -42,6 +42,10 @@ FOUNDATIONAL_TITLE_MARKERS: Set[str] = {
     "enam", "tujuh", "lima", "empat", "delapan", "sepuluh",
 }
 
+SHALAT_SUBTYPES: Set[str] = {
+    "jenazah", "mayit", "jumat", "qashar", "jamak", "sahwi", "berjamaah",
+}
+
 MULTI_MAZHAB_INTENT_RE = re.compile(
     r"\b(4|empat|perbandingan|lintas|beda)\s+(mazhab|mzhb)\b",
     re.IGNORECASE,
@@ -247,8 +251,12 @@ class HybridRetriever:
             len(core_subject_tokens) == 1 and len(query_substantive_set) <= 2
         )
 
-        # Apply typo recoveries onto expanded query text so ChromaDB dense search benefits too
-        normalized_words = expand_query_colloquialisms(query).split()
+        # Apply typo recoveries & strip conversational fillers while preserving legal modifiers (e.g. sebab, syarat, rukun)
+        normalized_words = [
+            tok
+            for tok in expand_query_colloquialisms(query).split()
+            if (tok not in INDONESIAN_STOPWORDS or tok in GENERIC_LEGAL_MODIFIERS)
+        ]
         dense_query_text = " ".join(typo_changes.get(tok, tok) for tok in normalized_words)
 
         # 1. BM25 scoring across candidate subset
@@ -314,6 +322,22 @@ class HybridRetriever:
 
             dense_sim = dense_sim_by_id[did]
             bm25_val = bm25_by_id[did]
+            title_tokens = self._doc_title_sets[did]
+            title_hit = (
+                len(query_substantive_set & title_tokens) / max(len(query_substantive_set), 1)
+                if query_substantive_set
+                else 0.0
+            )
+            core_title_hit = (
+                len(core_subject_tokens & title_tokens) / len(core_subject_tokens)
+                if core_subject_tokens
+                else 0.0
+            )
+            unrequested_shalat = (
+                (title_tokens & SHALAT_SUBTYPES) - query_token_set
+                if "shalat" in core_subject_tokens
+                else set()
+            )
 
             if subject_mismatch:
                 sub_lex = 0.0
@@ -346,31 +370,22 @@ class HybridRetriever:
                 syafii_tie_boost = (
                     0.0002 if (is_all_mazhab and doc["mazhab"] == "Syafi'i") else 0.0
                 )
-                title_tokens = self._doc_title_sets[did]
-                title_hit = (
-                    len(query_substantive_set & title_tokens) / max(len(query_substantive_set), 1)
-                    if query_substantive_set
-                    else 0.0
-                )
-                core_title_hit = (
-                    len(core_subject_tokens & title_tokens) / len(core_subject_tokens)
-                    if core_subject_tokens
-                    else 0.0
-                )
                 overview_boost = (
                     0.0018
                     if (
                         is_broad_single_topic
                         and not subject_mismatch
+                        and not unrequested_shalat
                         and bool(core_subject_tokens & title_tokens)
                         and self._doc_is_foundational[did]
                     )
                     else 0.0
                 )
                 title_rank_boost = (0.0022 * title_hit) + (
-                    0.0012 if (title_hit >= 0.75 and self._doc_is_foundational[did]) else 0.0
+                    0.0012 if (title_hit >= 0.75 and not unrequested_shalat and self._doc_is_foundational[did]) else 0.0
                 )
-                rank_score = rrf + syafii_tie_boost + overview_boost + title_rank_boost + (0.001 * sub_lex)
+                spec_penalty = 0.0055 * len(unrequested_shalat) if (not subject_mismatch and unrequested_shalat) else 0.0
+                rank_score = rrf + syafii_tie_boost + overview_boost + title_rank_boost + (0.001 * sub_lex) - spec_penalty
 
                 if subject_mismatch:
                     calibrated = min(0.14, 0.30 * dense_sim)
@@ -392,7 +407,7 @@ class HybridRetriever:
                         if core_coverage < 0.40 and dense_sim < 0.22:
                             calibrated = min(0.22, calibrated)
 
-            scored_rows.append((rank_score, round(calibrated, 4), doc, bm25_val, dense_sim))
+            scored_rows.append((rank_score, round(calibrated, 4), doc, bm25_val, dense_sim, bool(unrequested_shalat)))
 
         scored_rows.sort(key=lambda item: (item[0], item[1]), reverse=True)
 
@@ -432,10 +447,14 @@ class HybridRetriever:
             selected_rows = [
                 row
                 for idx, row in enumerate(scored_rows[:top_k])
-                if not (idx > 0 and top_calibrated >= 0.25 and row[1] < min_secondary)
+                if not (
+                    idx > 0
+                    and top_calibrated >= 0.25
+                    and (row[1] < min_secondary or row[5])
+                )
             ]
 
-        for rank_score, calibrated, doc, bm25_val, dense_sim in selected_rows:
+        for rank_score, calibrated, doc, bm25_val, dense_sim, _unreq in selected_rows:
             results.append(
                 RetrievedChunk(
                     doc_id=doc["doc_id"],

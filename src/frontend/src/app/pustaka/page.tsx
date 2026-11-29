@@ -23,8 +23,17 @@ export default function PustakaPage() {
   const [selectedMazhab, setSelectedMazhab] = useState<string>(
     MAZHAB_TABS.includes(mazhabFilter) ? mazhabFilter : "Semua"
   );
+  const [focusedDocId, setFocusedDocId] = useState<string | null>(null);
 
   useEffect(() => {
+    if (typeof window === "undefined") return;
+    const docParam = new URLSearchParams(window.location.search).get("doc")?.trim();
+    if (docParam) {
+      setFocusedDocId(docParam);
+      setSelectedMazhab("Semua");
+      setSearch(docParam);
+      return;
+    }
     if (MAZHAB_TABS.includes(mazhabFilter)) {
       setSelectedMazhab(mazhabFilter);
     }
@@ -99,11 +108,33 @@ export default function PustakaPage() {
             <input
               type="text"
               value={search}
-              onChange={(e) => setSearch(e.target.value)}
+              onChange={(e) => {
+                setFocusedDocId(null);
+                setSearch(e.target.value);
+              }}
               placeholder="Cari judul kitab, kode rujukan, dalil, atau sanad..."
               className="w-full rounded-2xl border border-slate-200/80 bg-white pl-10 pr-4 py-2.5 text-sm text-ink-900 placeholder:text-ink-400 focus:outline-none focus:ring-2 focus:ring-brand-400"
             />
           </div>
+
+          {focusedDocId && (
+            <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-brand-50/90 border border-brand-100 px-3 py-2 text-xs text-brand-700">
+              <span>
+                Menampilkan rujukan terfokus: <strong>{focusedDocId}</strong>
+              </span>
+              <button
+                type="button"
+                onClick={() => {
+                  setFocusedDocId(null);
+                  setSearch("");
+                  window.history.replaceState({}, "", "/pustaka");
+                }}
+                className="font-semibold underline hover:text-brand-900"
+              >
+                Tampilkan Semua Fasal
+              </button>
+            </div>
+          )}
 
           <div className="flex flex-wrap gap-2">
             {MAZHAB_TABS.map((m) => (
