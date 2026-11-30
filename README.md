@@ -15,9 +15,9 @@ Program Studi Teknik Informatika, Fakultas Sains dan Teknologi
 
 Penggunaan Large Language Model (LLM) umum pada ranah keagamaan berisiko menimbulkan halusinasi dalil, pencampuran rujukan tanpa sanad (*talfiq*), dan otorisasi fatwa sepihak oleh algoritma. **WasilahFiqh** dibangun berdasarkan **Topik A** panduan tugas besar dengan menempatkan AI secara tegas sebagai **alat bantu pencarian rujukan (*wasilah*)**, bukan mufti independen, selaras dengan kaidah fikih *al-wasail laha ahkamul maqashid* serta prinsip *Maqashid Syariah* (*Hifz al-Din* dan *Hifz al-Aql*).
 
-Korpus terkurasi sistem saat ini mencakup **296 rujukan fikih bersanad** lengkap dengan teks Arab asli (`matan_ar`), dalil primer (`primary_dalil`), dan rantai sanad (`sanad_chain`):
-* **Mazhab Syafi'i (91 dokumen):** *Matan Safinatun Najah* & syarah *Kasyifatus Saja* (`SAF-001`–`SAF-037`), *Fathul Qorib Al-Mujib Jilid 1 & 2 / Matan Abu Syuja'* (`ABSY-001`–`ABSY-015`, `FQ-001`, `FQ1-001`–`FQ1-012`, `FQ2-001`–`FQ2-021`), dan *Minhajut Thalibin* (`NAW-001`–`NAW-003`, `MZH-SYF-004`–`005`).
-* **Fatwa MUI & DSN-MUI (205 dokumen):** 194 dokumen fatwa resmi Komisi Fatwa MUI dari himpunan PDF (`MUI-*-*`, `MUI-RES-*`, termasuk Air Daur Ulang `MUI-02-2010`, Kopi Luwak `MUI-07-2010`, Vaksin Meningitis `MUI-05-2009`, Donor ASI `MUI-28-2013`, Transplantasi Organ `MUI-12-2019`) ditambah 11 fatwa MUI / DSN-MUI digital (`MUI-24-2017`, `DSN-116-2017`, `DSN-117-2018`, `MUI-IJTIMA-2021`, `DSN-146-2021`, dll.). Catatan: komparatif Hanafi/Maliki/Hanbali sementara dinonaktifkan agar fokus akurasi keilmuan terjaga pada Mazhab Syafi'i dan Fatwa MUI.
+Korpus terkurasi sistem saat ini mencakup **347 rujukan fikih bersanad** lengkap dengan teks Arab asli (`matan_ar`), dalil primer (`primary_dalil`), dan rantai sanad (`sanad_chain`):
+* **Mazhab Syafi'i (120 dokumen):** *Matan Safinatun Najah* & syarah *Kasyifatus Saja* (`SAF-001`–`SAF-037`), *Fathul Qorib Al-Mujib Jilid 1 & 2 / Matan Abu Syuja'* (`ABSY-001`–`ABSY-015`, `FQ-001`, `FQ1-001`–`FQ1-024`, `FQ2-001`–`FQ2-038`), dan *Minhajut Thalibin* (`NAW-001`–`NAW-003`, `MZH-SYF-004`–`005`).
+* **Fatwa MUI & DSN-MUI (227 dokumen):** 216 dokumen fatwa resmi Komisi Fatwa MUI (`05_fatwa_mui_resmi.json`, mencakup 212 PDF teks + 4 fatwa pindaian 2022–2023 seperti Kurban PMK `MUI-32-2022`, Mushaf Rusak `MUI-21-2023`, Khatib Jumat Wanita `MUI-38-2023`) ditambah 11 fatwa MUI / DSN-MUI digital (`MUI-24-2017`, `DSN-116-2017`, `DSN-117-2018`, `MUI-IJTIMA-2021`, `DSN-146-2021`, dll.). Catatan: komparatif Hanafi/Maliki/Hanbali sementara dinonaktifkan agar fokus akurasi keilmuan terjaga pada Mazhab Syafi'i dan Fatwa MUI.
 
 Dokumentasi teknis lengkap:
 * Arsitektur Sistem: [docs/architecture.md](docs/architecture.md)
@@ -32,7 +32,7 @@ Dokumentasi teknis lengkap:
 | :--- | :--- | :---: | :--- | :--- |
 | **Role 1:** Project Leader, Sharia Compliance Analyst & QA Lead | **Rizki Maulana** | `1237050088` | [@rizkimauln](https://github.com/rizkimauln) | Manajemen milestone, verifikasi dalil/korpus (`sharia-verified`), *Ethics-in-Code Matrix*, pengujian kepatuhan etika, & koordinasi sidang Q&A |
 | **Role 2:** Lead Software / AI Developer | **Rizkia Nuari Fujiana** | `1237050063` | [@luminariadev](https://github.com/luminariadev) | Arsitektur sistem, *Hybrid Retrieval* (BM25 + Dense Vector / ChromaDB), `query_normalizer.py`, modul `src/ethics_core/`, FastAPI backend + HITL & Audit Log, serta evaluasi terotomasi |
-| **Role 3:** Data Engineer, UI/UX & Technical Writer | **Rifky Daffa Pratama** | `1237050095` | [@rifkyprataama](https://github.com/rifkyprataama) | Kurasi & ingesti 296 dokumen kitab Syafi'i + Fatwa MUI, frontend Next.js/React + Tailwind (Chat, Panel Sitasi, Pustaka paginasi + deep-link, Dashboard HITL & Audit, PWA), grafik & naskah IEEE (8-12 hlm), serta video demo 1080p |
+| **Role 3:** Data Engineer, UI/UX & Technical Writer | **Rifky Daffa Pratama** | `1237050095` | [@rifkyprataama](https://github.com/rifkyprataama) | Kurasi & ingesti 347 dokumen kitab Syafi'i + Fatwa MUI, frontend Next.js/React + Tailwind (Chat, Panel Sitasi, Pustaka paginasi + deep-link, Dashboard HITL & Audit, PWA), grafik & naskah IEEE (8-12 hlm), serta video demo 1080p |
 
 ---
 
@@ -45,7 +45,7 @@ Dokumentasi teknis lengkap:
    * **Abstention Gate (*Tawaqquf* Otomatis):** Menolak berspekulasi ketika bukti korpus tidak memadai (`relevance_score < 0.25`) dan langsung membuat tiket antrean **Human-in-the-Loop (HITL)**.
    * **Strict Citation & Anti-Talfiq Verifier:** Memvalidasi setiap tag `[doc_id]` serta memisahkan atribusi mazhab dan nama kitab pada jawaban komparatif.
 4. **Log Audit, Feedback *Sesuai / Tidak Sesuai*, & Ekspor Dataset (`src/backend/hitl/store.py`):** Mencatat seluruh riwayat respons (`/ask` & `/ask/stream`) ke database SQLite atau PostgreSQL (Neon Postgres). Pengguna dapat menekan tombol **Sesuai** atau **Tidak Sesuai** langsung di UI Chat; laporan *Tidak Sesuai* otomatis mengeskalasi tiket HITL (`user_reported_mismatch`) ke halaman `/reviewer`, dan data dapat diunduh dalam format `.jsonl` atau `.csv` (`/audit/export`) untuk evaluasi lanjutan.
-5. **Frontend *Aurora Glassmorphism*, Chat History Lokal, & PWA (`src/frontend/`):** Streaming jawaban SSE (`/ask/stream`), format jawaban 2 bagian (**1. Jawaban** sintesis kitab Syafi'i & Fatwa MUI, **2. Sumber Referensi** beserta tautan `/pustaka?doc=`, & `Catatan WasilahFiqh`), halaman `/pustaka` (direktori 296 rujukan berpaginasi 30 dokumen per muat) dan `/reviewer` (Antrean HITL + tab `Log Audit & Data Latih`), penyimpanan **Riwayat Percakapan** di `localStorage` perangkat (`wasilah_chat_sessions_v1`, maks 30 sesi, tanpa profil pribadi di server), serta dukungan **PWA lengkap** (`manifest.webmanifest`, `sw.js`, `offline.html`, ikon kitab-aurora).
+5. **Frontend *Aurora Glassmorphism*, Chat History Lokal, & PWA (`src/frontend/`):** Streaming jawaban SSE (`/ask/stream`), format jawaban 2 bagian (**1. Jawaban** sintesis kitab Syafi'i & Fatwa MUI, **2. Sumber Referensi** beserta tautan `/pustaka?doc=`, & `Catatan WasilahFiqh`), halaman `/pustaka` (direktori 347 rujukan berpaginasi 30 dokumen per muat) dan `/reviewer` (Antrean HITL + tab `Log Audit & Data Latih`), penyimpanan **Riwayat Percakapan** di `localStorage` perangkat (`wasilah_chat_sessions_v1`, maks 30 sesi, tanpa profil pribadi di server), serta dukungan **PWA lengkap** (`manifest.webmanifest`, `sw.js`, `offline.html`, ikon kitab-aurora).
 
 ---
 
@@ -56,11 +56,11 @@ Dokumentasi teknis lengkap:
 * **Penyimpanan:** SQLite (pengembangan lokal atau fallback `/tmp/wasilah_hitl.db` pada serverless) dan PostgreSQL (Neon Postgres via `POSTGRES_URL` / `DATABASE_URL`).
 * **Deploy Produksi:** Satu proyek Vercel menggunakan **Vercel Services (Beta pada seluruh paket Vercel)** sesuai [vercel.json](vercel.json).
 
-**Hasil Evaluasi Reproducible (`experiments/run_eval.py`, `seed=42`, 296 dokumen, 87 pertanyaan [72 *in-domain*, 15 *out-of-domain / adversarial*], mode `hybrid`):**
-* `Recall@3`: `0.9514` | `Precision@3`: `0.9005` | `MRR`: `1.0000`
+**Hasil Evaluasi Reproducible (`experiments/run_eval.py`, `seed=42`, 347 dokumen, 115 pertanyaan [94 *in-domain*, 21 *out-of-domain / adversarial*], mode `hybrid`):**
+* `Recall@3`: `0.9787` | `Precision@3`: `0.8387` | `MRR`: `1.0000`
 * `In-Domain Answer Rate`: `1.0000` | `True Abstention Rate`: `1.0000` | `Abstention Accuracy`: `1.0000`
-* `Citation Faithfulness`: `1.0000` | `Mazhab Attribution`: `1.0000` | `Mean Latency`: `17.40 ms`
-* **Suite Pengujian Fungsional & Etika (`pytest -v`):** `43/43` lulus; build produksi Next.js (`npm run build`) lulus bersih untuk seluruh halaman.
+* `Citation Faithfulness`: `1.0000` | `Mazhab Attribution`: `1.0000` | `Mean Latency`: `17.34 ms`
+* **Suite Pengujian Fungsional & Etika (`pytest -v`):** `44/44` lulus; build produksi Next.js (`npm run build`) lulus bersih untuk seluruh halaman.
 
 ---
 
@@ -107,9 +107,9 @@ Ikuti panduan lengkap di [docs/DEPLOY_VERCEL.md](docs/DEPLOY_VERCEL.md).
 wasilah-fiqh-ai/
 ├── docs/                     # Arsitektur, spesifikasi API, panduan deploy, dalil, & AI transparency
 ├── data/
-│   ├── corpus/               # 296 dokumen fasal Syafi'i & fatwa MUI terkurasi (curated)
+│   ├── corpus/               # 347 dokumen fasal Syafi'i & fatwa MUI terkurasi (curated)
 │   ├── corpus_seed/          # Korpus seed awal (fallback pengembangan)
-│   └── eval_questions.json   # 87 pertanyaan benchmark reproducible (72 in-domain + 15 OOD)
+│   └── eval_questions.json   # 115 pertanyaan benchmark reproducible (94 in-domain + 21 OOD)
 ├── experiments/              # Skrip benchmark (seed=42) & hasil metrik/grafik IEEE
 ├── scripts/                  # Skrip ingesti kitab & fatwa MUI (di-exclude di .vercelignore)
 ├── src/

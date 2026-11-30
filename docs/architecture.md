@@ -6,7 +6,7 @@ Dokumen ini merinci arsitektur end-to-end **WasilahFiqh**, asisten pencarian ruj
 
 ## 1. Prinsip Desain & Kebijakan Rujukan Mazhab
 
-1. **Fokus Rujukan Mazhab Syafi'i & Fatwa MUI (296 Dokumen):** Korpus kurasi saat ini difokuskan pada 91 fasal kitab fikih Mazhab Syafi'i (*Matan Safinatun Najah* & syarah *Kasyifatus Saja* 37 fasal, *Fathul Qorib Al-Mujib Jilid 1 & 2 / Matan Abu Syuja'* 49 dokumen, *Minhajut Thalibin* 5 dokumen) dan 205 Fatwa MUI / DSN-MUI resmi (194 himpunan PDF MUI + 11 fatwa digital kontemporer), lengkap dengan `matan_ar`, `primary_dalil`, dan `sanad_chain`.
+1. **Fokus Rujukan Mazhab Syafi'i & Fatwa MUI (347 Dokumen):** Korpus kurasi saat ini difokuskan pada 120 fasal kitab fikih Mazhab Syafi'i (*Matan Safinatun Najah* & syarah *Kasyifatus Saja* 37 fasal, *Fathul Qorib Al-Mujib Jilid 1 & 2 / Matan Abu Syuja'* 78 dokumen, *Minhajut Thalibin* 5 dokumen) dan 227 Fatwa MUI / DSN-MUI resmi (216 himpunan Fatwa MUI + 11 fatwa digital kontemporer), lengkap dengan `matan_ar`, `primary_dalil`, dan `sanad_chain`.
 2. **Sintesis Ganda Kitab Syafi'i + Fatwa MUI & Guard Ruang Lingkup:** Pada filter `"Semua"`, sistem menyandingkan rujukan klasik Syafi'i dengan Fatwa MUI komplementer secara terpisah dan terverifikasi; sementara permintaan khusus Hanafi, Maliki, atau Hanbali sementara dinonaktifkan (*Tawaqquf*) guna mencegah pencampuran lintas mazhab yang belum terverifikasi penuh.
 3. **Aturan Wajib Kutip Mazhab & Kitab (Anti-Talfiq):** Setiap rujukan yang dikutip wajib menyebut mazhab dan nama kitab/otoritas sumber secara eksplisit agar pendapat lintas mazhab tidak tercampur diam-diam.
 4. **AI sebagai *Wasilah*, Bukan Mufti & *Amanah Privasi*:** Berlandaskan kaidah *al-wasail laha ahkamul maqashid*, QS. An-Nahl: 43, dan QS. Al-Isra: 36. Riwayat percakapan pengguna disimpan lokal di perangkat (`localStorage`), bukan sebagai profil pribadi di server.
@@ -21,7 +21,7 @@ flowchart TD
     API --> WG["1. Wasilah Guardrail & Greeting/Clarification Router"]
     WG --> QN["2. Query Normalizer (Slang/Typo/Intent & Mazhab Detect)"]
     QN --> HR["3. Hybrid Retriever: BM25 + Dense Vector (ChromaDB / NumPy Fallback)"]
-    HR --> COR["Korpus 296 Rujukan: Syafi'i (91) + Fatwa MUI (205)"]
+    HR --> COR["Korpus 347 Rujukan: Syafi'i (120) + Fatwa MUI (227)"]
     HR --> AG["4. Abstention Gate / Tawaqquf (Threshold 0.25)"]
     AG -->|"Skor < Threshold / Kosong"| HITL_ESC["Auto-Escalate ke Antrean HITL"]
     AG -->|"Skor >= Threshold"| GEN["5. Grounded Synthesizer / LLM + Deterministic Fallback"]
@@ -75,7 +75,7 @@ sequenceDiagram
 ## 4. Rincian Komponen
 
 ### A. `src/backend/retrieval/`
-* **`corpus_loader.py`:** Memuat 296 dokumen produksi dari `data/corpus/*.json` (`curated`) dengan fallback ke `data/corpus_seed/*.json` (`seed`), memvalidasi kolom wajib termasuk `matan_ar`, `primary_dalil`, dan `sanad_chain`.
+* **`corpus_loader.py`:** Memuat 347 dokumen produksi dari `data/corpus/*.json` (`curated`) dengan fallback ke `data/corpus_seed/*.json` (`seed`), memvalidasi kolom wajib termasuk `matan_ar`, `primary_dalil`, dan `sanad_chain`.
 * **`query_normalizer.py`:** Memisahkan pemetaan ejaan baku korpus (`FIQH_CANONICAL_MAP`) dari idiom/singkatan kueri pengguna (`QUERY_PHRASE_RULES`, `QUERY_ABBREVIATION_MAP`), pemulihan imbuhan, serta koreksi salah ketik *Damerau-Levenshtein* terbatas kata domain `>= 7` huruf agar kata di luar domain tidak terseret keliru.
 * **`embeddings.py`:** Menyediakan `HashingDenseEmbeddingFunction` (vektor L2-normalized 384 dimensi berbasis word + char n-gram) serta guard impor opsional sehingga berjalan mulus tanpa `chromadb` di lingkungan serverless.
 * **`hybrid_retriever.py`:** Menggabungkan **BM25 (`BM25Okapi`)** dan kemiripan kosinus dense (via ChromaDB secara lokal atau perkalian dot NumPy eksak saat ChromaDB tidak terpasang), ditambah penguncian subjek inti (*core-subject grounding*), pembobotan IDF, peningkat kesesuaian judul, dan keragaman mazhab.

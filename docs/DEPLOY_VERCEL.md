@@ -18,4 +18,4 @@ WasilahFiqh siap dideploy dalam **satu proyek Vercel** menggunakan **Vercel Serv
    * *(Opsional)* Tambahkan `GEMINI_API_KEY` atau `OPENAI_API_KEY` bila ingin mengaktifkan mode sintesis LLM eksternal. Jangan set `NEXT_PUBLIC_API_URL` ke `localhost` pada environment Production/Preview agar frontend otomatis memakai `/api`.
 4. **Deploy & Verifikasi PWA:**
    * Buka URL HTTPS hasil deploy dari Vercel (`https://<domain-anda>.vercel.app`).
-   * Pastikan judul tab browser tampil **`WasilahFiqh | Asisten Fikih Bersanad`** beserta ikon kitab-aurora, status bilah samping menunjukkan **`84 Fasal`**, dan `/api/health` mengembalikan `{"status":"ok","corpus_documents":84}`.
+   * Pastikan judul tab browser tampil **`WasilahFiqh | Asisten Fikih Bersanad`** beserta ikon kitab-aurora, status bilah samping menunjukkan **`347 Rujukan`**, dan `/api/health` mengembalikan `{"status":"ok","corpus_documents":347}`.

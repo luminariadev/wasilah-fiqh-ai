@@ -14,7 +14,7 @@ Memeriksa kesiapan layanan backend, jumlah dokumen korpus termuat, penyedia sint
 {
   "status": "ok",
   "service": "wasilah-fiqh-ai",
-  "corpus_documents": 296,
+  "corpus_documents": 347,
   "llm_provider": "grounded_extractive",
   "ethics_core": "active"
 }
@@ -28,14 +28,14 @@ Mengembalikan ringkasan distribusi korpus terkurasi berdasarkan sumber rujukan d
 **Response `200 OK`:**
 ```json
 {
-  "total_documents": 296,
+  "total_documents": 347,
   "corpus_source": "curated",
   "by_mazhab": {
-    "Syafi'i": 91,
-    "Fatwa MUI": 205
+    "Syafi'i": 120,
+    "Fatwa MUI": 227
   },
   "by_verification_status": {
-    "curated-verified-pending-role1": 296
+    "curated-verified-pending-role1": 347
   }
 }
 ```
@@ -43,7 +43,7 @@ Mengembalikan ringkasan distribusi korpus terkurasi berdasarkan sumber rujukan d
 ---
 
 ## 3. `GET /corpus/list`
-Mengembalikan seluruh daftar dokumen korpus (296 rujukan Syafi'i & Fatwa MUI) untuk halaman direktori `/pustaka` dan tautan cepat rujukan `/pustaka?doc=<DOC_ID>`.
+Mengembalikan seluruh daftar dokumen korpus (347 rujukan Syafi'i & Fatwa MUI) untuk halaman direktori `/pustaka` dan tautan cepat rujukan `/pustaka?doc=<DOC_ID>`.
 
 **Response `200 OK` (array JSON):**
 Setiap elemen memuat `doc_id`, `mazhab`, `source_type`, `book_or_authority`, `section_or_clause`, `title`, `matan_ar`, `primary_dalil`, `sanad_chain`, `source_repository`, dan `verification_status`.

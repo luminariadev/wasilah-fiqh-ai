@@ -120,7 +120,7 @@ def evaluate_mode(
     }
 
 
-def write_chart(results: List[Dict], out_dir: Path) -> str:
+def write_chart(results: List[Dict], out_dir: Path, total_n: int) -> str:
     metrics_keys = ["recall_at_3", "mrr", "abstention_accuracy", "citation_faithfulness"]
     labels = ["Recall@3", "MRR", "Abstention Acc", "Citation Faith."]
 
@@ -149,7 +149,7 @@ def write_chart(results: List[Dict], out_dir: Path) -> str:
                 )
 
         ax.set_ylabel("Skor (%)")
-        ax.set_title("Evaluasi Retrieval & Kepatuhan Etika WasilahFiqh (N=55, seed=42)")
+        ax.set_title(f"Evaluasi Retrieval & Kepatuhan Etika WasilahFiqh (N={total_n}, seed=42)")
         ax.set_xticks(x)
         ax.set_xticklabels(labels)
         ax.set_ylim(0, 114)
@@ -165,7 +165,7 @@ def write_chart(results: List[Dict], out_dir: Path) -> str:
         svg_lines = [
             '<svg xmlns="http://www.w3.org/2000/svg" width="760" height="360" font-family="Arial, sans-serif">',
             '<rect width="100%" height="100%" fill="#ffffff"/>',
-            '<text x="380" y="28" text-anchor="middle" font-size="15" font-weight="bold">WasilahFiqh Evaluation Comparison (N=55, seed=42)</text>',
+            f'<text x="380" y="28" text-anchor="middle" font-size="15" font-weight="bold">WasilahFiqh Evaluation Comparison (N={total_n}, seed=42)</text>',
         ]
         colors = {"bm25": "#64748b", "dense": "#b68a35", "hybrid": "#0f5c4d"}
         for g_idx, (m_key, lbl) in enumerate(zip(metrics_keys, labels)):
@@ -230,7 +230,7 @@ def main() -> None:
         writer.writeheader()
         writer.writerows(results)
 
-    chart_path = write_chart(results, out_dir)
+    chart_path = write_chart(results, out_dir, len(questions))
 
     in_n = sum(1 for q in questions if not q["expected_abstain"])
     ood_n = sum(1 for q in questions if q["expected_abstain"])

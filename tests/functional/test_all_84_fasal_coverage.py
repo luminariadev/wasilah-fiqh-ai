@@ -108,7 +108,7 @@ ONE_WORD_CASES: List[Tuple[str, Set[str]]] = [
     ("shalat", {"SAF-005", "SAF-006", "SAF-037"}),
     ("sholat", {"SAF-005", "SAF-006", "SAF-037"}),
     ("qunut", {"NAW-001"}),
-    ("puasa", {"SAF-034", "SAF-035", "NAW-002", "FQ-001"}),
+    ("puasa", {"SAF-034", "SAF-035", "NAW-002", "FQ-001", "FQ1-024"}),
     ("muathah", {"NAW-003"}),
     ("tayamum", {"SAF-007", "SAF-008"}),
     ("mandi", {"SAF-009", "FQ1-004"}),
@@ -120,9 +120,9 @@ ONE_WORD_CASES: List[Tuple[str, Set[str]]] = [
     ("qullah", {"SAF-013"}),
     ("baligh", {"SAF-016"}),
     ("istinja", {"SAF-017"}),
-    ("haid", {"SAF-020", "SAF-019"}),
-    ("nifas", {"SAF-020"}),
-    ("aurat", {"SAF-022"}),
+    ("haid", {"SAF-020", "SAF-019", "FQ1-016"}),
+    ("nifas", {"SAF-020", "FQ1-016"}),
+    ("aurat", {"SAF-022", "FQ1-017"}),
     ("takbir", {"SAF-023", "SAF-006", "FQ1-006"}),
     ("fatihah", {"SAF-024", "MZH-SYF-004"}),
     ("sahwi", {"SAF-026", "SAF-025"}),
@@ -131,7 +131,7 @@ ONE_WORD_CASES: List[Tuple[str, Set[str]]] = [
     ("jumat", {"SAF-030"}),
     ("khutbah", {"SAF-030"}),
     ("jenazah", {"SAF-031", "SAF-032"}),
-    ("fidyah", {"SAF-035"}),
+    ("fidyah", {"SAF-035", "FQ1-024"}),
     ("qadha", {"SAF-035"}),
     ("tilawah", {"SAF-036"}),
     ("khiyar", {"ABSY-002", "ABSY-003"}),
@@ -149,7 +149,7 @@ ONE_WORD_CASES: List[Tuple[str, Set[str]]] = [
     ("wakalah", {"ABSY-012"}),
     ("hiwalah", {"ABSY-013"}),
     ("ariyah", {"ABSY-014"}),
-    ("wadiah", {"ABSY-015", "DSN-116-2017"}),
+    ("wadiah", {"ABSY-015", "DSN-116-2017", "FQ2-025"}),
     ("basmalah", {"MZH-SYF-004"}),
     ("berjamaah", {"MZH-SYF-005", "SAF-028"}),
     ("hoaks", {"MUI-24-2017"}),
@@ -182,7 +182,7 @@ ABBREVIATION_CASES: List[Tuple[str, Set[str]]] = [
     ("btl shlt", {"SAF-010"}),
     ("jnis njs", {"SAF-011"}),
     ("shlt qsr msfir", {"SAF-012"}),
-    ("zkt ftrh", {"FQ-001"}),
+    ("zkt ftrh", {"FQ-001", "FQ1-023"}),
     ("mcam2 air suci", {"ABSY-007"}),
     ("air 2 kulah", {"SAF-013"}),
     ("rkun islm", {"SAF-014"}),
@@ -198,7 +198,7 @@ ABBREVIATION_CASES: List[Tuple[str, Set[str]]] = [
     ("syrt ftihah", {"SAF-024"}),
     ("snnah abad shlt", {"SAF-025"}),
     ("sbb sjud shwi", {"SAF-026"}),
-    ("wktu hram shlt", {"SAF-027"}),
+    ("wktu hram shlt", {"SAF-027", "FQ1-018"}),
     ("syrt mkmum ikut imm", {"SAF-028"}),
     ("shlt jmak tqdim tkhir", {"SAF-029"}),
     ("syrt shlt jmt", {"SAF-030"}),
@@ -222,7 +222,7 @@ ABBREVIATION_CASES: List[Tuple[str, Set[str]]] = [
     ("kuasa wklh", {"ABSY-012"}),
     ("alhin utng hwlh", {"ABSY-013"}),
     ("pnjm pke aryh", {"ABSY-014"}),
-    ("ttp brg wdih", {"ABSY-015"}),
+    ("ttp brg wdih", {"ABSY-015", "FQ2-025"}),
     ("krbn fq2", {"FQ2-018"}),
     ("kurbn sp kambng", {"FQ2-018"}),
     ("aqiqh byi", {"FQ2-019"}),
@@ -286,11 +286,11 @@ COLLOQUIAL_AWAM_CASES: List[Tuple[str, str, Set[str]]] = [
 def test_every_single_one_of_84_fasal_is_covered_and_retrievable(client: TestClient) -> None:
     corpus = client.get("/corpus/list").json()
     all_doc_ids = {item["doc_id"] for item in corpus}
-    assert len(all_doc_ids) == 296
+    assert len(all_doc_ids) == 347
     syafii_ids = {item["doc_id"] for item in corpus if item["mazhab"] == "Syafi'i"}
     mui_ids = {item["doc_id"] for item in corpus if item["mazhab"] == "Fatwa MUI"}
-    assert len(syafii_ids) == 91
-    assert len(mui_ids) == 205
+    assert len(syafii_ids) == 120
+    assert len(mui_ids) == 227
 
     covered_ids = {doc_id for doc_id, _, _ in CLEAR_84_CASES}
     assert covered_ids.issubset(all_doc_ids), f"Missing corpus docs: {covered_ids - all_doc_ids}"

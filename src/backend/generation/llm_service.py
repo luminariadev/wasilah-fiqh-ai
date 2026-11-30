@@ -210,7 +210,8 @@ class GroundedLLMService:
         mui_items = grouped.get("Fatwa MUI", []) or grouped.get("Lintas Mazhab / MUI", [])
 
         if kitab_items and mui_items:
-            primary_kitab = kitab_items[0]
+            focused_kitabs = _select_focused_single_source_items(query, kitab_items)[:2]
+            primary_kitab = focused_kitabs[0]
             k_short = _short_kitab_title(primary_kitab)
             k_clause = clean_prose(primary_kitab.section_or_clause)
             k_body = format_content_naturally(primary_kitab.content_id)
@@ -218,6 +219,15 @@ class GroundedLLMService:
                 f"Menurut kitab *{k_short}* (Mazhab Syafi'i, {k_clause}):\n\n{k_body}"
             )
             ref_entries.append(_format_reference_entry(primary_kitab))
+
+            for extra_kitab in focused_kitabs[1:]:
+                ek_short = _short_kitab_title(extra_kitab)
+                ek_clause = clean_prose(extra_kitab.section_or_clause)
+                ek_body = format_content_naturally(extra_kitab.content_id)
+                answer_parts.append(
+                    f"Melengkapi ketentuan tersebut dalam *{ek_short}* ({ek_clause}):\n\n{ek_body}"
+                )
+                ref_entries.append(_format_reference_entry(extra_kitab))
 
             primary_mui = mui_items[0]
             m_book = clean_prose(primary_mui.book_or_authority)

@@ -20,7 +20,12 @@ from src.backend.generation.llm_service import GroundedLLMService
 from src.backend.hitl.store import HITLStore
 from src.backend.retrieval.corpus_loader import default_repo_root
 from src.backend.retrieval.hybrid_retriever import HybridRetriever
-from src.backend.retrieval.query_normalizer import normalize_fiqh_text
+from src.backend.retrieval.query_normalizer import (
+    FIQH_DOMAIN_HINTS_RE,
+    normalize_fiqh_text,
+)
+
+FIQH_TOPIC_CUES = FIQH_DOMAIN_HINTS_RE
 from src.backend.schemas import (
     AskRequest,
     AskResponse,
@@ -52,18 +57,8 @@ GREETING_PATTERN = re.compile(
     re.IGNORECASE,
 )
 
-FIQH_TOPIC_CUES = re.compile(
-    r"\b(hukum(?:nya)?|fikih|fiqih|halal|haram|wajib|sunnah|makruh|mubah|batal|sah|rukun|syarat|"
-    r"shalat|sholat|solat|wudhu|wudu|wudhuk|tayamum|tayammum|mandi|junub|najis|qashar|puasa|"
-    r"zakat|fitrah|jual|beli|khiyar|riba|salam|qardh|qard|muathah|rahn|gadai|ijarah|sewa|"
-    r"syirkah|mudharabah|wakalah|hiwalah|ariyah|wadiah|asuransi|mazhab|syafii|safinah|safinatun|"
-    r"kasyifatus|fathul|qorib|qarib|fatwa|mui|dsn|fintech|online|olshop|kripto|cryptocurrency|"
-    r"talak|cerai|rujuk|waris|faraid|nikah|kurban|qurban|aqiqah|akikah|rokok|merokok|"
-    r"operasi\s+plastik|tindik|tato|musik|maulid|tahlil|khitan|poligami|wasiat|wakaf|hibah|"
-    r"sedekah|infak|infaq|haji|umrah|vaksin|meningitis|transplantasi|donor|diyat|jinayat|"
-    r"haid|nifas|istinja|aurat|jenazah|jumat|khutbah|basmalah|khuf|muzah|siwak|itikaf|"
-    r"gerhana|istisqa|aborsi|kloning|vasektomi|tubektomi|natal|narkotika|pornografi|bunga|"
-    r"korupsi|risywah|luwak|daur\s+ulang)\b",
+META_CONVERSATION_RE = re.compile(
+    r"^(?:apakah\s+)?(?:bisa|boleh|tolong)?\s*(?:di\s*)?(?:persingkat|ringkas|pendekkan|singkat(?:kan)?|ulangi|jelaskan\s+lagi)(?:\s+jawabannya)?[\s!?.]*$",
     re.IGNORECASE,
 )
 
@@ -76,6 +71,14 @@ UNSUPPORTED_MAZHAB_RE = re.compile(
 
 def _build_conversational_reply(query: str) -> Optional[str]:
     cleaned = query.strip()
+    if META_CONVERSATION_RE.match(cleaned):
+        return (
+            "Tentu. Agar hasil rujukan langsung fokus pada bagian inti yang Anda butuhkan, "
+            "Anda dapat menuliskan topik atau bagian hukum spesifik yang ingin diringkas, misalnya:\n"
+            "1. `kesimpulan hukum pacaran` atau `khalwat non-mahram`\n"
+            "2. `inti hukum laki-laki memakai gelang dan emas`\n"
+            "3. `syarat sah penyembelihan hewan` atau `kesimpulan fatwa bedah plastik`."
+        )
     if not GREETING_PATTERN.match(cleaned):
         return None
     lower = cleaned.lower()

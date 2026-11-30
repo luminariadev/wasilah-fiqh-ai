@@ -28,14 +28,14 @@ INDONESIAN_STOPWORDS: Set[str] = {
     "org", "orng", "sy", "gw", "gue", "ane", "aku", "saya", "kamu", "km", "lo", "lu",
     "min", "ustadz", "ustad", "kak", "bro", "mau", "ingin", "pengen", "pingin", "nanya",
     "tanya", "bertanya", "nny", "maksud", "maksudnya", "emang", "memang", "coba", "minta",
-    "kasih", "tau", "tahu", "info", "infonya", "pke", "pake", "pakai", "memakai",
+    "kasih", "tau", "tahu", "info", "infonya", "pke", "pake", "dipake", "kepake", "pakai", "memakai",
     "menggunakan", "gunakan", "bikin", "buat", "membuat", "jd", "jdi", "jadi", "trs", "trus", "terus",
     "sdh", "udh", "udah", "blm", "lom", "lg", "lagi", "stlh", "sblm", "tp", "tpi", "tapi", "jg",
     "jga", "juga", "lwt", "via", "kyk", "kaya", "kayak", "kya", "misal", "misalnya", "contoh",
     "contohnya", "bbrp", "brp", "berapa", "bener", "benar", "terjadi", "melakukan",
     "lakukan", "mengerjakan", "kerjakan", "kena", "terkena", "ga", "gak", "nggak", "gk",
     "tdk", "habis", "temen", "teman", "cuma", "kan", "kok", "mah", "tuh", "pun", "sempat",
-    "terlanjur", "hampir",
+    "terlanjur", "hampir", "sekarang", "kini", "baik",
 }
 
 FRAMING_META_TOKENS: Set[str] = {
@@ -45,7 +45,25 @@ FRAMING_META_TOKENS: Set[str] = {
     "ijtima", "ulama", "fikih", "fiqih", "bab", "fasal", "ketentuan", "pandangan",
     "pendapat", "islami", "tahun", "nomor", "no", "2001", "2002", "2003", "2010",
     "2017", "2018", "2021", "nawawi", "salim", "imam", "syaikh", "kasyifatus", "saja",
+    "indonesia", "negara", "republik", "nasional", "ri",
 }
+
+# Domain vocabulary cues shared between router abstention messages & OOD guard.
+FIQH_DOMAIN_HINTS_RE: re.Pattern[str] = re.compile(
+    r"\b(hukum(?:nya)?|fikih|fiqih|halal|haram|wajib|sunnah|makruh|mubah|batal|sah|rukun|syarat|"
+    r"shalat|sholat|solat|wudhu|wudu|wudhuk|tayamum|tayammum|mandi|junub|najis|qashar|puasa|"
+    r"zakat|fitrah|jual|beli|khiyar|riba|salam|qardh|qard|muathah|rahn|gadai|ijarah|sewa|"
+    r"syirkah|mudharabah|wakalah|hiwalah|ariyah|wadiah|asuransi|mazhab|syafii|safinah|safinatun|"
+    r"kasyifatus|fathul|qorib|qarib|fatwa|mui|dsn|fintech|online|olshop|kripto|cryptocurrency|"
+    r"talak|cerai|rujuk|waris|faraid|nikah|kurban|qurban|aqiqah|akikah|rokok|merokok|vape|tembakau|"
+    r"operasi\s+plastik|bedah\s+plastik|tindik|tato|musik|nyanyian|maulid|tahlil|khitan|poligami|wasiat|wakaf|hibah|"
+    r"sedekah|infak|infaq|haji|umrah|vaksin|meningitis|transplantasi|donor|diyat|jinayat|"
+    r"haid|nifas|istinja|aurat|jenazah|jumat|khutbah|khatib|basmalah|khuf|muzah|siwak|itikaf|"
+    r"gerhana|istisqa|aborsi|kloning|vasektomi|tubektomi|natal|narkotika|pornografi|bunga|"
+    r"korupsi|risywah|suap|luwak|daur\s+ulang|pacaran|khalwat|khitbah|zina|kalung|anting|gelang|begel|"
+    r"tasyabbuh|waria|kelamin|sembelih|menyembelih|mushaf|pmk|adopsi|mimpi|ihtilam|kodok|kepiting)\b",
+    re.IGNORECASE,
+)
 
 # Structural legal modifiers that cannot establish topical relevance without a core subject noun.
 GENERIC_LEGAL_MODIFIERS: Set[str] = {
@@ -235,6 +253,7 @@ FIQH_CANONICAL_MAP: Dict[str, str] = {
     "akikoh": "aqiqah",
     "aqiqh": "aqiqah",
     "byi": "bayi anak kambing",
+    "nikah": "nikah",
     "pernikahan": "nikah",
     "menikah": "nikah",
     "kawin": "nikah",
@@ -243,6 +262,48 @@ FIQH_CANONICAL_MAP: Dict[str, str] = {
     "faraidh": "faraid",
     "muzah": "khuf",
     "merokok": "rokok",
+    # Inflected morphological families safe for BOTH corpus & query normalization
+    "menyembelih": "sembelih",
+    "menyembelihnya": "sembelih",
+    "disembelih": "sembelih",
+    "sembelihan": "sembelih",
+    "sembelihannya": "sembelih",
+    "penyembelih": "sembelih",
+    "penyembelihan": "sembelih",
+    "memakai": "pakai",
+    "dipakai": "pakai",
+    "pemakaian": "pakai",
+    "berpakaian": "pakaian",
+    "berpacaran": "pacaran",
+    "pacar": "pacaran",
+    "berkhalwat": "khalwat",
+    "bertato": "tato",
+    "hukumnya": "hukum",
+    "memakan": "makan",
+    "dimakan": "makan",
+    "ditato": "tato",
+    "menindik": "tindik",
+    "ditindik": "tindik",
+    "bertindik": "tindik",
+    "perhiasan": "hias",
+    "berhias": "hias",
+    "hiasan": "hias",
+    "gelangnya": "gelang",
+    "kalungnya": "kalung",
+    "antingnya": "anting",
+    "begelnya": "begel",
+    "membayar": "bayar",
+    "dibayar": "bayar",
+    "membayarkan": "bayar",
+    "bayarkan": "bayar",
+    "pembayaran": "bayar",
+    "membaca": "baca",
+    "dibaca": "baca",
+    "pembacaan": "baca",
+    "bermimpi": "mimpi",
+    "mimpinya": "mimpi",
+    "berkurban": "kurban",
+    "berqurban": "kurban",
     # Muamalah & Digital Economy spelling variants
     "khiar": "khiyar",
     "qard": "qardh",
@@ -423,6 +484,47 @@ QUERY_PHRASE_RULES: List[Tuple[re.Pattern[str], str]] = [
     (re.compile(r"\bkopi\s+luwak\b"), "kopi luwak"),
     (re.compile(r"\bvaksin\s+(?:meningitis|haji|umrah)\b"), "vaksin meningitis jemaah haji"),
     (re.compile(r"\bbunga\s+bank\b"), "bunga interest faidah riba bank"),
+    (re.compile(r"\b(?:operasi|oplas|bedah)\s+plastik\b"), "bedah plastik rekonstruksi estetik"),
+    (
+        re.compile(r"\b(?:operasi|ganti|ubah|penyesuaian)\s+(?:kelamin|gender|jenis\s+kelamin)\b"),
+        "operasi perubahan penyempurnaan kelamin khuntsa waria",
+    ),
+    (re.compile(r"\b(?:waria|bencong|banci|transgender)\b"), "waria tasyabbuh kelamin laki perempuan"),
+    (
+        re.compile(r"\b(?:(?:ber)?pacar(?:an)?|pdkt|khalwat|berdua(?:an)?(?:\s+(?:sama|dengan)\s+(?:pacar|lawan\s+jenis|bukan\s+mahram))?)\b"),
+        "pacaran khalwat",
+    ),
+    (
+        re.compile(r"\b(?:kalung|anting|gelang(?:\s+(?:baik\s+)?(?:kaki|tangan))?(?:\s+atau\s+(?:kaki|tangan))?|begel)\b"),
+        "gelang begel laki tasyabbuh",
+    ),
+    (
+        re.compile(r"\b(?:laki(?:\s*laki)?|pria|cowo|cowok)\s+(?:pakai|pake|memakai|menggunakan|pke)\s+(?:perhiasan|hias|emas|cincin|sutera|sutra)\b"),
+        "gelang begel emas perak hias sutera cincin laki tasyabbuh",
+    ),
+    (
+        re.compile(r"\b(?:tindik(?:\s+(?:telinga|hidung|lidah|alis))?\s+(?:pakai|pake|dengan)\s+anting)\b"),
+        "gelang begel laki tasyabbuh",
+    ),
+    (
+        re.compile(r"\b(?:mushaf|alquran|quran)\s+(?:rusak|sobek|robek|terbakar|dimusnahkan)|\b(?:bakar|membakar|daur\s+ulang|penanganan)\s+mushaf\b"),
+        "penanganan mushaf rusak bakar layak",
+    ),
+    (
+        re.compile(r"\b(?:wanita|perempuan|cewek)\s+(?:jadi|menjadi)?\s*khatib(?:\s+jumat)?\b"),
+        "wanita khatib shalat jumat",
+    ),
+    (
+        re.compile(r"\b(?:kurban|qurban|hewan|sapi|kambing).*?\b(?:pmk|mulut\s+dan\s+kuku|wabah)\b"),
+        "kurban wabah pmk mulut kuku",
+    ),
+    (re.compile(r"\b(?:suap|menyuap|korupsi|gratifikasi|risywah|ghulul|pungli)\b"), "risywah suap ghulul korupsi hadiah pejabat"),
+    (re.compile(r"\b(?:panti\s+pijat)\b"), "panti pijat"),
+    (re.compile(r"\b(?:adopsi|angkat\s+anak|anak\s+angkat)\b"), "adopsi pengangkatan anak nasab"),
+    (re.compile(r"\b(?:pil\s+(?:anti\s+)?haid|penunda\s+haid|tunda\s+haid)\b"), "pil anti haid haji puasa"),
+    (re.compile(r"\b(?:nikah\s+mutah|kawin\s+(?:kontrak|mutah))\b"), "nikah mutah haram"),
+    (re.compile(r"\b(?:natal\s+bersama|perayaan\s+natal)\b"), "perayaan natal bersama"),
+    (re.compile(r"\batribut\s+(?:natal|non\s*muslim|keagamaan)\b"), "atribut keagamaan non muslim"),
     (re.compile(r"\bbayi\s+tabung\b"), "bayi tabung"),
     (re.compile(r"\bjbl\b"), "jual beli"),
 ]
@@ -562,6 +664,7 @@ QUERY_ABBREVIATION_MAP: Dict[str, str] = {
     "nyucinya": "suci",
     "ngapain": "wajib",
     "diapain": "kewajiban",
+    "luwk": "luwak",
     "balikin": "kembali",
     "duit": "uang",
 }
@@ -632,6 +735,14 @@ def _damerau_levenshtein(a: str, b: str) -> int:
     return dp[la][lb]
 
 
+# Short vowel-minimal or uncurated tokens that must NEVER be overwritten into unrelated corpus words.
+PROTECTED_DOMAIN_TOKENS: Set[str] = {
+    "tindik", "tindak", "pacar", "pacaran", "kalung", "gelang", "anting",
+    "begel", "cincin", "tato", "rokok", "vape", "tembakau", "mimpi",
+    "sembelih", "kodok", "kepiting", "waria", "nikah", "talak", "kurban",
+}
+
+
 class QueryCorrector:
     """Corpus-vocabulary stemmer, consonant-skeleton matcher, and bounded typo corrector."""
 
@@ -660,8 +771,25 @@ class QueryCorrector:
                 mapped = QUERY_ABBREVIATION_MAP.get(stem, FIQH_CANONICAL_MAP.get(stem, stem))
                 if mapped in self.vocab_freq:
                     return mapped
-        # 2. Indonesian prefix stripping (only if stem >= 4 exists in corpus or canonical map)
-        for pref in ("ber", "ter", "men", "mem", "me", "di", "ke"):
+        # 2. Indonesian prefix + nasal assimilation recovery (e.g., menyembelih -> sembelih)
+        nasal_rules = (
+            ("meny", "s"),
+            ("peny", "s"),
+            ("meng", "k"),
+            ("peng", "k"),
+            ("mem", "p"),
+            ("pem", "p"),
+            ("men", "t"),
+            ("pen", "t"),
+        )
+        for pref, root_ch in nasal_rules:
+            if tok.startswith(pref) and len(tok) - len(pref) >= 3:
+                cand = root_ch + tok[len(pref) :]
+                mapped = QUERY_ABBREVIATION_MAP.get(cand, FIQH_CANONICAL_MAP.get(cand, cand))
+                if mapped in self.vocab_freq:
+                    return mapped
+        # 3. Direct Indonesian prefix stripping (only if stem >= 4 exists in corpus or canonical map)
+        for pref in ("ber", "ter", "meng", "men", "mem", "me", "peng", "pen", "pem", "pe", "di", "ke"):
             if tok.startswith(pref) and len(tok) - len(pref) >= 4:
                 stem = tok[len(pref) :]
                 mapped = QUERY_ABBREVIATION_MAP.get(stem, FIQH_CANONICAL_MAP.get(stem, stem))
@@ -670,7 +798,13 @@ class QueryCorrector:
         return None
 
     def _recover_token(self, tok: str) -> str | None:
-        if len(tok) < 4 or tok.isdigit() or tok in self.vocab_freq or tok in INDONESIAN_STOPWORDS:
+        if (
+            len(tok) < 4
+            or tok.isdigit()
+            or tok in self.vocab_freq
+            or tok in INDONESIAN_STOPWORDS
+            or tok in PROTECTED_DOMAIN_TOKENS
+        ):
             return None
 
         affix_hit = self._try_affix_recovery(tok)
@@ -678,19 +812,21 @@ class QueryCorrector:
             return affix_hit
 
         ch = tok[0]
-        # 2. Consonant-skeleton recovery (e.g., jnzh->jenazah, kwjbn->kewajiban)
+        # 2. Consonant-skeleton recovery strictly for vowel-dropped chat abbreviations (e.g., jnzh->jenazah)
+        vowels = sum(1 for c in tok if c in "aiueo")
+        vowel_ratio = vowels / max(len(tok), 1)
         skel = re.sub(r"[aiueo]", "", tok)
-        if len(skel) >= 4:
+        if len(skel) >= 4 and vowel_ratio <= 0.25:
             skel_cands = [
                 cand
                 for cand in self._by_skeleton.get((ch, skel), [])
-                if abs(len(tok) - len(cand)) <= 4
+                if abs(len(tok) - len(cand)) <= 4 and cand not in PROTECTED_DOMAIN_TOKENS
             ]
             if skel_cands:
                 return max(skel_cands, key=lambda c: self.vocab_freq[c])
 
         # 3. Single-typo Damerau-Levenshtein on domain words >= 7 chars (ratio >= 0.84)
-        #    so non-domain OOD terms like 'daging'/'persamaan'/'pencatatan' never mutate.
+        #    so non-domain OOD terms like 'daging'/'persamaan'/'pencatatan'/'tindik' never mutate.
         if len(tok) < 7:
             return None
         best_cand: str | None = None

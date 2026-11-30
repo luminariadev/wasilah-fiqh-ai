@@ -21,6 +21,7 @@ from src.backend.retrieval.corpus_loader import load_corpus
 from src.backend.retrieval.embeddings import get_embedding_function
 from src.backend.retrieval.query_normalizer import (
     FIQH_CANONICAL_MAP,
+    FIQH_DOMAIN_HINTS_RE,
     FRAMING_META_TOKENS,
     GENERIC_LEGAL_MODIFIERS,
     INDONESIAN_STOPWORDS,
@@ -244,6 +245,7 @@ class HybridRetriever:
             return []
 
         query_tokens, typo_changes = self.analyze_query(query)
+        raw_user_tokens = set(tokenize_indonesian(query))
         query_token_set = set(query_tokens)
         query_substantive_set = {tok for tok in query_tokens if tok not in FRAMING_META_TOKENS}
         core_subject_tokens = {
@@ -270,7 +272,11 @@ class HybridRetriever:
         bm25_by_id = {did: float(max(0.0, score)) for did, score in zip(cand_ids, raw_bm25_scores)}
 
         bm25_ranked = sorted(cand_ids, key=lambda did: bm25_by_id[did], reverse=True)
-        bm25_rank_map = {did: idx + 1 for idx, did in enumerate(bm25_ranked)}
+        worst_rank = len(cand_ids) + 1
+        bm25_rank_map = {
+            did: (idx + 1 if bm25_by_id[did] > 0.0 else worst_rank)
+            for idx, did in enumerate(bm25_ranked)
+        }
 
         # 2. Dense vector similarity (ChromaDB primary, exact NumPy cosine fallback)
         dense_sim_by_id: Dict[str, float] = {did: 0.0 for did in cand_ids}
@@ -312,6 +318,27 @@ class HybridRetriever:
             else 0.0
         )
 
+        doc_tokens_map: Dict[str, float] = {}
+        core_total_idf = (
+            sum(self._idf.get(tok, self._oov_idf) for tok in core_subject_tokens)
+            if core_subject_tokens
+            else 0.0
+        )
+        oov_core_count = (
+            sum(
+                1
+                for tok in core_subject_tokens
+                if tok not in self._idf and tok in raw_user_tokens
+            )
+            if core_subject_tokens
+            else 0
+        )
+        oov_core_ratio = (
+            oov_core_count / len(core_subject_tokens)
+            if core_subject_tokens
+            else 0.0
+        )
+
         for did in cand_ids:
             doc = self.doc_by_id[did]
             doc_sub_set = self._doc_substantive_sets[did]
@@ -322,19 +349,41 @@ class HybridRetriever:
                 if core_subject_tokens
                 else 1.0
             )
+            core_sub_lex = (
+                sum(
+                    self._idf.get(tok, self._oov_idf)
+                    for tok in (core_subject_tokens & doc_sub_set)
+                ) / core_total_idf
+                if core_total_idf > 0
+                else core_coverage
+            )
 
             dense_sim = dense_sim_by_id[did]
             bm25_val = bm25_by_id[did]
             title_tokens = self._doc_title_sets[did]
             title_hit = (
-                len(query_substantive_set & title_tokens) / max(len(query_substantive_set), 1)
-                if query_substantive_set
-                else 0.0
+                sum(
+                    self._idf.get(tok, self._oov_idf)
+                    for tok in (query_substantive_set & title_tokens)
+                ) / total_idf
+                if total_idf > 0
+                else (
+                    len(query_substantive_set & title_tokens) / max(len(query_substantive_set), 1)
+                    if query_substantive_set
+                    else 0.0
+                )
             )
             core_title_hit = (
-                len(core_subject_tokens & title_tokens) / len(core_subject_tokens)
-                if core_subject_tokens
-                else 0.0
+                sum(
+                    self._idf.get(tok, self._oov_idf)
+                    for tok in (core_subject_tokens & title_tokens)
+                ) / core_total_idf
+                if core_total_idf > 0
+                else (
+                    len(core_subject_tokens & title_tokens) / len(core_subject_tokens)
+                    if core_subject_tokens
+                    else 0.0
+                )
             )
             unrequested_shalat = (
                 (title_tokens & SHALAT_SUBTYPES) - query_token_set
@@ -344,6 +393,8 @@ class HybridRetriever:
 
             if subject_mismatch:
                 sub_lex = 0.0
+                eff_sub_lex = 0.0
+                eff_title_hit = 0.0
                 bm25_sig = 0.0
             else:
                 if query_substantive_set and total_idf > 0:
@@ -353,20 +404,29 @@ class HybridRetriever:
                     sub_lex = hit_idf / total_idf
                 else:
                     sub_lex = lex_overlap
-                bm25_raw_sig = (bm25_val / (bm25_val + 2.0)) if bm25_val > 0 else 0.0
+                # Promote core overlap only when core tokens hit the title or single-token query,
+                # avoiding incidental body mentions ("syarat sah wudhu" -> APD fatwa) inflating sub_lex.
+                if core_coverage >= 0.85 and (core_title_hit > 0.0 or len(query_substantive_set) == 1):
+                    eff_sub_lex = max(sub_lex, 0.85 * core_sub_lex)
+                elif core_title_hit >= 0.45 and core_coverage >= 0.45 and oov_core_count == 0:
+                    eff_sub_lex = max(sub_lex, 0.72 * core_sub_lex)
+                else:
+                    eff_sub_lex = sub_lex
+                eff_title_hit = max(title_hit, 0.80 * core_title_hit)
+                bm25_raw_sig = (bm25_val / (bm25_val + 1.8)) if bm25_val > 0 else 0.0
                 bm25_sig = (
-                    bm25_raw_sig * min(1.0, sub_lex * 2.5) if query_substantive_set else bm25_raw_sig
+                    bm25_raw_sig * min(1.0, eff_sub_lex * 2.5) if query_substantive_set else bm25_raw_sig
                 )
 
             if mode == "bm25":
                 rank_score = bm25_val
                 calibrated = min(0.14, 0.30 * dense_sim) if subject_mismatch else min(
-                    1.0, 0.60 * sub_lex + 0.40 * bm25_sig
+                    1.0, 0.60 * eff_sub_lex + 0.40 * bm25_sig
                 )
             elif mode == "dense":
                 rank_score = dense_sim
                 calibrated = min(0.14, 0.30 * dense_sim) if subject_mismatch else min(
-                    1.0, 0.70 * dense_sim + 0.30 * sub_lex
+                    1.0, 0.70 * dense_sim + 0.30 * eff_sub_lex
                 )
             else:
                 rrf = (1.0 / (rrf_k + bm25_rank_map[did])) + (1.0 / (rrf_k + dense_rank_map[did]))
@@ -386,9 +446,9 @@ class HybridRetriever:
                     )
                     else 0.0
                 )
-                title_rank_boost = (0.0024 * title_hit) + (
-                    0.0012
-                    if (title_hit >= 0.75 and not unrequested_shalat and self._doc_is_foundational[did])
+                title_rank_boost = (0.0032 * title_hit) + (
+                    0.0028
+                    if (title_hit >= 0.85 and not unrequested_shalat)
                     else 0.0
                 )
                 spec_penalty = (
@@ -401,29 +461,65 @@ class HybridRetriever:
                     + syafii_tie_boost
                     + overview_boost
                     + title_rank_boost
-                    + (0.001 * sub_lex)
+                    + (0.0030 * eff_sub_lex)
+                    + (0.0015 * bm25_sig)
+                    + (0.0015 * dense_sim)
                     - spec_penalty
                 )
+                if subject_mismatch:
+                    rank_score *= 0.15
 
                 if subject_mismatch:
                     calibrated = min(0.14, 0.30 * dense_sim)
                 else:
-                    min_dense_gate = 0.10 if len(query_substantive_set) == 1 else 0.22
+                    min_dense_gate = 0.08 if len(core_subject_tokens) <= 1 else 0.20
                     lex_corroborated = (
-                        (sub_lex >= 0.45 and dense_sim >= min_dense_gate and bm25_val > 0)
-                        or (sub_lex >= 0.80 and bm25_val >= 3.0)
-                        or (sub_lex >= 0.50 and core_title_hit >= 0.50 and bm25_val >= 3.5)
+                        (eff_sub_lex >= 0.45 and dense_sim >= min_dense_gate and bm25_val > 0)
+                        or (core_title_hit >= 0.50 and core_coverage >= 0.85 and bm25_val >= 2.0)
+                        or (
+                            core_title_hit >= 0.45
+                            and dense_sim >= min_dense_gate
+                            and bm25_val >= 4.0
+                            and oov_core_count == 0
+                        )
                     )
                     if lex_corroborated:
-                        dense_scaled = min(1.0, dense_sim / 0.50)
+                        dense_scaled = min(1.0, dense_sim / 0.45)
                         calibrated = min(
                             0.98,
-                            (0.32 * dense_scaled) + (0.33 * sub_lex) + (0.20 * bm25_sig) + (0.15 * title_hit),
+                            (0.28 * dense_scaled) + (0.35 * eff_sub_lex) + (0.22 * bm25_sig) + (0.15 * eff_title_hit),
                         )
                     else:
-                        calibrated = min(1.0, (0.45 * dense_sim) + (0.35 * sub_lex) + (0.20 * bm25_sig))
+                        calibrated = min(1.0, (0.42 * dense_sim) + (0.38 * eff_sub_lex) + (0.20 * bm25_sig))
                         if core_coverage < 0.40 and dense_sim < 0.22:
                             calibrated = min(0.22, calibrated)
+
+                    # Incidental body-only mentions without title match or semantic alignment
+                    raw_sub_count = len(raw_user_tokens & query_substantive_set)
+                    if core_title_hit == 0.0 and dense_sim < min_dense_gate:
+                        if raw_sub_count >= 2 or dense_sim <= 0.02:
+                            calibrated = min(0.22, calibrated)
+                        else:
+                            calibrated = min(0.42, calibrated)
+
+                    # Out-of-vocabulary heavy OOD queries (e.g. "pajak karbon blockchain NFT")
+                    if (
+                        (oov_core_count >= 2 and (oov_core_ratio >= 0.45 or core_coverage < 0.65))
+                        or (oov_core_count >= 1 and core_title_hit == 0.0 and oov_core_ratio >= 0.45)
+                    ):
+                        calibrated = min(0.20, calibrated)
+
+                    # Guard against trivia/news OOD prompts (e.g. "siapa presiden indonesia sekarang")
+                    # whose single non-domain word happens to appear incidentally in a historical backdrop.
+                    has_domain_hint = bool(FIQH_DOMAIN_HINTS_RE.search(query)) or bool(
+                        FIQH_DOMAIN_HINTS_RE.search(dense_query_text or "")
+                    )
+                    if (
+                        not has_domain_hint
+                        and core_title_hit == 0.0
+                        and dense_sim < 0.35
+                    ):
+                        calibrated = min(0.20, calibrated)
 
             scored_rows.append(
                 (rank_score, round(calibrated, 4), doc, bm25_val, dense_sim, bool(unrequested_shalat), core_coverage)
@@ -433,7 +529,7 @@ class HybridRetriever:
 
         results: List[RetrievedChunk] = []
         top_calibrated = scored_rows[0][1] if scored_rows else 0.0
-        min_secondary = max(0.42, top_calibrated * 0.72)
+        min_secondary = max(0.38, top_calibrated * 0.65)
 
         if is_all_sources and top_calibrated >= 0.25 and dual_source_explicit:
             # Explicit dual-source query ("Fathul Qorib dan Fatwa MUI"): pair best Kitab Syafi'i + best Fatwa MUI
@@ -466,15 +562,21 @@ class HybridRetriever:
             selected_rows = []
             used_ids: Set[str] = set()
             for idx, row in enumerate(scored_rows[:top_k]):
-                if idx == 0 or (row[1] >= min_secondary and not row[5]):
+                if idx == 0 or (row[1] >= min_secondary and not row[5] and row[6] > 0):
                     selected_rows.append(row)
                     used_ids.add(row[2]["doc_id"])
 
             represented = {r[2]["mazhab"] for r in selected_rows}
-            companion_threshold = max(0.45, top_calibrated * 0.62)
-            for row in scored_rows[1:25]:
+            companion_threshold = max(0.30, top_calibrated * 0.38)
+            for row in scored_rows[1:]:
                 m_name = row[2]["mazhab"]
-                if m_name not in represented and not row[5] and row[1] >= companion_threshold and row[6] >= 0.50:
+                if (
+                    m_name not in represented
+                    and not row[5]
+                    and row[1] >= companion_threshold
+                    and row[6] >= 0.35
+                    and row[3] >= 3.0
+                ):
                     selected_rows.append(row)
                     represented.add(m_name)
                     used_ids.add(row[2]["doc_id"])
