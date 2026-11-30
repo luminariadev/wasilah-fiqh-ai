@@ -177,6 +177,16 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
         : "text-ink-500 font-medium hover:bg-white/65 hover:text-ink-900 border-transparent"
     }`;
 
+  const isAdminRoute = pathname?.startsWith("/admin") || pathname?.startsWith("/reviewer");
+
+  if (isAdminRoute) {
+    return (
+      <div className="min-h-screen w-full flex flex-col relative">
+        <main className="flex-1 flex flex-col min-w-0 min-h-screen">{children}</main>
+      </div>
+    );
+  }
+
   return (
     <div className="min-h-screen lg:h-screen lg:flex lg:overflow-hidden relative">
       {/* Transient Feedback Toast */}

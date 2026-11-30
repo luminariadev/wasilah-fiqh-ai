@@ -1,8 +1,10 @@
 "use client";
 
+import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 import {
   Activity,
+  ArrowLeft,
   CheckCircle2,
   ClipboardList,
   Clock,
@@ -339,24 +341,46 @@ export default function ReviewerPage() {
               {verifyingAuth ? "Memverifikasi..." : "Masuk Panel Admin"}
             </button>
           </form>
+
+          <div className="pt-2 border-t border-slate-200/70 text-center">
+            <Link
+              href="/"
+              className="inline-flex items-center gap-1.5 text-xs font-semibold text-ink-500 hover:text-brand-600 transition"
+            >
+              <ArrowLeft className="w-3.5 h-3.5" />
+              Kembali ke Halaman Publik WAFIQ
+            </Link>
+          </div>
         </div>
       </div>
     );
   }
 
   return (
-    <div className="flex-1 overflow-y-auto custom-scroll px-4 sm:px-6 py-5">
-      <div className="max-w-4xl mx-auto space-y-5 view-enter">
+    <div className="flex-1 overflow-y-auto custom-scroll px-4 sm:px-8 py-6">
+      <div className="max-w-5xl mx-auto space-y-5 view-enter">
         <div className="glass-card rounded-[26px] p-5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-          <div>
-            <h2 className="text-lg sm:text-xl font-bold text-ink-900">
-              Panel Admin &amp; Maintenance WAFIQ
-            </h2>
-            <p className="text-xs sm:text-sm text-ink-500 mt-0.5">
-              Pantau tiket <em>Tawaqquf</em>, log gap korpus, ekspor data latih, serta status sistem secara tertutup.
-            </p>
+          <div className="flex items-start gap-3">
+            <div className="w-10 h-10 rounded-2xl purple-grad text-white flex items-center justify-center shadow-sm shrink-0">
+              <Lock className="w-4 h-4" />
+            </div>
+            <div>
+              <h2 className="text-lg sm:text-xl font-bold text-ink-900">
+                Panel Admin &amp; Maintenance WAFIQ
+              </h2>
+              <p className="text-xs sm:text-sm text-ink-500 mt-0.5">
+                Ruang kerja internal terpisah untuk tinjauan <em>Tawaqquf</em>, gap korpus, ekspor data latih, dan status sistem.
+              </p>
+            </div>
           </div>
           <div className="flex flex-wrap items-center gap-2 shrink-0">
+            <Link
+              href="/"
+              className="glass-btn inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-full text-xs font-semibold text-ink-700 hover:bg-white transition"
+            >
+              <ArrowLeft className="w-3.5 h-3.5" />
+              Web Publik
+            </Link>
             <button
               type="button"
               onClick={() => {
