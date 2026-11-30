@@ -485,9 +485,9 @@ export default function ChatPage() {
         <div className="flex items-center gap-2 min-w-0">
           <div className="ai-orb-mini w-8 h-8 shrink-0" />
           <div className="min-w-0">
-            <h2 className="text-sm font-bold text-ink-900 leading-tight truncate">WasilahFiqh</h2>
+            <h2 className="text-sm font-bold text-ink-900 leading-tight truncate">WAFIQ</h2>
             <p className="text-[11px] text-emerald-600 font-medium truncate">
-              ● Rujukan Fikih Bersanad
+              ● Wasilah Fiqh Bersanad
             </p>
           </div>
         </div>

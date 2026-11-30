@@ -498,3 +498,63 @@ class HITLStore:
             "unreviewed_count": int(row["unreviewed_count"]),
             "low_confidence_count": int(row["low_confidence_count"]),
         }
+
+    def top_corpus_gaps(self, limit: int = 10) -> List[Dict[str, Any]]:
+        """Aggregate recurring Tawaqquf, mismatch, or <65% queries to guide corpus updates."""
+        with self._connect() as conn:
+            rows = conn.execute(
+                self._q(
+                    """
+                    SELECT query, status, confidence_score, user_feedback, created_at
+                    FROM audit_logs
+                    WHERE status != 'conversational'
+                      AND (
+                        status = 'abstained_escalated'
+                        OR confidence_score < 0.65
+                        OR user_feedback = 'mismatch'
+                      )
+                    ORDER BY created_at DESC
+                    LIMIT 500
+                    """
+                )
+            ).fetchall()
+
+        buckets: Dict[str, Dict[str, Any]] = {}
+        for row in rows:
+            raw_q = str(row["query"] or "").strip()
+            key = " ".join(raw_q.lower().split())
+            if not key:
+                continue
+            entry = buckets.get(key)
+            score = float(row["confidence_score"] or 0.0)
+            if entry is None:
+                buckets[key] = {
+                    "query": raw_q,
+                    "hits": 1,
+                    "confidence_sum": score,
+                    "latest_status": row["status"],
+                    "has_mismatch": row["user_feedback"] == "mismatch",
+                    "last_seen": row["created_at"],
+                }
+            else:
+                entry["hits"] += 1
+                entry["confidence_sum"] += score
+                if row["user_feedback"] == "mismatch":
+                    entry["has_mismatch"] = True
+
+        ranked = sorted(
+            buckets.values(),
+            key=lambda item: (item["hits"], 1 if item["has_mismatch"] else 0, item["last_seen"]),
+            reverse=True,
+        )[:limit]
+        return [
+            {
+                "query": item["query"],
+                "hits": item["hits"],
+                "avg_confidence": round(item["confidence_sum"] / item["hits"], 4),
+                "latest_status": item["latest_status"],
+                "has_mismatch": item["has_mismatch"],
+                "last_seen": item["last_seen"],
+            }
+            for item in ranked
+        ]

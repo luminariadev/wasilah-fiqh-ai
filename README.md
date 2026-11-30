@@ -1,4 +1,4 @@
-# WasilahFiqh (`wasilah-fiqh-ai`)
+# WAFIQ (`Wasilah Fiqh` / `wasilah-fiqh-ai`)
 
 **Asisten AI Fikih Terbimbing Berbasis Model Fatwa Hibrida (*Hybrid RAG + Ethics-in-Code + Human-in-the-Loop*)**
 
@@ -45,7 +45,7 @@ Dokumentasi teknis lengkap:
    * **Abstention Gate (*Tawaqquf* Otomatis):** Menolak berspekulasi ketika bukti korpus tidak memadai (`relevance_score < 0.25`) dan langsung membuat tiket antrean **Human-in-the-Loop (HITL)**.
    * **Strict Citation & Anti-Talfiq Verifier:** Memvalidasi setiap tag `[doc_id]` serta memisahkan atribusi mazhab dan nama kitab pada jawaban komparatif.
 4. **Log Audit, Feedback *Sesuai / Tidak Sesuai*, & Ekspor Dataset (`src/backend/hitl/store.py`):** Mencatat seluruh riwayat respons (`/ask` & `/ask/stream`) ke database SQLite atau PostgreSQL (Neon Postgres). Pengguna dapat menekan tombol **Sesuai** atau **Tidak Sesuai** langsung di UI Chat; laporan *Tidak Sesuai* otomatis mengeskalasi tiket HITL (`user_reported_mismatch`) ke halaman `/reviewer`, dan data dapat diunduh dalam format `.jsonl` atau `.csv` (`/audit/export`) untuk evaluasi lanjutan.
-5. **Frontend *Aurora Glassmorphism*, Chat History Lokal, & PWA (`src/frontend/`):** Streaming jawaban SSE (`/ask/stream`), format jawaban 2 bagian (**1. Jawaban** sintesis kitab Syafi'i & Fatwa MUI, **2. Sumber Referensi** beserta tautan `/pustaka?doc=`, & `Catatan WasilahFiqh`), halaman `/pustaka` (direktori 347 rujukan berpaginasi 30 dokumen per muat) dan `/reviewer` (Antrean HITL + tab `Log Audit & Data Latih`), penyimpanan **Riwayat Percakapan** di `localStorage` perangkat (`wasilah_chat_sessions_v1`, maks 30 sesi, tanpa profil pribadi di server), serta dukungan **PWA lengkap** (`manifest.webmanifest`, `sw.js`, `offline.html`, ikon kitab-aurora).
+5. **Frontend *Aurora Glassmorphism*, Chat History Lokal, & PWA (`src/frontend/`):** Branding **WAFIQ** (*Wasilah Fiqh*), streaming jawaban SSE (`/ask/stream`), format jawaban 2 bagian (**1. Jawaban** sintesis kitab Syafi'i & Fatwa MUI, **2. Sumber Referensi** beserta tautan `/pustaka?doc=`, & `Catatan WAFIQ`), navigasi publik bersih (`Smart Chat` & `Pustaka Kitab` 347 rujukan), panel internal **`/admin`** (juga di `/reviewer`) yang diproteksi kata sandi `WAFIQ_ADMIN_KEY` untuk Antrean HITL + Log Audit & Gap Korpus + Status Sistem, penyimpanan **Riwayat Percakapan** di `localStorage` perangkat (`wasilah_chat_sessions_v1`, maks 30 sesi, tanpa login user), serta dukungan **PWA lengkap**.
 
 ---
 

@@ -122,7 +122,7 @@ def test_ask_dual_source_syafii_and_fatwa_mui_synthesis(tmp_path: Path) -> None:
     assert "**2. Sumber Referensi**" in body["answer"]
     assert "Sejalan dengan kaidah tersebut, menurut **Fatwa MUI**" in body["answer"]
     assert "/pustaka?doc=MUI-02-2010" in body["answer"]
-    assert "Catatan WasilahFiqh:" in body["answer"]
+    assert "Catatan WAFIQ:" in body["answer"]
 
 
 def test_unsupported_mazhab_scope_abstains_cleanly(tmp_path: Path) -> None:
@@ -184,3 +184,51 @@ def test_out_of_domain_abstains_escalates_and_reviews_hitl(tmp_path: Path) -> No
     assert reviewed["status"] == "rejected"
     assert reviewed["reviewer_name"] == "Rizki Maulana (Role 1)"
     assert reviewed["reviewed_at"] is not None
+
+
+def test_admin_key_protects_hitl_and_audit_while_public_ask_stays_open(tmp_path: Path) -> None:
+    app = create_app(db_path=tmp_path / "hitl_locked.db", admin_key="wafiq-secret-key")
+    client = TestClient(app)
+
+    # Public routes must work without any login or admin header
+    assert client.get("/health").status_code == 200
+    ask_resp = client.post(
+        "/ask",
+        json={"query": "rokok", "mazhab_filter": "Semua", "mode": "hybrid", "top_k": 3},
+    )
+    assert ask_resp.status_code == 200
+    req_id = ask_resp.json()["request_id"]
+    assert (
+        client.post(
+            f"/audit/feedback/{req_id}",
+            json={"verdict": "mismatch", "notes": "Belum ada"},
+        ).status_code
+        == 200
+    )
+
+    # Protected admin endpoints must reject unauthenticated callers
+    for protected_call in (
+        lambda: client.get("/hitl/queue"),
+        lambda: client.get("/audit/logs"),
+        lambda: client.get("/audit/stats"),
+        lambda: client.get("/audit/export"),
+        lambda: client.get("/admin/system"),
+        lambda: client.post("/admin/verify"),
+    ):
+        assert protected_call().status_code == 401
+
+    # Valid admin key grants access + top corpus gaps & system stats
+    headers = {"X-Admin-Key": "wafiq-secret-key"}
+    verify_res = client.post("/admin/verify", headers=headers)
+    assert verify_res.status_code == 200
+    assert verify_res.json() == {"authenticated": True, "auth_required": True}
+
+    sys_res = client.get("/admin/system", headers=headers)
+    assert sys_res.status_code == 200
+    sys_body = sys_res.json()
+    assert sys_body["corpus"]["total_documents"] == 347
+    assert any(g["query"] == "rokok" for g in sys_body["top_gaps"])
+
+    queue_res = client.get("/hitl/queue", headers=headers)
+    assert queue_res.status_code == 200
+    assert len(queue_res.json()) >= 1

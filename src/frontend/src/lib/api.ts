@@ -156,6 +156,34 @@ export interface AuditFeedbackPayload {
   expected_topic?: string;
 }
 
+export interface CorpusGapItem {
+  query: string;
+  hits: number;
+  avg_confidence: number;
+  latest_status: string;
+  has_mismatch: boolean;
+  last_seen: string;
+}
+
+export interface AdminVerifyResponse {
+  authenticated: boolean;
+  auth_required: boolean;
+}
+
+export interface AdminSystemResponse {
+  brand: string;
+  auth_required: boolean;
+  database_backend: string;
+  llm_provider: string;
+  corpus: CorpusStatsResponse;
+  audit_summary: AuditSummaryStats;
+  top_gaps: CorpusGapItem[];
+}
+
+function buildAdminHeaders(adminKey?: string): Record<string, string> {
+  return adminKey?.trim() ? { "X-Admin-Key": adminKey.trim() } : {};
+}
+
 async function fetchJson<T>(path: string, init?: RequestInit): Promise<T> {
   const res = await fetch(`${resolveApiBaseUrl()}${path}`, {
     ...init,
@@ -245,38 +273,62 @@ export async function streamAskWasilah(
   }
 }
 
-export function getHitlQueue(status?: string): Promise<HITLTicket[]> {
+export function verifyAdminKey(adminKey?: string): Promise<AdminVerifyResponse> {
+  return fetchJson<AdminVerifyResponse>("/admin/verify", {
+    method: "POST",
+    headers: buildAdminHeaders(adminKey),
+  });
+}
+
+export function getAdminSystem(adminKey?: string): Promise<AdminSystemResponse> {
+  return fetchJson<AdminSystemResponse>("/admin/system", {
+    headers: buildAdminHeaders(adminKey),
+  });
+}
+
+export function getHitlQueue(status?: string, adminKey?: string): Promise<HITLTicket[]> {
   const qs = status && status !== "all" ? `?status=${encodeURIComponent(status)}` : "";
-  return fetchJson<HITLTicket[]>(`/hitl/queue${qs}`);
+  return fetchJson<HITLTicket[]>(`/hitl/queue${qs}`, {
+    headers: buildAdminHeaders(adminKey),
+  });
 }
 
 export function submitHitlReview(
   ticketId: string,
-  payload: HITLReviewPayload
+  payload: HITLReviewPayload,
+  adminKey?: string
 ): Promise<HITLTicket> {
   return fetchJson<HITLTicket>(`/hitl/review/${encodeURIComponent(ticketId)}`, {
     method: "POST",
+    headers: buildAdminHeaders(adminKey),
     body: JSON.stringify(payload),
   });
 }
 
-export function getAuditLogs(params?: {
-  status?: string;
-  feedback?: string;
-  low_confidence?: boolean;
-  limit?: number;
-}): Promise<AuditLogItem[]> {
+export function getAuditLogs(
+  params?: {
+    status?: string;
+    feedback?: string;
+    low_confidence?: boolean;
+    limit?: number;
+  },
+  adminKey?: string
+): Promise<AuditLogItem[]> {
   const sp = new URLSearchParams();
   if (params?.status) sp.set("status", params.status);
   if (params?.feedback) sp.set("feedback", params.feedback);
   if (params?.low_confidence) sp.set("low_confidence", "true");
   if (params?.limit) sp.set("limit", String(params.limit));
   const qs = sp.toString();
-  return fetchJson<AuditLogItem[]>(`/audit/logs${qs ? `?${qs}` : ""}`);
+  return fetchJson<AuditLogItem[]>(`/audit/logs${qs ? `?${qs}` : ""}`, {
+    headers: buildAdminHeaders(adminKey),
+  });
 }
 
-export function getAuditStats(): Promise<AuditSummaryStats> {
-  return fetchJson<AuditSummaryStats>("/audit/stats");
+export function getAuditStats(adminKey?: string): Promise<AuditSummaryStats> {
+  return fetchJson<AuditSummaryStats>("/audit/stats", {
+    headers: buildAdminHeaders(adminKey),
+  });
 }
 
 export function submitAuditFeedback(
@@ -296,4 +348,28 @@ export function getAuditExportUrl(
   const sp = new URLSearchParams({ format });
   if (onlyMismatch) sp.set("only_mismatch", "true");
   return `${resolveApiBaseUrl()}/audit/export?${sp.toString()}`;
+}
+
+export async function downloadAuditExport(
+  format: "jsonl" | "csv",
+  onlyMismatch = false,
+  adminKey?: string
+): Promise<void> {
+  const url = getAuditExportUrl(format, onlyMismatch);
+  const res = await fetch(url, {
+    headers: buildAdminHeaders(adminKey),
+    cache: "no-store",
+  });
+  if (!res.ok) {
+    throw new Error(`HTTP ${res.status}`);
+  }
+  const blob = await res.blob();
+  const objectUrl = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = objectUrl;
+  a.download = `wafiq_audit_dataset.${format}`;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  URL.revokeObjectURL(objectUrl);
 }

@@ -2,8 +2,8 @@ import type { MetadataRoute } from "next";
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: "WasilahFiqh | Asisten Fikih Bersanad",
-    short_name: "WasilahFiqh",
+    name: "WAFIQ | Wasilah Fiqh Bersanad",
+    short_name: "WAFIQ",
     description:
       "Asisten pencarian rujukan fikih bersanad berbasis kitab Mazhab Syafi'i (Safinatun Najah, Kasyifatus Saja, Fathul Qorib) dan Fatwa MUI / DSN-MUI.",
     start_url: "/",

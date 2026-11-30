@@ -12,18 +12,18 @@ const plusJakarta = Plus_Jakarta_Sans({
 });
 
 export const metadata: Metadata = {
-  applicationName: "WasilahFiqh",
+  applicationName: "WAFIQ",
   title: {
-    default: "WasilahFiqh | Asisten Fikih Bersanad",
-    template: "%s | WasilahFiqh",
+    default: "WAFIQ | Wasilah Fiqh Bersanad",
+    template: "%s | WAFIQ",
   },
   description:
-    "Asisten pencarian rujukan fikih bersanad berbasis kitab Mazhab Syafi'i (Safinatun Najah, Kasyifatus Saja, Fathul Qorib), Fatwa MUI, dan Ethics-in-Code.",
+    "WAFIQ (Wasilah Fiqh): Asisten pencarian rujukan fikih bersanad berbasis kitab Mazhab Syafi'i (Safinatun Najah, Kasyifatus Saja, Fathul Qorib), Fatwa MUI, dan Ethics-in-Code.",
   manifest: "/manifest.webmanifest",
   appleWebApp: {
     capable: true,
     statusBarStyle: "default",
-    title: "WasilahFiqh",
+    title: "WAFIQ",
   },
   icons: {
     icon: [

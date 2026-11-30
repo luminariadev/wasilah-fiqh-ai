@@ -166,7 +166,7 @@ def test_rukun_shalat_does_not_return_jenazah_and_uses_structured_format(tmp_pat
         assert "**1. Jawaban**" in body["answer"]
         assert "**2. Sumber Referensi**" in body["answer"]
         assert "/pustaka?doc=SAF-006" in body["answer"]
-        assert "Catatan WasilahFiqh:" in body["answer"]
+        assert "Catatan WAFIQ:" in body["answer"]
 
     # Asking explicitly for jenazah still resolves cleanly to SAF-032
     jenazah = client.post(

@@ -1,18 +1,19 @@
-"""FastAPI application entrypoint for WasilahFiqh."""
+"""FastAPI application entrypoint for WAFIQ (Wasilah Fiqh)."""
 
 from __future__ import annotations
 
 import asyncio
 import csv
+import hmac
 import io
 import json
 import os
 import re
 import uuid
 from pathlib import Path
-from typing import AsyncGenerator, List, Optional
+from typing import Any, AsyncGenerator, Dict, List, Optional
 
-from fastapi import FastAPI, HTTPException, Query
+from fastapi import Depends, FastAPI, Header, HTTPException, Query
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import Response, StreamingResponse
 
@@ -52,7 +53,7 @@ GREETING_PATTERN = re.compile(
     r"^(assalamu['’]?alaikum(?:\s+warahmatullahi(?:\s+wabarakatuh)?|\s+wr\.?\s*wb\.?)?|askum|salam|"
     r"p|halo(?:\s+(?:min|wasilah|kak|ustadz?))?|hai(?:\s+(?:min|wasilah))?|hello|hi|tes|test|cek|"
     r"(?:selamat\s+)?(?:pagi|siang|sore|malam)|"
-    r"terima\s+kasih|makasih|syukron|siapa\s+kamu|kamu\s+siapa|apa\s+itu\s+wasilahfiqh|"
+    r"terima\s+kasih|makasih|syukron|siapa\s+kamu|kamu\s+siapa|apa\s+itu\s+(?:wafiq|wasilahfiqh)|"
     r"kamu\s+bisa\s+apa|bisa\s+bantu\s+apa)[\s!?.]*$",
     re.IGNORECASE,
 )
@@ -99,7 +100,7 @@ def _build_conversational_reply(query: str) -> Optional[str]:
         else ""
     )
     return (
-        f"{greeting_prefix} **WasilahFiqh**, asisten pencarian rujukan "
+        f"{greeting_prefix} **WAFIQ** (*Wasilah Fiqh*), asisten pencarian rujukan "
         "fikih terbimbing yang berfokus pada kitab Mazhab Syafi'i bersanad (seperti *Matan Safinatun Najah*, "
         "*Kasyifatus Saja*, *Fathul Qorib Al-Mujib Jilid 1 & 2*, dan *Minhajut Thalibin*) serta "
         "himpunan resmi **Fatwa MUI** dan **DSN-MUI**.\n\n"
@@ -130,7 +131,7 @@ def _build_friendly_abstention_message(
 ) -> str:
     if unsupported_mazhab:
         return (
-            f"Mohon maaf, cakupan korpus WasilahFiqh saat ini difokuskan khusus pada **kitab Mazhab Syafi'i** "
+            f"Mohon maaf, cakupan korpus WAFIQ saat ini difokuskan khusus pada **kitab Mazhab Syafi'i** "
             "(*Safinatun Najah*, *Kasyifatus Saja*, *Fathul Qorib*, *Minhajut Thalibin*) serta **Fatwa MUI / DSN-MUI**. "
             f"Rujukan khusus **Mazhab {unsupported_mazhab}** sedang dinonaktifkan sementara agar jawaban tidak tercampur lintas mazhab.\n\n"
             f"Pertanyaan Anda tetap dicatat untuk tinjauan pakar (**HITL**) dengan nomor tiket **{ticket_id}**."
@@ -153,7 +154,7 @@ def _build_friendly_abstention_message(
     return (
         "Sepertinya pertanyaan ini berada di luar cakupan kajian fikih Islam dan fatwa MUI "
         "yang menjadi spesialisasi saya, atau berupa teks yang belum dapat dikenali sebagai pertanyaan fikih.\n\n"
-        "Sebagai **WasilahFiqh**, saya difokuskan untuk menelusuri rujukan bersanad dari kitab Mazhab Syafi'i "
+        "Sebagai **WAFIQ** (*Wasilah Fiqh*), saya difokuskan untuk menelusuri rujukan bersanad dari kitab Mazhab Syafi'i "
         "(*Safinatun Najah*, *Kasyifatus Saja*, *Fathul Qorib*, *Minhajut Thalibin*) serta **Fatwa MUI** dan **DSN-MUI**. "
         "Anda dapat mencoba menanyakan hal seperti:\n"
         "1. Hukum air bersuci & air daur ulang, rukun shalat, pembatal wudhu, tayamum, atau shalat qashar.\n"
@@ -168,15 +169,34 @@ def create_app(
     corpus_dir: str | Path | None = None,
     persist_directory: str | Path | None = None,
     abstention_threshold: float = 0.25,
+    admin_key: Optional[str] = None,
 ) -> FastAPI:
     app = FastAPI(
-        title="WasilahFiqh API",
+        title="WAFIQ API",
         description=(
-            "Asisten AI Pencarian Rujukan Fikih Terbimbing (Hybrid RAG + "
-            "Mazhab Attribution + Ethics-in-Code + Human-in-the-Loop)"
+            "WAFIQ (Wasilah Fiqh): Asisten AI Pencarian Rujukan Fikih Terbimbing "
+            "(Hybrid RAG + Mazhab Attribution + Ethics-in-Code + Human-in-the-Loop)"
         ),
         version="0.3.0",
     )
+
+    resolved_admin_key = (
+        os.getenv("WAFIQ_ADMIN_KEY", "") if admin_key is None else admin_key
+    ).strip()
+
+    def require_admin(
+        x_admin_key: Optional[str] = Header(default=None),
+        admin_key_q: Optional[str] = Query(default=None, alias="admin_key"),
+    ) -> bool:
+        if not resolved_admin_key:
+            return True
+        candidate = (x_admin_key or admin_key_q or "").strip()
+        if not candidate or not hmac.compare_digest(candidate, resolved_admin_key):
+            raise HTTPException(
+                status_code=401,
+                detail="Akses Admin WAFIQ memerlukan kata sandi yang valid.",
+            )
+        return True
 
     extra_origins = [
         o.strip() for o in os.getenv("CORS_ORIGINS", "").split(",") if o.strip()
@@ -701,14 +721,37 @@ def create_app(
             raise HTTPException(status_code=404, detail=f"Document '{doc_id}' not found")
         return doc
 
-    @app.get("/hitl/queue", response_model=List[HITLTicketResponse])
+    @app.post("/admin/verify")
+    def verify_admin(_auth: bool = Depends(require_admin)) -> Dict[str, bool]:
+        return {
+            "authenticated": True,
+            "auth_required": bool(resolved_admin_key),
+        }
+
+    @app.get("/admin/system", dependencies=[Depends(require_admin)])
+    def admin_system_status() -> Dict[str, Any]:
+        return {
+            "brand": "WAFIQ (Wasilah Fiqh)",
+            "auth_required": bool(resolved_admin_key),
+            "database_backend": (
+                "PostgreSQL (Neon)"
+                if hitl_store._use_postgres
+                else f"SQLite ({hitl_store.db_path.name})"
+            ),
+            "llm_provider": llm_service.provider,
+            "corpus": retriever.stats(),
+            "audit_summary": hitl_store.audit_summary_stats(),
+            "top_gaps": hitl_store.top_corpus_gaps(limit=10),
+        }
+
+    @app.get("/hitl/queue", response_model=List[HITLTicketResponse], dependencies=[Depends(require_admin)])
     def list_hitl_queue(
         status: Optional[str] = Query(default=None, pattern="^(pending|verified|corrected|rejected)$")
     ) -> List[HITLTicketResponse]:
         tickets = hitl_store.list_tickets(status=status)
         return [HITLTicketResponse(**t) for t in tickets]
 
-    @app.post("/hitl/review/{ticket_id}", response_model=HITLTicketResponse)
+    @app.post("/hitl/review/{ticket_id}", response_model=HITLTicketResponse, dependencies=[Depends(require_admin)])
     def review_hitl_ticket(ticket_id: str, payload: HITLReviewRequest) -> HITLTicketResponse:
         updated = hitl_store.review_ticket(
             ticket_id=ticket_id,
@@ -722,7 +765,7 @@ def create_app(
             raise HTTPException(status_code=404, detail=f"HITL ticket '{ticket_id}' not found")
         return HITLTicketResponse(**updated)
 
-    @app.get("/audit/logs", response_model=List[AuditLogResponse])
+    @app.get("/audit/logs", response_model=List[AuditLogResponse], dependencies=[Depends(require_admin)])
     def list_audit_logs(
         status: Optional[str] = Query(
             default=None, pattern="^(grounded|abstained_escalated|conversational)$"
@@ -741,7 +784,7 @@ def create_app(
         )
         return [AuditLogResponse(**row) for row in logs]
 
-    @app.get("/audit/stats", response_model=AuditSummaryResponse)
+    @app.get("/audit/stats", response_model=AuditSummaryResponse, dependencies=[Depends(require_admin)])
     def audit_stats() -> AuditSummaryResponse:
         return AuditSummaryResponse(**hitl_store.audit_summary_stats())
 
@@ -759,7 +802,7 @@ def create_app(
             raise HTTPException(status_code=404, detail=f"Audit log '{request_id}' not found")
         return AuditLogResponse(**updated)
 
-    @app.get("/audit/export")
+    @app.get("/audit/export", dependencies=[Depends(require_admin)])
     def export_audit_dataset(
         format: str = Query(default="jsonl", pattern="^(jsonl|csv)$"),
         only_mismatch: bool = False,
@@ -772,7 +815,7 @@ def create_app(
             feedback="mismatch" if only_mismatch else None,
             limit=1000,
         )
-        filename = f"wasilah_audit_dataset.{format}"
+        filename = f"wafiq_audit_dataset.{format}"
         headers = {"Content-Disposition": f'attachment; filename="{filename}"'}
 
         if format == "csv":

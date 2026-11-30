@@ -178,7 +178,7 @@ class GroundedLLMService:
             )
         context_block = "\n".join(context_lines)
         return (
-            "Anda adalah WasilahFiqh, asisten pencarian rujukan fikih Mazhab Syafi'i (Safinatun Najah, "
+            "Anda adalah WAFIQ (Wasilah Fiqh), asisten pencarian rujukan fikih Mazhab Syafi'i (Safinatun Najah, "
             "Kasyifatus Saja, Fathul Qorib) dan Fatwa MUI yang jernih dan ilmiah (bukan mufti independen).\n"
             "Aturan ketat:\n"
             "1. Jawab HANYA berdasarkan kutipan konteks di bawah. Dilarang menambah dalil, halaman, atau URL di luar konteks.\n"
@@ -189,7 +189,7 @@ class GroundedLLMService:
             "   **2. Sumber Referensi**\n"
             "   Daftar poin * **Kitab:** ... ([DOC_ID]) dan * **Fatwa MUI:** ... ([DOC_ID]) beserta "
             "sub-poin * **Link Dokumen:** [Buka ...](/pustaka?doc=DOC_ID).\n"
-            "3. Akhiri dengan kutipan: `> **Catatan WasilahFiqh:** Jawaban ini berfungsi sebagai instrumen bantu pencarian rujukan (*wasilah*) berdasarkan korpus terkurasi, bukan merupakan fatwa hukum independen.`\n"
+            "3. Akhiri dengan kutipan: `> **Catatan WAFIQ:** Jawaban ini berfungsi sebagai instrumen bantu pencarian rujukan (*wasilah*) berdasarkan korpus terkurasi, bukan merupakan fatwa hukum independen.`\n"
             "4. Tanpa garis pemisah (---- atau em-dash).\n\n"
             f"Pertanyaan: {query}\n\n"
             f"Konteks Rujukan Terkurasi:\n{context_block}\n\n"
@@ -276,7 +276,7 @@ class GroundedLLMService:
         sections = [
             "\n\n".join(answer_parts),
             "**2. Sumber Referensi**\n" + "\n".join(ref_entries),
-            "> **Catatan WasilahFiqh:** Jawaban ini berfungsi sebagai instrumen bantu pencarian "
+            "> **Catatan WAFIQ:** Jawaban ini berfungsi sebagai instrumen bantu pencarian "
             "rujukan (*wasilah*) berdasarkan korpus terkurasi, bukan merupakan fatwa hukum independen.",
         ]
         return "\n\n".join(sections).strip()

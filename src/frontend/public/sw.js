@@ -13,6 +13,7 @@ const API_PREFIXES = [
   "/corpus/",
   "/hitl/",
   "/audit/",
+  "/admin/",
   "/citations/",
 ];
 

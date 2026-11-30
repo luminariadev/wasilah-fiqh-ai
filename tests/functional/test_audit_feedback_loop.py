@@ -254,7 +254,7 @@ def test_vercel_services_config_serverless_fallback_and_pwa_assets(
     # 4. Verify PWA manifest, service worker, offline fallback, icons, and clean browser title
     frontend_root = repo_root / "src" / "frontend"
     layout_text = (frontend_root / "src" / "app" / "layout.tsx").read_text(encoding="utf-8")
-    assert "WasilahFiqh | Asisten Fikih Bersanad" in layout_text
+    assert "WAFIQ | Wasilah Fiqh Bersanad" in layout_text
     assert "—" not in layout_text
 
     required_pwa_files = [

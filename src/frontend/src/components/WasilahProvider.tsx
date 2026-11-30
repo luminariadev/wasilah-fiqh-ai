@@ -44,7 +44,7 @@ interface WasilahContextValue {
   mobileHistoryOpen: boolean;
   setMobileHistoryOpen: (open: boolean) => void;
   pendingHitl: number;
-  refreshPendingHitl: () => Promise<void>;
+  refreshPendingHitl: (adminKey?: string) => Promise<void>;
   health: HealthResponse | null;
   offline: boolean;
 }
@@ -178,12 +178,12 @@ export function WasilahProvider({ children }: { children: React.ReactNode }) {
     setChatResetTick((prev) => prev + 1);
   }, []);
 
-  const refreshPendingHitl = useCallback(async () => {
+  const refreshPendingHitl = useCallback(async (adminKey?: string) => {
     try {
-      const items = await getHitlQueue("pending");
+      const items = await getHitlQueue("pending", adminKey);
       setPendingHitl(items.length);
     } catch {
-      // Keep prior badge count when backend is unreachable
+      // Keep prior badge count when backend requires admin auth or is unreachable
     }
   }, []);
 
@@ -199,12 +199,6 @@ export function WasilahProvider({ children }: { children: React.ReactNode }) {
       .catch(() => {
         if (mounted) setOffline(true);
       });
-
-    getHitlQueue("pending")
-      .then((items) => {
-        if (mounted) setPendingHitl(items.length);
-      })
-      .catch(() => {});
 
     return () => {
       mounted = false;

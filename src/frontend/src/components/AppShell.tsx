@@ -7,7 +7,6 @@ import {
   BookOpen,
   Check,
   ChevronDown,
-  ClipboardCheck,
   History,
   MessageSquareText,
   Plus,
@@ -141,7 +140,6 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
     clearAllSessions,
     mobileHistoryOpen,
     setMobileHistoryOpen,
-    pendingHitl,
     health,
     offline,
   } = useWasilah();
@@ -200,10 +198,10 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
               <div className="ai-orb-mini w-9 h-9 shrink-0" />
               <div className="min-w-0">
                 <h1 className="font-bold text-[16px] tracking-tight text-ink-900 leading-tight truncate">
-                  WasilahFiqh
+                  WAFIQ
                 </h1>
                 <p className="text-[11px] font-medium text-ink-500 truncate">
-                  Asisten Fikih Bersanad
+                  Wasilah Fiqh Bersanad
                 </p>
               </div>
             </div>
@@ -226,16 +224,6 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
                 <span className="shrink-0 whitespace-nowrap text-[10px] font-bold bg-brand-100 text-brand-600 px-2 py-0.5 rounded-full">
                   Live
                 </span>
-              </Link>
-
-              <Link href="/reviewer" className={navLinkClass(pathname === "/reviewer")}>
-                <ClipboardCheck className="w-[18px] h-[18px] shrink-0" strokeWidth={2} />
-                <span className="truncate whitespace-nowrap flex-1">Dashboard HITL</span>
-                {pendingHitl > 0 && (
-                  <span className="shrink-0 whitespace-nowrap text-[10px] font-bold bg-amber-100 text-amber-800 px-2 py-0.5 rounded-full">
-                    {pendingHitl}
-                  </span>
-                )}
               </Link>
 
               <Link href="/pustaka" className={navLinkClass(pathname === "/pustaka")}>
@@ -415,23 +403,6 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
             >
               <BookOpen className="w-4 h-4 shrink-0" />
               <span>Kitab</span>
-            </Link>
-
-            <Link
-              href="/reviewer"
-              className={`px-3 py-2 rounded-full flex items-center gap-1.5 text-xs font-semibold transition whitespace-nowrap ${
-                pathname === "/reviewer"
-                  ? "bg-brand-50 text-brand-600"
-                  : "text-ink-500 hover:text-brand-600"
-              }`}
-            >
-              <ClipboardCheck className="w-4 h-4 shrink-0" />
-              <span>HITL</span>
-              {pendingHitl > 0 && (
-                <span className="text-[10px] font-bold px-1.5 py-0.2 rounded-full bg-amber-100 text-amber-800">
-                  {pendingHitl}
-                </span>
-              )}
             </Link>
           </nav>
 

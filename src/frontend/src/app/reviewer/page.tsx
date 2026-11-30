@@ -2,12 +2,16 @@
 
 import { useCallback, useEffect, useState } from "react";
 import {
+  Activity,
   CheckCircle2,
   ClipboardList,
   Clock,
   Database,
   Download,
   Flag,
+  KeyRound,
+  Lock,
+  LogOut,
   RefreshCw,
   ShieldAlert,
   ThumbsUp,
@@ -15,17 +19,22 @@ import {
 } from "lucide-react";
 import { useWasilah } from "@/components/WasilahProvider";
 import {
+  AdminSystemResponse,
   AuditLogItem,
   AuditSummaryStats,
-  getAuditExportUrl,
+  downloadAuditExport,
+  getAdminSystem,
   getAuditLogs,
   getAuditStats,
   getHitlQueue,
   HITLTicket,
   submitHitlReview,
+  verifyAdminKey,
 } from "@/lib/api";
 
-type ActiveTab = "hitl" | "audit";
+const ADMIN_KEY_STORAGE = "wafiq_admin_key_v1";
+
+type ActiveTab = "hitl" | "audit" | "system";
 type AuditFilterMode =
   | "all"
   | "mismatch"
@@ -37,6 +46,15 @@ type AuditFilterMode =
 export default function ReviewerPage() {
   const { refreshPendingHitl } = useWasilah();
   const [activeTab, setActiveTab] = useState<ActiveTab>("hitl");
+
+  // Lightweight Admin Gate State (Zero public user login required)
+  const [authChecked, setAuthChecked] = useState(false);
+  const [authRequired, setAuthRequired] = useState(false);
+  const [unlocked, setUnlocked] = useState(false);
+  const [adminKey, setAdminKey] = useState("");
+  const [passInput, setPassInput] = useState("");
+  const [authError, setAuthError] = useState<string | null>(null);
+  const [verifyingAuth, setVerifyingAuth] = useState(false);
 
   // HITL Queue state
   const [tickets, setTickets] = useState<HITLTicket[]>([]);
@@ -52,75 +70,185 @@ export default function ReviewerPage() {
   const [notes, setNotes] = useState("");
   const [submitting, setSubmitting] = useState(false);
 
-  // Audit Log & Training Dataset state
+  // Audit Log, Corpus Gaps & System Status state
   const [auditLogs, setAuditLogs] = useState<AuditLogItem[]>([]);
   const [auditStats, setAuditStats] = useState<AuditSummaryStats | null>(null);
   const [auditFilter, setAuditFilter] = useState<AuditFilterMode>("all");
   const [auditLoading, setAuditLoading] = useState(false);
   const [auditError, setAuditError] = useState<string | null>(null);
+  const [exportingFmt, setExportingFmt] = useState<"jsonl" | "csv" | null>(null);
   const [expandedLogIds, setExpandedLogIds] = useState<Record<string, boolean>>({});
 
-  const loadTickets = useCallback(async (statusFilter: string) => {
-    setLoading(true);
-    setError(null);
-    try {
-      const data = await getHitlQueue(statusFilter);
-      setTickets(data);
-    } catch (err) {
-      setError(
-        err instanceof Error
-          ? `Gagal memuat antrean HITL (${err.message}).`
-          : "Gagal memuat antrean HITL."
-      );
-    } finally {
-      setLoading(false);
-    }
+  const [systemInfo, setSystemInfo] = useState<AdminSystemResponse | null>(null);
+  const [systemLoading, setSystemLoading] = useState(false);
+  const [systemError, setSystemError] = useState<string | null>(null);
+
+  useEffect(() => {
+    let mounted = true;
+    const saved =
+      typeof window !== "undefined" ? sessionStorage.getItem(ADMIN_KEY_STORAGE) || "" : "";
+
+    verifyAdminKey(saved)
+      .then((res) => {
+        if (!mounted) return;
+        setAuthRequired(res.auth_required);
+        setAdminKey(saved);
+        setUnlocked(true);
+        setAuthChecked(true);
+      })
+      .catch(() => {
+        if (!mounted) return;
+        if (typeof window !== "undefined") sessionStorage.removeItem(ADMIN_KEY_STORAGE);
+        setAuthRequired(true);
+        setUnlocked(false);
+        setAuthChecked(true);
+      });
+
+    return () => {
+      mounted = false;
+    };
   }, []);
 
-  const loadAuditData = useCallback(async (mode: AuditFilterMode) => {
-    setAuditLoading(true);
-    setAuditError(null);
+  async function handleAdminUnlock(e: React.FormEvent) {
+    e.preventDefault();
+    setVerifyingAuth(true);
+    setAuthError(null);
+    const trimmed = passInput.trim();
     try {
-      const queryParams: {
-        status?: string;
-        feedback?: string;
-        low_confidence?: boolean;
-        limit: number;
-      } = { limit: 200 };
-      if (mode === "mismatch" || mode === "accurate" || mode === "unreviewed") {
-        queryParams.feedback = mode;
-      } else if (mode === "low_confidence") {
-        queryParams.low_confidence = true;
-      } else if (mode === "abstained") {
-        queryParams.status = "abstained_escalated";
+      const res = await verifyAdminKey(trimmed);
+      setAuthRequired(res.auth_required);
+      setAdminKey(trimmed);
+      if (typeof window !== "undefined" && trimmed) {
+        sessionStorage.setItem(ADMIN_KEY_STORAGE, trimmed);
       }
+      setPassInput("");
+      setUnlocked(true);
+    } catch {
+      setAuthError("Kata sandi admin tidak valid. Periksa WAFIQ_ADMIN_KEY.");
+    } finally {
+      setVerifyingAuth(false);
+    }
+  }
 
-      const [statsRes, logsRes] = await Promise.all([
-        getAuditStats(),
-        getAuditLogs(queryParams),
-      ]);
-      setAuditStats(statsRes);
-      setAuditLogs(logsRes);
+  function handleLockAdmin() {
+    if (typeof window !== "undefined") {
+      sessionStorage.removeItem(ADMIN_KEY_STORAGE);
+    }
+    setAdminKey("");
+    setUnlocked(false);
+    setTickets([]);
+    setAuditLogs([]);
+    setSystemInfo(null);
+  }
+
+  const loadTickets = useCallback(
+    async (statusFilter: string) => {
+      if (!unlocked) return;
+      setLoading(true);
+      setError(null);
+      try {
+        const data = await getHitlQueue(statusFilter, adminKey);
+        setTickets(data);
+      } catch (err) {
+        setError(
+          err instanceof Error
+            ? `Gagal memuat antrean HITL (${err.message}).`
+            : "Gagal memuat antrean HITL."
+        );
+      } finally {
+        setLoading(false);
+      }
+    },
+    [unlocked, adminKey]
+  );
+
+  const loadSystemData = useCallback(async () => {
+    if (!unlocked) return;
+    setSystemLoading(true);
+    setSystemError(null);
+    try {
+      const info = await getAdminSystem(adminKey);
+      setSystemInfo(info);
     } catch (err) {
-      setAuditError(
+      setSystemError(
         err instanceof Error
-          ? `Gagal memuat log audit jawaban (${err.message}).`
-          : "Gagal memuat log audit jawaban."
+          ? `Gagal memuat status sistem (${err.message}).`
+          : "Gagal memuat status sistem."
       );
     } finally {
-      setAuditLoading(false);
+      setSystemLoading(false);
     }
-  }, []);
+  }, [unlocked, adminKey]);
+
+  const loadAuditData = useCallback(
+    async (mode: AuditFilterMode) => {
+      if (!unlocked) return;
+      setAuditLoading(true);
+      setAuditError(null);
+      try {
+        const queryParams: {
+          status?: string;
+          feedback?: string;
+          low_confidence?: boolean;
+          limit: number;
+        } = { limit: 200 };
+        if (mode === "mismatch" || mode === "accurate" || mode === "unreviewed") {
+          queryParams.feedback = mode;
+        } else if (mode === "low_confidence") {
+          queryParams.low_confidence = true;
+        } else if (mode === "abstained") {
+          queryParams.status = "abstained_escalated";
+        }
+
+        const [statsRes, logsRes, sysRes] = await Promise.all([
+          getAuditStats(adminKey),
+          getAuditLogs(queryParams, adminKey),
+          getAdminSystem(adminKey).catch(() => null),
+        ]);
+        setAuditStats(statsRes);
+        setAuditLogs(logsRes);
+        if (sysRes) setSystemInfo(sysRes);
+      } catch (err) {
+        setAuditError(
+          err instanceof Error
+            ? `Gagal memuat log audit jawaban (${err.message}).`
+            : "Gagal memuat log audit jawaban."
+        );
+      } finally {
+        setAuditLoading(false);
+      }
+    },
+    [unlocked, adminKey]
+  );
 
   useEffect(() => {
-    void loadTickets(filter);
-  }, [filter, loadTickets]);
+    if (unlocked) {
+      void loadTickets(filter);
+    }
+  }, [unlocked, filter, loadTickets]);
 
   useEffect(() => {
+    if (!unlocked) return;
     if (activeTab === "audit") {
       void loadAuditData(auditFilter);
+    } else if (activeTab === "system") {
+      void loadSystemData();
     }
-  }, [activeTab, auditFilter, loadAuditData]);
+  }, [unlocked, activeTab, auditFilter, loadAuditData, loadSystemData]);
+
+  async function handleExport(fmt: "jsonl" | "csv") {
+    setExportingFmt(fmt);
+    setAuditError(null);
+    try {
+      await downloadAuditExport(fmt, auditFilter === "mismatch", adminKey);
+    } catch (err) {
+      setAuditError(
+        err instanceof Error ? `Gagal mengunduh berkas (${err.message}).` : "Gagal mengunduh."
+      );
+    } finally {
+      setExportingFmt(null);
+    }
+  }
 
   async function handleReviewSubmit(ticketId: string) {
     if (notes.trim().length < 2) {
@@ -130,17 +258,21 @@ export default function ReviewerPage() {
     setSubmitting(true);
     setError(null);
     try {
-      await submitHitlReview(ticketId, {
-        reviewer_name: reviewerName.trim(),
-        decision,
-        reviewer_notes: notes.trim(),
-        approved_mazhab: approvedMazhab.trim() || undefined,
-        approved_reference: approvedRef.trim() || undefined,
-      });
+      await submitHitlReview(
+        ticketId,
+        {
+          reviewer_name: reviewerName.trim(),
+          decision,
+          reviewer_notes: notes.trim(),
+          approved_mazhab: approvedMazhab.trim() || undefined,
+          approved_reference: approvedRef.trim() || undefined,
+        },
+        adminKey
+      );
       setActiveTicket(null);
       setNotes("");
       setApprovedRef("");
-      await Promise.all([loadTickets(filter), refreshPendingHitl()]);
+      await Promise.all([loadTickets(filter), refreshPendingHitl(adminKey)]);
     } catch (err) {
       setError(err instanceof Error ? err.message : "Gagal menyimpan review.");
     } finally {
@@ -152,32 +284,105 @@ export default function ReviewerPage() {
     setExpandedLogIds((prev) => ({ ...prev, [logId]: !prev[logId] }));
   }
 
+  if (!authChecked) {
+    return (
+      <div className="flex-1 flex items-center justify-center p-6">
+        <div className="glass-card rounded-[26px] p-8 max-w-sm w-full text-center text-sm text-ink-500">
+          Memeriksa sesi Panel Admin WAFIQ...
+        </div>
+      </div>
+    );
+  }
+
+  if (!unlocked) {
+    return (
+      <div className="flex-1 flex items-center justify-center p-4 sm:p-6">
+        <div className="glass-card rounded-[28px] p-6 sm:p-8 max-w-md w-full space-y-5 view-enter">
+          <div className="flex items-center gap-3">
+            <div className="w-11 h-11 rounded-2xl purple-grad text-white flex items-center justify-center shadow-purple-glow shrink-0">
+              <Lock className="w-5 h-5" />
+            </div>
+            <div>
+              <h2 className="text-lg font-bold text-ink-900">Panel Admin &amp; Maintenance WAFIQ</h2>
+              <p className="text-xs text-ink-500">
+                Halaman internal khusus reviewer &amp; pemeliharaan korpus. Pengguna umum tetap dapat memakai WAFIQ tanpa login.
+              </p>
+            </div>
+          </div>
+
+          {authError && (
+            <div className="rounded-2xl bg-rose-50/95 border border-rose-200 px-3.5 py-2.5 text-xs text-rose-900">
+              {authError}
+            </div>
+          )}
+
+          <form onSubmit={handleAdminUnlock} className="space-y-3">
+            <label className="block space-y-1.5">
+              <span className="text-xs font-semibold text-ink-700">Kata Sandi Admin</span>
+              <div className="relative">
+                <KeyRound className="w-4 h-4 text-ink-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
+                <input
+                  type="password"
+                  value={passInput}
+                  onChange={(e) => setPassInput(e.target.value)}
+                  placeholder="Masukkan kata sandi admin WAFIQ..."
+                  required
+                  className="w-full rounded-2xl border border-slate-200 bg-white/95 pl-10 pr-4 py-2.5 text-sm text-ink-900 focus:outline-none focus:ring-2 focus:ring-brand-400"
+                />
+              </div>
+            </label>
+            <button
+              type="submit"
+              disabled={verifyingAuth}
+              className="w-full purple-grad text-white rounded-2xl py-2.5 px-4 text-xs sm:text-sm font-semibold shadow-purple-glow hover:opacity-95 disabled:opacity-50 transition"
+            >
+              {verifyingAuth ? "Memverifikasi..." : "Masuk Panel Admin"}
+            </button>
+          </form>
+        </div>
+      </div>
+    );
+  }
+
   return (
     <div className="flex-1 overflow-y-auto custom-scroll px-4 sm:px-6 py-5">
       <div className="max-w-4xl mx-auto space-y-5 view-enter">
         <div className="glass-card rounded-[26px] p-5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
           <div>
             <h2 className="text-lg sm:text-xl font-bold text-ink-900">
-              Dashboard Reviewer HITL &amp; Audit Data Latih
+              Panel Admin &amp; Maintenance WAFIQ
             </h2>
             <p className="text-xs sm:text-sm text-ink-500 mt-0.5">
-              Pantau tiket <em>Tawaqquf</em>, laporan ketidakcocokan pengguna, serta riwayat seluruh
-              perintah dan jawaban untuk evaluasi serta pelatihan data.
+              Pantau tiket <em>Tawaqquf</em>, log gap korpus, ekspor data latih, serta status sistem secara tertutup.
             </p>
           </div>
-          <button
-            type="button"
-            onClick={() =>
-              activeTab === "hitl" ? void loadTickets(filter) : void loadAuditData(auditFilter)
-            }
-            className="glass-btn inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-full text-xs font-semibold text-ink-900 hover:bg-white transition shrink-0"
-          >
-            <RefreshCw className="w-3.5 h-3.5 text-brand-600" />
-            Muat Ulang
-          </button>
+          <div className="flex flex-wrap items-center gap-2 shrink-0">
+            <button
+              type="button"
+              onClick={() => {
+                if (activeTab === "hitl") void loadTickets(filter);
+                else if (activeTab === "audit") void loadAuditData(auditFilter);
+                else void loadSystemData();
+              }}
+              className="glass-btn inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-full text-xs font-semibold text-ink-900 hover:bg-white transition"
+            >
+              <RefreshCw className="w-3.5 h-3.5 text-brand-600" />
+              Muat Ulang
+            </button>
+            {authRequired && (
+              <button
+                type="button"
+                onClick={handleLockAdmin}
+                className="glass-btn inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-full text-xs font-semibold text-rose-700 hover:bg-rose-50 transition"
+              >
+                <LogOut className="w-3.5 h-3.5" />
+                Kunci Sesi
+              </button>
+            )}
+          </div>
         </div>
 
-        {/* Main View Switcher */}
+        {/* Main 3-Tab Switcher */}
         <div className="flex flex-wrap items-center gap-2">
           <button
             type="button"
@@ -201,7 +406,19 @@ export default function ReviewerPage() {
             }`}
           >
             <Database className="w-3.5 h-3.5" />
-            Log Audit &amp; Data Latih
+            Log Audit &amp; Gap Korpus
+          </button>
+          <button
+            type="button"
+            onClick={() => setActiveTab("system")}
+            className={`inline-flex items-center gap-1.5 px-4 py-2 rounded-full text-xs font-bold transition ${
+              activeTab === "system"
+                ? "purple-grad text-white shadow-sm"
+                : "glass-btn text-ink-700 hover:text-brand-600"
+            }`}
+          >
+            <Activity className="w-3.5 h-3.5" />
+            Status Sistem
           </button>
         </div>
 
@@ -443,7 +660,7 @@ export default function ReviewerPage() {
               </div>
             )}
           </>
-        ) : (
+        ) : activeTab === "audit" ? (
           <div className="space-y-4">
             {/* Summary Cards */}
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
@@ -473,7 +690,28 @@ export default function ReviewerPage() {
               </div>
             </div>
 
-            {/* Filter & Export Controls */}
+            {systemInfo && systemInfo.top_gaps.length > 0 && (
+              <div className="glass-card rounded-[22px] p-4 space-y-2.5">
+                <h3 className="text-xs font-bold uppercase tracking-wider text-ink-600">
+                  Topik Gap Korpus Teratas (Butuh Penambahan Fasal / Sinonim)
+                </h3>
+                <div className="flex flex-wrap gap-2">
+                  {systemInfo.top_gaps.map((gap) => (
+                    <div
+                      key={gap.query}
+                      className="rounded-xl bg-amber-50/90 border border-amber-200 px-3 py-1.5 text-xs text-amber-950 flex items-center gap-2"
+                    >
+                      <span className="font-semibold">{gap.query}</span>
+                      <span className="text-[10.5px] font-mono bg-white/80 px-1.5 py-0.5 rounded-md">
+                        {gap.hits}x | {Math.round(gap.avg_confidence * 100)}%
+                      </span>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            {/* Filter & Authenticated Export Controls */}
             <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
               <div className="flex flex-wrap gap-1.5">
                 {[
@@ -500,22 +738,24 @@ export default function ReviewerPage() {
               </div>
 
               <div className="flex flex-wrap items-center gap-2 shrink-0">
-                <a
-                  href={getAuditExportUrl("jsonl", auditFilter === "mismatch")}
-                  download
-                  className="glass-btn inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-semibold text-brand-600 hover:bg-white transition"
+                <button
+                  type="button"
+                  disabled={exportingFmt !== null}
+                  onClick={() => void handleExport("jsonl")}
+                  className="glass-btn inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-semibold text-brand-600 hover:bg-white disabled:opacity-50 transition"
                 >
                   <Download className="w-3.5 h-3.5" />
-                  Unduh JSONL
-                </a>
-                <a
-                  href={getAuditExportUrl("csv", auditFilter === "mismatch")}
-                  download
-                  className="glass-btn inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-semibold text-ink-700 hover:bg-white transition"
+                  {exportingFmt === "jsonl" ? "Mengunduh..." : "Unduh JSONL"}
+                </button>
+                <button
+                  type="button"
+                  disabled={exportingFmt !== null}
+                  onClick={() => void handleExport("csv")}
+                  className="glass-btn inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-semibold text-ink-700 hover:bg-white disabled:opacity-50 transition"
                 >
                   <Download className="w-3.5 h-3.5" />
-                  Unduh CSV
-                </a>
+                  {exportingFmt === "csv" ? "Mengunduh..." : "Unduh CSV"}
+                </button>
               </div>
             </div>
 
@@ -655,6 +895,67 @@ export default function ReviewerPage() {
                 })}
               </div>
             )}
+          </div>
+        ) : (
+          <div className="space-y-4">
+            {systemError && (
+              <div className="bg-rose-50/95 border border-rose-200 text-rose-900 rounded-2xl p-4 text-sm">
+                {systemError}
+              </div>
+            )}
+            {systemLoading ? (
+              <div className="glass-card rounded-[24px] p-8 text-center text-sm text-ink-500">
+                Memuat telemetri sistem WAFIQ...
+              </div>
+            ) : systemInfo ? (
+              <>
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                  <div className="glass-card rounded-[22px] p-4 space-y-1">
+                    <p className="text-[11px] font-semibold text-ink-500">Total Korpus Terkurasi</p>
+                    <p className="text-2xl font-bold text-ink-900">
+                      {systemInfo.corpus.total_documents}
+                    </p>
+                    <p className="text-[11.5px] text-ink-600">
+                      Syafi&apos;i: {systemInfo.corpus.by_mazhab["Syafi'i"] ?? 0} | Fatwa MUI:{" "}
+                      {systemInfo.corpus.by_mazhab["Fatwa MUI"] ?? 0}
+                    </p>
+                  </div>
+                  <div className="glass-card rounded-[22px] p-4 space-y-1">
+                    <p className="text-[11px] font-semibold text-ink-500">Basis Data Penyimpanan</p>
+                    <p className="text-base font-bold text-ink-900">{systemInfo.database_backend}</p>
+                    <p className="text-[11.5px] text-ink-600">
+                      Kunci Admin: {systemInfo.auth_required ? "Aktif (Terkunci)" : "Mode Lokal"}
+                    </p>
+                  </div>
+                  <div className="glass-card rounded-[22px] p-4 space-y-1">
+                    <p className="text-[11px] font-semibold text-ink-500">Mesin Sintesis Jawaban</p>
+                    <p className="text-base font-bold text-ink-900">{systemInfo.llm_provider}</p>
+                    <p className="text-[11.5px] text-ink-600">
+                      Hybrid BM25 + Dense Vector + Ethics Core
+                    </p>
+                  </div>
+                </div>
+
+                <div className="glass-card rounded-[24px] p-5 space-y-2.5 text-xs sm:text-sm text-ink-700">
+                  <h3 className="font-bold text-ink-900">Panduan Maintenance Berkala WAFIQ</h3>
+                  <ul className="list-disc pl-5 space-y-1.5 leading-relaxed">
+                    <li>
+                      Pantau tab <strong>Antrean HITL</strong> dan <strong>Gap Korpus</strong> untuk
+                      melihat pertanyaan nyata yang belum terjangkau kitab atau fatwa MUI.
+                    </li>
+                    <li>
+                      Tambahkan sinonim, singkatan WA, atau ejaan baru di{" "}
+                      <code>query_normalizer.py</code>, lalu perluas fasal/fatwa di{" "}
+                      <code>scripts/ingest_kitab_mui_corpus.py</code> bila sumber resminya sudah tersedia.
+                    </li>
+                    <li>
+                      Unduh dataset <strong>JSONL/CSV</strong> di tab Audit untuk evaluasi akurasi
+                      benchmark <code>experiments/run_eval.py</code> sebelum redeploy.
+                    </li>
+                  </ul>
+                </div>
+              </>
+            ) : null}
           </div>
         )}
       </div>
