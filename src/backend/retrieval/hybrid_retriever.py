@@ -446,10 +446,10 @@ class HybridRetriever:
                     )
                     else 0.0
                 )
-                title_rank_boost = (0.0032 * title_hit) + (
-                    0.0028
-                    if (title_hit >= 0.85 and not unrequested_shalat)
-                    else 0.0
+                title_rank_boost = (
+                    (0.0035 * title_hit)
+                    + (0.0008 * core_title_hit)
+                    + (0.0030 if (title_hit >= 0.85 and not unrequested_shalat) else 0.0)
                 )
                 spec_penalty = (
                     0.0055 * len(unrequested_shalat)
@@ -461,9 +461,9 @@ class HybridRetriever:
                     + syafii_tie_boost
                     + overview_boost
                     + title_rank_boost
-                    + (0.0030 * eff_sub_lex)
-                    + (0.0015 * bm25_sig)
-                    + (0.0015 * dense_sim)
+                    + (0.0040 * eff_sub_lex)
+                    + (0.0020 * bm25_sig)
+                    + (0.0020 * dense_sim)
                     - spec_penalty
                 )
                 if subject_mismatch:

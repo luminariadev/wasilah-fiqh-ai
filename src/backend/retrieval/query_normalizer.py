@@ -61,7 +61,11 @@ FIQH_DOMAIN_HINTS_RE: re.Pattern[str] = re.compile(
     r"haid|nifas|istinja|aurat|jenazah|jumat|khutbah|khatib|basmalah|khuf|muzah|siwak|itikaf|"
     r"gerhana|istisqa|aborsi|kloning|vasektomi|tubektomi|natal|narkotika|pornografi|bunga|"
     r"korupsi|risywah|suap|luwak|daur\s+ulang|pacaran|khalwat|khitbah|zina|kalung|anting|gelang|begel|"
-    r"tasyabbuh|waria|kelamin|sembelih|menyembelih|mushaf|pmk|adopsi|mimpi|ihtilam|kodok|kepiting)\b",
+    r"tasyabbuh|waria|kelamin|sembelih|menyembelih|mushaf|pmk|adopsi|mimpi|ihtilam|kodok|kepiting|"
+    r"thaharah|taharah|qullah|kulah|tahiyat|tasyahud|tasydid|saktah|ab'?adh|hai'?at|qudwah|"
+    r"mufaththirat|nabsyul|samak|disamak|cuka|syahid|subuh|dzuhur|ashar|maghrib|isya|"
+    r"peci|mukena|kafarat|qadha|fidyah|qunut|sahwi|makmum|jamaah|jamak|sujud|rukuk|"
+    r"iftitah|taawudz|shalawat|istihadhah|mustamal|muwalah)\b",
     re.IGNORECASE,
 )
 
@@ -304,6 +308,16 @@ FIQH_CANONICAL_MAP: Dict[str, str] = {
     "mimpinya": "mimpi",
     "berkurban": "kurban",
     "berqurban": "kurban",
+    "disamak": "samak",
+    "menyamak": "samak",
+    "penyamakan": "samak",
+    "tersamak": "samak",
+    "membongkar": "bongkar",
+    "dibongkar": "bongkar",
+    "menggali": "gali",
+    "berdehem": "dehem",
+    "tertawa": "tawa",
+    "terbahak": "tawa",
     # Muamalah & Digital Economy spelling variants
     "khiar": "khiyar",
     "qard": "qardh",
@@ -375,9 +389,14 @@ QUERY_PHRASE_RULES: List[Tuple[re.Pattern[str], str]] = [
         ),
         "shalat musafir qashar jamak",
     ),
+    (
+        re.compile(r"\b(?:kulit(?:\s+(?:bangkai|hewan|sapi|kambing|binatang))?(?:\s+yang)?(?:\s+sudah)?(?:\s+mati)?.*?\b(?:dsmk|smk|samak|disamak|menyamak)|(?:dsmk|smk|samak|disamak|menyamak)\s+kulit)\b"),
+        "benda najis berubah menjadi suci kulit bangkai samak",
+    ),
+    (re.compile(r"\bmati\s+syahid\b|\bsyuhada\b"), "syahid perang kubur jenazah"),
     (re.compile(r"\b(?:orang\s+)?(?:meninggal|wafat|mati)\b"), "jenazah mayit kewajiban"),
     (re.compile(r"\b(?:kurang\s+(?:dari\s+)?40\s+orang|empat\s+puluh\s+orang)\b"), "shalat jumat empat puluh syarat"),
-    (re.compile(r"\b(?:tasyahud\s+awal|sunnah\s+abadh?|snnah\s+abad)\b"), "sunnah abadh sujud sahwi"),
+    (re.compile(r"\b(?:tasyahud\s+awal|(?:sunnah\s+)?abadh?(?:\s+(?:sh[ao]lat|shlt|slt))?|snnah\s+abad)\b"), "tujuh sunnah abadh dalam shalat sujud sahwi"),
     (re.compile(r"\b(?:kabar|nikmat)\s+gembira\b|\bsujud\s+syukur\b"), "sujud syukur tilawah"),
     (
         re.compile(r"\b(?:waktu\s+(?:dilarang|terlarang|haram)|dilarang\s+(?:mengerjakan\s+)?sh[oa]lat\s+sunnah)\b"),
@@ -527,6 +546,35 @@ QUERY_PHRASE_RULES: List[Tuple[re.Pattern[str], str]] = [
     (re.compile(r"\batribut\s+(?:natal|non\s*muslim|keagamaan)\b"), "atribut keagamaan non muslim"),
     (re.compile(r"\bbayi\s+tabung\b"), "bayi tabung"),
     (re.compile(r"\bjbl\b"), "jual beli"),
+    # Safinatun Najah comprehensive topic & shortcut rules
+    (re.compile(r"^\s*ihtilam\s*$"), "ihtilam mimpi basah baligh"),
+    (re.compile(r"\btahiyat\b"), "tahiyat tasyahud"),
+    (re.compile(r"\b(?:btlin|batalin|pmbtl|pmbtln|pembatal|membatalkan)\s+(?:sh[ao]lat|shlt|slt)\b"), "perkara membatalkan shalat"),
+    (
+        re.compile(
+            r"\b(?:pembatal|membatalkan|batal(?:nya)?|pmbtl|pmbtln|btlin|batalin)\s+(?:psa|puas|puasa)"
+            r"(?:(?:\s+di)?(?:\s+bulan)?\s+ramadh?an)?(?:\s+menurut.*)?\b|\bmufaththirat\b"
+        ),
+        "perkara pembatal puasa mufaththirat ramadhan",
+    ),
+    (re.compile(r"\b(?:njis|najis)\s+(?:jd|jadi|menjadi|brbh|berubah)\s+suci\b"), "benda najis berubah menjadi suci cuka samak kulit"),
+    (
+        re.compile(
+            r"\b(?:hubungan\s+(?:suami\s+istri|badan|intim)|berhubungan|jima|bersetubuh)\b.*?\b(?:siang(?:\s+hari)?\s+ramadh?an|saat\s+puasa)\b"
+            r"|\b(?:kfrt|kafarat)\s+jima\b"
+        ),
+        "jima siang ramadhan kafarat qadha fidyah",
+    ),
+    (
+        re.compile(r"\b(?:lk2|lki|laki(?:\s*laki)?|pria)\b.*?\b(?:mkmum|makmum|bermakmum)\b.*?\b(?:prmpn|prmpuan|perempuan|wanita|khuntsa)\b"),
+        "empat kasus batal qudwah makmum imam perempuan laki",
+    ),
+    (
+        re.compile(r"\b(?:dhi|dahi|jidat|kening)\b.*?\b(?:ktutup|ketutup|tertutup|terhalang|pcki|peci|kopiah|mkna|mukena|rambut)\b"),
+        "syarat sah sujud dahi terbuka peci mukena",
+    ),
+    (re.compile(r"\b(?:bngkr|bongkar|membongkar|gali|menggali|mnggli)\s+(?:kbur|kbrn|kubur|kuburan|makam)\b|\bnabsyul\s+qubur\b"), "membongkar kuburan nabsyul qubur mayit"),
+    (re.compile(r"^\s*(ashar|dzuhur|maghrib|isya)\s*$"), r"waktu shalat lima \1"),
 ]
 
 # Query-only WA/chat abbreviations and informal word aliases (never applied during corpus indexing).
@@ -667,6 +715,33 @@ QUERY_ABBREVIATION_MAP: Dict[str, str] = {
     "luwk": "luwak",
     "balikin": "kembali",
     "duit": "uang",
+    "btlin": "batal",
+    "batalin": "batal",
+    "pmbtl": "pembatal",
+    "pmbtln": "pembatal",
+    "dsmk": "samak",
+    "smk": "samak",
+    "dhi": "dahi",
+    "ktutup": "tertutup",
+    "ketutup": "tertutup",
+    "pcki": "peci",
+    "pci": "peci",
+    "mkna": "mukena",
+    "sjd": "sujud",
+    "tsyhd": "tasyahud",
+    "thyt": "tasyahud",
+    "tsydid": "tasydid",
+    "bngkr": "bongkar",
+    "kbur": "kuburan",
+    "kbrn": "kuburan",
+    "lk2": "laki",
+    "lki": "laki",
+    "prmpn": "perempuan",
+    "prmpuan": "perempuan",
+    "anggt": "anggota",
+    "haiat": "haiat",
+    "hiat": "haiat",
+    "kfrt": "kafarat",
 }
 
 

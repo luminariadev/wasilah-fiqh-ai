@@ -1131,5 +1131,115 @@
     "mazhab_filter": "Fatwa MUI",
     "expected_doc_ids": [],
     "query": "syarat sah wudhu"
+  },
+  {
+    "id": "Q116",
+    "category": "syafii_safinah",
+    "expected_abstain": false,
+    "mazhab_filter": "Syafi'i",
+    "expected_doc_ids": [
+      "SAF-038"
+    ],
+    "query": "tiga benda najis yang berubah menjadi suci seperti khamr jadi cuka dan kulit bangkai disamak"
+  },
+  {
+    "id": "Q117",
+    "category": "syafii_safinah",
+    "expected_abstain": false,
+    "mazhab_filter": "Syafi'i",
+    "expected_doc_ids": [
+      "SAF-039"
+    ],
+    "query": "kalau sujud dahi ketutup peci atau mukena sholatnya sah gak"
+  },
+  {
+    "id": "Q118",
+    "category": "syafii_safinah",
+    "expected_abstain": false,
+    "mazhab_filter": "Syafi'i",
+    "expected_doc_ids": [
+      "SAF-040"
+    ],
+    "query": "empat rukun wajib thumaninah angkat tangan dan saktah enam tempat diam shalat"
+  },
+  {
+    "id": "Q119",
+    "category": "syafii_safinah",
+    "expected_abstain": false,
+    "mazhab_filter": "Syafi'i",
+    "expected_doc_ids": [
+      "SAF-041"
+    ],
+    "query": "jumlah tasydid al fatihah dan tasyahud akhir serta lafaz salam minimal"
+  },
+  {
+    "id": "Q120",
+    "category": "syafii_safinah",
+    "expected_abstain": false,
+    "mazhab_filter": "Syafi'i",
+    "expected_doc_ids": [
+      "SAF-042"
+    ],
+    "query": "lupa baca doa iftitah atau surat pendek perlu sujud sahwi ga"
+  },
+  {
+    "id": "Q121",
+    "category": "syafii_safinah",
+    "expected_abstain": false,
+    "mazhab_filter": "Syafi'i",
+    "expected_doc_ids": [
+      "SAF-043"
+    ],
+    "query": "apakah laki-laki boleh bermakmum kepada imam perempuan dan shalat wajib niat imam"
+  },
+  {
+    "id": "Q122",
+    "category": "syafii_safinah",
+    "expected_abstain": false,
+    "mazhab_filter": "Syafi'i",
+    "expected_doc_ids": [
+      "SAF-044"
+    ],
+    "query": "empat sebab boleh membongkar kuburan nabsyul qubur dan hukum jenazah syahid"
+  },
+  {
+    "id": "Q123",
+    "category": "syafii_safinah",
+    "expected_abstain": false,
+    "mazhab_filter": "Syafi'i",
+    "expected_doc_ids": [
+      "SAF-045"
+    ],
+    "query": "delapan perkara pembatal puasa mufaththirat dan hukum lupa makan"
+  },
+  {
+    "id": "Q124",
+    "category": "syafii_safinah",
+    "expected_abstain": false,
+    "mazhab_filter": "Syafi'i",
+    "expected_doc_ids": [
+      "SAF-046"
+    ],
+    "query": "suami istri berhubungan siang hari ramadhan dendanya apa dan telat qadha puasa"
+  },
+  {
+    "id": "Q125",
+    "category": "syafii_safinah",
+    "expected_abstain": false,
+    "mazhab_filter": "Syafi'i",
+    "expected_doc_ids": [
+      "SAF-047"
+    ],
+    "query": "syarat wajib zakat fitrah satu sha dan nishab emas perak kasyifatus saja"
+  },
+  {
+    "id": "Q126",
+    "category": "syafii_safinah",
+    "expected_abstain": false,
+    "mazhab_filter": "Syafi'i",
+    "expected_doc_ids": [
+      "SAF-048"
+    ],
+    "query": "tingkatan waktu fadhilah ikhtiyar hurmah dan kewajiban qadha shalat"
   }
 ]

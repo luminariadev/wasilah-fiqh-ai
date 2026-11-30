@@ -14,9 +14,9 @@ def retriever() -> HybridRetriever:
 
 def test_corpus_loads_curated_syafii_and_fatwa_mui(retriever: HybridRetriever) -> None:
     stats = retriever.stats()
-    assert stats["total_documents"] == 347
+    assert stats["total_documents"] == 358
     assert stats["corpus_source"] == "curated"
-    assert stats["by_mazhab"]["Syafi'i"] == 120
+    assert stats["by_mazhab"]["Syafi'i"] == 131
     assert stats["by_mazhab"]["Fatwa MUI"] == 227
     assert "Hanafi" not in stats["by_mazhab"]
     assert "Maliki" not in stats["by_mazhab"]

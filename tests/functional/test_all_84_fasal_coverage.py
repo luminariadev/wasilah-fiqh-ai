@@ -115,7 +115,7 @@ ONE_WORD_CASES: List[Tuple[str, Set[str]]] = [
     ("junub", {"SAF-009", "SAF-019"}),
     ("najis", {"SAF-011"}),
     ("qashar", {"SAF-012"}),
-    ("zakat", {"SAF-033", "FQ-001", "MUI-03-2003"}),
+    ("zakat", {"SAF-033", "SAF-047", "FQ-001", "MUI-03-2003"}),
     ("air", {"ABSY-007", "SAF-013"}),
     ("qullah", {"SAF-013"}),
     ("baligh", {"SAF-016"}),
@@ -132,7 +132,7 @@ ONE_WORD_CASES: List[Tuple[str, Set[str]]] = [
     ("khutbah", {"SAF-030"}),
     ("jenazah", {"SAF-031", "SAF-032"}),
     ("fidyah", {"SAF-035", "FQ1-024"}),
-    ("qadha", {"SAF-035"}),
+    ("qadha", {"SAF-035", "SAF-046"}),
     ("tilawah", {"SAF-036"}),
     ("khiyar", {"ABSY-002", "ABSY-003"}),
     ("riba", {"ABSY-004"}),
@@ -182,7 +182,7 @@ ABBREVIATION_CASES: List[Tuple[str, Set[str]]] = [
     ("btl shlt", {"SAF-010"}),
     ("jnis njs", {"SAF-011"}),
     ("shlt qsr msfir", {"SAF-012"}),
-    ("zkt ftrh", {"FQ-001", "FQ1-023"}),
+    ("zkt ftrh", {"FQ-001", "FQ1-023", "SAF-047"}),
     ("mcam2 air suci", {"ABSY-007"}),
     ("air 2 kulah", {"SAF-013"}),
     ("rkun islm", {"SAF-014"}),
@@ -208,7 +208,7 @@ ABBREVIATION_CASES: List[Tuple[str, Set[str]]] = [
     ("syrt wjb psa", {"SAF-034"}),
     ("rkun psa qdha fdyah", {"SAF-035"}),
     ("sjud tlwh sykur", {"SAF-036"}),
-    ("wktu shlt 5 wktu", {"SAF-037"}),
+    ("wktu shlt 5 wktu", {"SAF-037", "SAF-048"}),
     ("syrt jbl", {"ABSY-001"}),
     ("khyr mjlis", {"ABSY-002"}),
     ("khyr syrt aib", {"ABSY-003"}),
@@ -263,7 +263,7 @@ COLLOQUIAL_AWAM_CASES: List[Tuple[str, str, Set[str]]] = [
     ("air daur ulang bekas wudhu boleh dipake bersuci ga", "Semua", {"MUI-02-2010", "ABSY-007"}),
     ("kopi luwak halal diminum apa najis", "Semua", {"MUI-07-2010"}),
     ("beli di minimarket ga ngucap ijab kabul sah ga", "Syafi'i", {"NAW-003"}),
-    ("sakit ga bisa puasa harus ganti apa", "Syafi'i", {"SAF-035", "SAF-034"}),
+    ("sakit ga bisa puasa harus ganti apa", "Syafi'i", {"SAF-035", "SAF-034", "SAF-046"}),
     ("tidak ada tisu pakai batu buat cebok", "Syafi'i", {"SAF-017"}),
     ("kapan anak dianggap dewasa wajib sholat", "Syafi'i", {"SAF-016", "SAF-037"}),
     ("batas pakaian wanita waktu sholat", "Syafi'i", {"SAF-022", "SAF-005"}),
@@ -271,7 +271,7 @@ COLLOQUIAL_AWAM_CASES: List[Tuple[str, str, Set[str]]] = [
     ("batal ga kalau kentut pas sholat", "Syafi'i", {"SAF-010", "SAF-002"}),
     ("kapan dilarang sholat sunnah", "Syafi'i", {"SAF-027"}),
     ("boleh ga sholat jumat kurang 40 orang", "Syafi'i", {"SAF-030"}),
-    ("makan pas puasa lupa batal ga", "Syafi'i", {"FQ-001", "SAF-035"}),
+    ("makan pas puasa lupa batal ga", "Syafi'i", {"FQ-001", "SAF-035", "SAF-045"}),
     ("jual beli pesanan pre order bayar di awal", "Syafi'i", {"ABSY-005"}),
     ("alihin hutang ke orang lain boleh ga", "Syafi'i", {"ABSY-013"}),
     ("minta tolong orang beliin barang perwakilan", "Syafi'i", {"ABSY-012"}),
@@ -286,10 +286,10 @@ COLLOQUIAL_AWAM_CASES: List[Tuple[str, str, Set[str]]] = [
 def test_every_single_one_of_84_fasal_is_covered_and_retrievable(client: TestClient) -> None:
     corpus = client.get("/corpus/list").json()
     all_doc_ids = {item["doc_id"] for item in corpus}
-    assert len(all_doc_ids) == 347
+    assert len(all_doc_ids) == 358
     syafii_ids = {item["doc_id"] for item in corpus if item["mazhab"] == "Syafi'i"}
     mui_ids = {item["doc_id"] for item in corpus if item["mazhab"] == "Fatwa MUI"}
-    assert len(syafii_ids) == 120
+    assert len(syafii_ids) == 131
     assert len(mui_ids) == 227
 
     covered_ids = {doc_id for doc_id, _, _ in CLEAR_84_CASES}
