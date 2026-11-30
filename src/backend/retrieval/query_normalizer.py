@@ -65,7 +65,11 @@ FIQH_DOMAIN_HINTS_RE: re.Pattern[str] = re.compile(
     r"thaharah|taharah|qullah|kulah|tahiyat|tasyahud|tasydid|saktah|ab'?adh|hai'?at|qudwah|"
     r"mufaththirat|nabsyul|samak|disamak|cuka|syahid|subuh|dzuhur|ashar|maghrib|isya|"
     r"peci|mukena|kafarat|qadha|fidyah|qunut|sahwi|makmum|jamaah|jamak|sujud|rukuk|"
-    r"iftitah|taawudz|shalawat|istihadhah|mustamal|muwalah)\b",
+    r"iftitah|taawudz|shalawat|istihadhah|mustamal|muwalah|musyammas|bejana|dhabbah|takhlil|"
+    r"jabirah|perban|gips|madzi|wadi|ruhbah|harim|rawatib|witir|tahajjud|dhuha|tarawih|"
+    r"masbuq|keguguran|siqth|taziyah|lahat|kijing|cungkup|peti|khulthah|rikaz|madin|ashnaf|"
+    r"mud|sha|wasaq|farsakh|dzira|mitsqal|dirham|taqlid|dam|ihram|miqat|wukuf|thawaf|sai|"
+    r"tahallul|mabit|jamrah|suntik|jerawat|bisul|kafan|kubur|fajar)\b",
     re.IGNORECASE,
 )
 
@@ -330,6 +334,35 @@ FIQH_CANONICAL_MAP: Dict[str, str] = {
     "crypto": "cryptocurrency",
     "bitcoin": "cryptocurrency",
     "btc": "cryptocurrency",
+    # Fathul Qorib Jilid 1 safe orthographic & stem variants
+    "memandikan": "memandikan",
+    "dimandikan": "memandikan",
+    "menyalatkan": "menyalatkan",
+    "menshalati": "menyalatkan",
+    "dishalati": "menyalatkan",
+    "disolati": "menyalatkan",
+    "mengafani": "mengafani",
+    "dikafani": "mengafani",
+    "menguburkan": "kubur",
+    "dikubur": "kubur",
+    "mengubur": "kubur",
+    "memakamkan": "kubur",
+    "dimakamkan": "kubur",
+    "taziyyah": "taziyah",
+    "takziah": "taziyah",
+    "takziyah": "taziyah",
+    "diperban": "perban",
+    "digips": "gips",
+    "jabair": "jabirah",
+    "disuntik": "suntik",
+    "menyuntik": "suntik",
+    "farsah": "farsakh",
+    "mitqal": "mitsqal",
+    "asnaf": "ashnaf",
+    "khultah": "khulthah",
+    "khultoh": "khulthah",
+    "rohbah": "ruhbah",
+    "tasyrik": "tasyriq",
 }
 
 # Query-only colloquial idiom rewrites (never applied during corpus indexing).
@@ -575,6 +608,37 @@ QUERY_PHRASE_RULES: List[Tuple[re.Pattern[str], str]] = [
     ),
     (re.compile(r"\b(?:bngkr|bongkar|membongkar|gali|menggali|mnggli)\s+(?:kbur|kbrn|kubur|kuburan|makam)\b|\bnabsyul\s+qubur\b"), "membongkar kuburan nabsyul qubur mayit"),
     (re.compile(r"^\s*(ashar|dzuhur|maghrib|isya)\s*$"), r"waktu shalat lima \1"),
+    # Fathul Qorib Jilid 1 comprehensive topic, shortcut & colloquial rules
+    (re.compile(r"^\s*(?:air\s+)?musyamm?as\s*$"), "air musyammas dipanaskan matahari makruh fathul qarib"),
+    (re.compile(r"^\s*ihr[ao]m\s*$"), "ihram haji umrah larangan dam fathul qarib"),
+    (re.compile(r"\b(?:lrngn|larangan)\s+(?:ihrm|ihram)\b"), "sepuluh larangan ihram haji umrah dam fathul qarib"),
+    (re.compile(r"\b(?:dam|denda)\s+(?:hji|haji|ihrm|ihram)\b"), "lima macam dam denda pelanggaran ihram haji fathul qarib"),
+    (re.compile(r"^\s*masbuq\s*$"), "makmum masbuq berjamaah imam posisi shaf fathul qarib"),
+    (re.compile(r"\b(?:makmum|mkmum)\b.*?\b(?:telat|terlambat|masbuq)\b.*?\b(?:rukuk|satu\s+rakaat)\b"), "makmum masbuq dapat rukuk satu rakaat shalat berjamaah fathul qarib"),
+    (re.compile(r"\b(?:perban|prbn|gips|jabirah|jbirah|pembalut\s+luka)\b"), "mengusap perban gips pembalut luka jabirah wudhu mandi tayamum qadha"),
+    (re.compile(r"\b(?:jmk|jamak|jama)\b.*?\b(?:hjn|hujan(?:\s+deras)?)\b|\b(?:hjn|hujan(?:\s+deras)?)\b.*?\b(?:jmk|jamak|jama)\b"), "jamak karena hujan qashar shalat fathul qarib"),
+    (re.compile(r"\b(?:sh[ao]lat|shlt)\s+(?:dlm|dlmm|dalam|di)\s+(?:prjlnn|perjalanan|kendaraan)\b"), "shalat perjalanan safar qashar jamak menghadap kiblat fathul qarib"),
+    (re.compile(r"\b(?:bayi\s+)?(?:keguguran|siqth)\b"), "bayi keguguran siqth jenazah memandikan mengafani menyalatkan fathul qarib"),
+    (re.compile(r"\b(?:peti\s+mati|peti\s+jenazah|kijing|cungkup)\b"), "jenazah memakamkan kubur lahat kijing cungkup peti fathul qarib"),
+    (
+        re.compile(
+            r"\b(?:orang\s+tua|ortu|mayit|mayat|wali)\b.*?\b(?:meninggal|wafat|mati)\b.*?\b(?:hutang|utang)\s+puasa\b"
+            r"|\b(?:hutang|utang)\s+puasa\b.*?\b(?:meninggal|wafat|mati)\b"
+        ),
+        "utang puasa mayat fidyah mud qaul jadid qadim wali qadha fathul qarib",
+    ),
+    (re.compile(r"\b(?:tklid|taklid|taqlid)\s+(?:imam\s+)?(?:mlk|malik|maliki)\s+(?:psa|puasa)\b"), "niat puasa ramadhan sebulan penuh taqlid imam malik fathul qarib"),
+    (re.compile(r"\b(?:suntik|disuntik|obat\s+tetes\s+mata|tetes\s+mata|telinga)\b.*?\b(?:puasa|ramadhan|batal)\b"), "sepuluh pembatal puasa suntik obat mata telinga menonton fathul qarib"),
+    (
+        re.compile(
+            r"\b(?:(?:satu|1)\s+(?:mud|sha))\b.*?\b(?:gram|kilo|kg|ons|liter)\b"
+            r"|\b(?:ukrn|ukuran|berapa)\s+(?:(?:satu|1)\s+)?(?:mud|sha)\b"
+        ),
+        "konversi ukuran takaran mud sha gram liter beras zakat fidyah fathul qarib",
+    ),
+    (re.compile(r"\b(?:ukrn|ukuran|jarak)\s+(?:qshr|qashar)(?:\s+(?:km|kilometer|farsakh))?\b"), "konversi ukuran jarak qashar shalat kilometer farsakh fathul qarib"),
+    (re.compile(r"\bdarah\b.*?\b(?:jerawat|bisul|luka|bekam|sedikit)\b"), "najis mafu sedikit darah nanah bisul jerawat luka sah shalat fathul qarib"),
+    (re.compile(r"\b(?:bawah\s+dagu|dagu).*?\bmukena\b|\bmukena\b.*?\b(?:bawah\s+)?dagu\b"), "perbedaan shalat perempuan aurat syarat dagu mukena fathul qarib"),
 ]
 
 # Query-only WA/chat abbreviations and informal word aliases (never applied during corpus indexing).
@@ -742,6 +806,24 @@ QUERY_ABBREVIATION_MAP: Dict[str, str] = {
     "haiat": "haiat",
     "hiat": "haiat",
     "kfrt": "kafarat",
+    # Fathul Qorib Jilid 1 abbreviations
+    "bjna": "bejana",
+    "ems": "emas",
+    "prk": "perak",
+    "lrngn": "larangan",
+    "hji": "haji",
+    "jbirah": "jabirah",
+    "jbrh": "jabirah",
+    "prbn": "perban",
+    "hjn": "hujan",
+    "dlmm": "dalam",
+    "prjlnn": "perjalanan",
+    "grhn": "gerhana",
+    "tklid": "taqlid",
+    "ukrn": "ukuran",
+    "qshr": "qashar",
+    "org": "orang",
+    "khtbh": "khutbah",
 }
 
 

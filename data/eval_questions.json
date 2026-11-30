@@ -1241,5 +1241,167 @@
       "SAF-048"
     ],
     "query": "tingkatan waktu fadhilah ikhtiyar hurmah dan kewajiban qadha shalat"
+  },
+  {
+    "id": "Q127",
+    "category": "syafii_fathul_qorib_j1",
+    "expected_abstain": false,
+    "mazhab_filter": "Syafi'i",
+    "expected_doc_ids": [
+      "ABSY-007"
+    ],
+    "query": "air musyammas yang dipanaskan matahari dan takaran dua qullah fathul qorib"
+  },
+  {
+    "id": "Q128",
+    "category": "syafii_fathul_qorib_j1",
+    "expected_abstain": false,
+    "mazhab_filter": "Syafi'i",
+    "expected_doc_ids": [
+      "FQ1-002"
+    ],
+    "query": "hukum tambalan perak dhabbah dan sepuhan emas pada bejana makan fathul qorib"
+  },
+  {
+    "id": "Q129",
+    "category": "syafii_fathul_qorib_j1",
+    "expected_abstain": false,
+    "mazhab_filter": "Syafi'i",
+    "expected_doc_ids": [
+      "FQ1-005"
+    ],
+    "query": "syarat sah batas waktu dan pembatal mengusap dua khuf muzah"
+  },
+  {
+    "id": "Q130",
+    "category": "syafii_fathul_qorib_j1",
+    "expected_abstain": false,
+    "mazhab_filter": "Syafi'i",
+    "expected_doc_ids": [
+      "FQ1-012"
+    ],
+    "query": "sepuluh larangan ihram dan lima macam dam denda pelanggaran haji"
+  },
+  {
+    "id": "Q131",
+    "category": "syafii_fathul_qorib_j1",
+    "expected_abstain": false,
+    "mazhab_filter": "Syafi'i",
+    "expected_doc_ids": [
+      "FQ1-016"
+    ],
+    "query": "haid nifas tujuh mustahadhah membawa terjemah tafsir dan perbedaan ruhbah harim masjid"
+  },
+  {
+    "id": "Q132",
+    "category": "syafii_fathul_qorib_j1",
+    "expected_abstain": false,
+    "mazhab_filter": "Syafi'i",
+    "expected_doc_ids": [
+      "FQ1-025"
+    ],
+    "query": "enam fardhu wudhu jenggot lebat tipis dan sepuluh sunnah wudhu istinsyaq muwalah"
+  },
+  {
+    "id": "Q133",
+    "category": "syafii_fathul_qorib_j1",
+    "expected_abstain": false,
+    "mazhab_filter": "Syafi'i",
+    "expected_doc_ids": [
+      "FQ1-026"
+    ],
+    "query": "enam penyebab mandi wajib tiga klasifikasi mati syahid dan lima sunnah mandi"
+  },
+  {
+    "id": "Q134",
+    "category": "syafii_fathul_qorib_j1",
+    "expected_abstain": false,
+    "mazhab_filter": "Semua",
+    "expected_doc_ids": [
+      "FQ1-028"
+    ],
+    "query": "tangan lagi diperban atau digips gimana cara wudhu dan mandinya"
+  },
+  {
+    "id": "Q135",
+    "category": "syafii_fathul_qorib_j1",
+    "expected_abstain": false,
+    "mazhab_filter": "Semua",
+    "expected_doc_ids": [
+      "FQ1-029"
+    ],
+    "query": "sisa darah jerawat atau bisul sedikit di baju bikin sholat batal ga"
+  },
+  {
+    "id": "Q136",
+    "category": "syafii_fathul_qorib_j1",
+    "expected_abstain": false,
+    "mazhab_filter": "Syafi'i",
+    "expected_doc_ids": [
+      "FQ1-031"
+    ],
+    "query": "sudah witir habis isya boleh witir lagi setelah tahajud ga"
+  },
+  {
+    "id": "Q137",
+    "category": "syafii_fathul_qorib_j1",
+    "expected_abstain": false,
+    "mazhab_filter": "Syafi'i",
+    "expected_doc_ids": [
+      "FQ1-035"
+    ],
+    "query": "sebelas pembatal shalat tata cara shalat sakit berbaring dan sujud sahwi rukun tertinggal"
+  },
+  {
+    "id": "Q138",
+    "category": "syafii_fathul_qorib_j1",
+    "expected_abstain": false,
+    "mazhab_filter": "Syafi'i",
+    "expected_doc_ids": [
+      "FQ1-036"
+    ],
+    "query": "makmum datang telat dapat imam lagi rukuk dihitung satu rakaat ga"
+  },
+  {
+    "id": "Q139",
+    "category": "syafii_fathul_qorib_j1",
+    "expected_abstain": false,
+    "mazhab_filter": "Syafi'i",
+    "expected_doc_ids": [
+      "FQ1-037",
+      "SAF-029"
+    ],
+    "query": "jamak hujan"
+  },
+  {
+    "id": "Q140",
+    "category": "syafii_fathul_qorib_j1",
+    "expected_abstain": false,
+    "mazhab_filter": "Semua",
+    "expected_doc_ids": [
+      "FQ1-039"
+    ],
+    "query": "bayi keguguran masih 4 bulan harus dimandikan dan dishalati ga"
+  },
+  {
+    "id": "Q141",
+    "category": "syafii_fathul_qorib_j1",
+    "expected_abstain": false,
+    "mazhab_filter": "Syafi'i",
+    "expected_doc_ids": [
+      "FQ1-040"
+    ],
+    "query": "siapa saja orang yang haram atau tidak boleh menerima zakat"
+  },
+  {
+    "id": "Q142",
+    "category": "syafii_fathul_qorib_j1",
+    "expected_abstain": false,
+    "mazhab_filter": "Syafi'i",
+    "expected_doc_ids": [
+      "FQ1-042",
+      "FQ1-023"
+    ],
+    "query": "kadar satu mud atau satu sha beras berapa gram dan kilo ya"
   }
 ]
