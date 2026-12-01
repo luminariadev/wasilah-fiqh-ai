@@ -1587,5 +1587,263 @@
       "FQ2-058"
     ],
     "query": "persaksian wanita hamil melahirkan atau menyusui butuh berapa saksi perempuan"
+  },
+  {
+    "id": "Q161",
+    "category": "fatwa_mui_digital",
+    "expected_abstain": false,
+    "mazhab_filter": "Fatwa MUI",
+    "expected_doc_ids": [
+      "DSN-116-2017"
+    ],
+    "query": "e-money ovo gopay syariah"
+  },
+  {
+    "id": "Q162",
+    "category": "fatwa_mui_digital",
+    "expected_abstain": false,
+    "mazhab_filter": "Fatwa MUI",
+    "expected_doc_ids": [
+      "DSN-117-2018"
+    ],
+    "query": "pinjol fintech p2p syariah"
+  },
+  {
+    "id": "Q163",
+    "category": "fatwa_mui_digital",
+    "expected_abstain": false,
+    "mazhab_filter": "Semua",
+    "expected_doc_ids": [
+      "MUI-IJTIMA-2021"
+    ],
+    "query": "kripto bitcoin crypto"
+  },
+  {
+    "id": "Q164",
+    "category": "fatwa_mui_digital",
+    "expected_abstain": false,
+    "mazhab_filter": "Fatwa MUI",
+    "expected_doc_ids": [
+      "DSN-021-2001"
+    ],
+    "query": "pedoman umum asuransi syariah takaful akad tabarru dan tijarah dsn mui"
+  },
+  {
+    "id": "Q165",
+    "category": "fatwa_mui_resmi",
+    "expected_abstain": false,
+    "mazhab_filter": "Semua",
+    "expected_doc_ids": [
+      "MUI-01-2004"
+    ],
+    "query": "kpr bank"
+  },
+  {
+    "id": "Q166",
+    "category": "fatwa_mui_resmi",
+    "expected_abstain": false,
+    "mazhab_filter": "Semua",
+    "expected_doc_ids": [
+      "MUI-1997-R058"
+    ],
+    "query": "reksadana syariah"
+  },
+  {
+    "id": "Q167",
+    "category": "fatwa_mui_resmi",
+    "expected_abstain": false,
+    "mazhab_filter": "Semua",
+    "expected_doc_ids": [
+      "MUI-07-2009"
+    ],
+    "query": "stoma"
+  },
+  {
+    "id": "Q168",
+    "category": "fatwa_mui_resmi",
+    "expected_abstain": false,
+    "mazhab_filter": "Semua",
+    "expected_doc_ids": [
+      "MUI-1996-R109"
+    ],
+    "query": "zakat beasiswa"
+  },
+  {
+    "id": "Q169",
+    "category": "fatwa_mui_resmi",
+    "expected_abstain": false,
+    "mazhab_filter": "Semua",
+    "expected_doc_ids": [
+      "MUI-04-2003"
+    ],
+    "query": "sertu babi"
+  },
+  {
+    "id": "Q170",
+    "category": "fatwa_mui_resmi",
+    "expected_abstain": false,
+    "mazhab_filter": "Semua",
+    "expected_doc_ids": [
+      "MUI-10-2008"
+    ],
+    "query": "nikah siri"
+  },
+  {
+    "id": "Q171",
+    "category": "fatwa_mui_resmi",
+    "expected_abstain": false,
+    "mazhab_filter": "Semua",
+    "expected_doc_ids": [
+      "MUI-2003-R100"
+    ],
+    "query": "bom bunuh diri"
+  },
+  {
+    "id": "Q172",
+    "category": "fatwa_mui_resmi",
+    "expected_abstain": false,
+    "mazhab_filter": "Semua",
+    "expected_doc_ids": [
+      "MUI-01-2005",
+      "MUI-01-2003"
+    ],
+    "query": "hki"
+  },
+  {
+    "id": "Q173",
+    "category": "fatwa_mui_resmi",
+    "expected_abstain": false,
+    "mazhab_filter": "Semua",
+    "expected_doc_ids": [
+      "MUI-1979-R084",
+      "MUI-1983-R005"
+    ],
+    "query": "vasektomi"
+  },
+  {
+    "id": "Q174",
+    "category": "fatwa_mui_resmi",
+    "expected_abstain": false,
+    "mazhab_filter": "Semua",
+    "expected_doc_ids": [
+      "MUI-1983-R005"
+    ],
+    "query": "kb iud spiral transmigrasi"
+  },
+  {
+    "id": "Q175",
+    "category": "fatwa_mui_resmi",
+    "expected_abstain": false,
+    "mazhab_filter": "Semua",
+    "expected_doc_ids": [
+      "MUI-RES-035",
+      "MUI-1995-R113"
+    ],
+    "query": "jenguk rawat odha hiv aids"
+  },
+  {
+    "id": "Q176",
+    "category": "fatwa_mui_resmi",
+    "expected_abstain": false,
+    "mazhab_filter": "Semua",
+    "expected_doc_ids": [
+      "MUI-11-2007"
+    ],
+    "query": "awetkan mayat formalin buat praktikum mahasiswa kedokteran"
+  },
+  {
+    "id": "Q177",
+    "category": "fatwa_mui_resmi",
+    "expected_abstain": false,
+    "mazhab_filter": "Semua",
+    "expected_doc_ids": [
+      "MUI-02-2005"
+    ],
+    "query": "dukun ramalan zodiak kahanah"
+  },
+  {
+    "id": "Q178",
+    "category": "fatwa_mui_resmi",
+    "expected_abstain": false,
+    "mazhab_filter": "Semua",
+    "expected_doc_ids": [
+      "MUI-2005-R205",
+      "MUI-2002-R210"
+    ],
+    "query": "vaksin polio tetes opv ipv balita"
+  },
+  {
+    "id": "Q179",
+    "category": "fatwa_mui_resmi",
+    "expected_abstain": false,
+    "mazhab_filter": "Semua",
+    "expected_doc_ids": [
+      "MUI-01-2000",
+      "MUI-1983-R005"
+    ],
+    "query": "aborsi gugurin kandungan"
+  },
+  {
+    "id": "Q180",
+    "category": "fatwa_mui_resmi",
+    "expected_abstain": false,
+    "mazhab_filter": "Semua",
+    "expected_doc_ids": [
+      "MUI-1979-R042"
+    ],
+    "query": "bayi tabung sperma donor"
+  },
+  {
+    "id": "Q181",
+    "category": "fatwa_mui_resmi",
+    "expected_abstain": false,
+    "mazhab_filter": "Semua",
+    "expected_doc_ids": [
+      "MUI-03-2000"
+    ],
+    "query": "kloning manusia vs hewan tumbuhan"
+  },
+  {
+    "id": "Q182",
+    "category": "fatwa_mui_resmi",
+    "expected_abstain": false,
+    "mazhab_filter": "Semua",
+    "expected_doc_ids": [
+      "MUI-1984-R198"
+    ],
+    "query": "adopsi anak angkat putus nasab wna"
+  },
+  {
+    "id": "Q183",
+    "category": "fatwa_mui_resmi",
+    "expected_abstain": false,
+    "mazhab_filter": "Semua",
+    "expected_doc_ids": [
+      "MUI-07-2000"
+    ],
+    "query": "tkw"
+  },
+  {
+    "id": "Q184",
+    "category": "dual_syafii_mui",
+    "expected_abstain": false,
+    "mazhab_filter": "Semua",
+    "expected_doc_ids": [
+      "MUI-2002-R131",
+      "FQ2-005"
+    ],
+    "query": "wakaf duit tunai cash waqf"
+  },
+  {
+    "id": "Q185",
+    "category": "dual_syafii_mui",
+    "expected_abstain": false,
+    "mazhab_filter": "Semua",
+    "expected_doc_ids": [
+      "FQ2-008",
+      "FQ2-042",
+      "MUI-05-2005-MUNAS"
+    ],
+    "query": "ahli waris beda agama muslim nonmuslim"
   }
 ]

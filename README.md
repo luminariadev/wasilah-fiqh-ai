@@ -17,7 +17,7 @@ Penggunaan Large Language Model (LLM) umum pada ranah keagamaan berisiko menimbu
 
 Korpus terkurasi sistem saat ini mencakup **396 rujukan fikih bersanad** lengkap dengan teks Arab asli (`matan_ar`), dalil primer (`primary_dalil`), dan rantai sanad (`sanad_chain`):
 * **Mazhab Syafi'i (169 dokumen):** *Matan Safinatun Najah* & syarah *Kasyifatus Saja* lengkap (`SAF-001`–`SAF-048`), *Fathul Qorib Al-Mujib Jilid 1* lengkap teraudit (`ABSY-007`, `FQ1-001`–`FQ1-042`), *Fathul Qorib Al-Mujib Jilid 2* lengkap teraudit (`ABSY-001`–`ABSY-006`, `ABSY-008`–`ABSY-015`, `FQ-001`, `FQ2-001`–`FQ2-058`), serta *Minhajut Thalibin* (`NAW-001`–`NAW-003`, `MZH-SYF-004`–`005`).
-* **Fatwa MUI & DSN-MUI (227 dokumen):** 216 dokumen fatwa resmi Komisi Fatwa MUI (`05_fatwa_mui_resmi.json`, mencakup 212 PDF teks + 4 fatwa pindaian 2022–2023 seperti Kurban PMK `MUI-32-2022`, Mushaf Rusak `MUI-21-2023`, Khatib Jumat Wanita `MUI-38-2023`) ditambah 11 fatwa MUI / DSN-MUI digital (`MUI-24-2017`, `DSN-116-2017`, `DSN-117-2018`, `MUI-IJTIMA-2021`, `DSN-146-2021`, dll.). Catatan: komparatif Hanafi/Maliki/Hanbali sementara dinonaktifkan agar fokus akurasi keilmuan terjaga pada Mazhab Syafi'i dan Fatwa MUI.
+* **Fatwa MUI & DSN-MUI (227 dokumen):** 216 dokumen fatwa resmi Komisi Fatwa MUI (`05_fatwa_mui_resmi.json`, mencakup 212 PDF teks + 4 fatwa pindaian 2022–2023 seperti Kurban PMK `MUI-32-2022`, Mushaf Rusak `MUI-21-2023`, Khatib Jumat Wanita `MUI-38-2023`) ditambah 11 fatwa MUI / DSN-MUI digital (`MUI-24-2017`, `DSN-116-2017`, `DSN-117-2018`, `MUI-IJTIMA-2021`, `DSN-146-2021`, dll.), termasuk **120 dokumen Bagian 3A** (periode 1975–2009 & digital) yang telah diaudit verbatim terhadap PDF asli. Catatan: komparatif Hanafi/Maliki/Hanbali sementara dinonaktifkan agar fokus akurasi keilmuan terjaga pada Mazhab Syafi'i dan Fatwa MUI.
 
 Dokumentasi teknis lengkap:
 * Arsitektur Sistem: [docs/architecture.md](docs/architecture.md)
@@ -56,11 +56,11 @@ Dokumentasi teknis lengkap:
 * **Penyimpanan:** SQLite (pengembangan lokal atau fallback `/tmp/wasilah_hitl.db` pada serverless) dan PostgreSQL (Neon Postgres via `POSTGRES_URL` / `DATABASE_URL`).
 * **Deploy Produksi:** Satu proyek Vercel menggunakan **Vercel Services (Beta pada seluruh paket Vercel)** sesuai [vercel.json](vercel.json).
 
-**Hasil Evaluasi Reproducible (`experiments/run_eval.py`, `seed=42`, 396 dokumen, 160 pertanyaan [139 *in-domain*, 21 *out-of-domain / adversarial*], mode `hybrid`):**
-* `Recall@3`: `0.9652` | `Precision@3`: `0.7854` | `MRR`: `0.9916`
+**Hasil Evaluasi Reproducible (`experiments/run_eval.py`, `seed=42`, 396 dokumen, 185 pertanyaan [164 *in-domain*, 21 *out-of-domain / adversarial*], mode `hybrid`):**
+* `Recall@3`: `0.9614` | `Precision@3`: `0.8049` | `MRR`: `0.9929`
 * `In-Domain Answer Rate`: `1.0000` | `True Abstention Rate`: `1.0000` | `Abstention Accuracy`: `1.0000`
-* `Citation Faithfulness`: `1.0000` | `Mazhab Attribution`: `1.0000` | `Mean Latency`: `19.76 ms`
-* **Suite Pengujian Fungsional & Etika (`pytest -v`):** `48/48` lulus; build produksi Next.js (`npm run build`) lulus bersih untuk seluruh halaman.
+* `Citation Faithfulness`: `1.0000` | `Mazhab Attribution`: `1.0000` | `Mean Latency`: `22.59 ms`
+* **Suite Pengujian Fungsional & Etika (`pytest -v`):** `49/49` lulus; build produksi Next.js (`npm run build`) lulus bersih untuk seluruh halaman.
 
 ---
 
@@ -109,7 +109,7 @@ wasilah-fiqh-ai/
 ├── data/
 │   ├── corpus/               # 396 dokumen fasal Syafi'i & fatwa MUI terkurasi (curated)
 │   ├── corpus_seed/          # Korpus seed awal (fallback pengembangan)
-│   └── eval_questions.json   # 160 pertanyaan benchmark reproducible (139 in-domain + 21 OOD)
+│   └── eval_questions.json   # 185 pertanyaan benchmark reproducible (164 in-domain + 21 OOD)
 ├── experiments/              # Skrip benchmark (seed=42) & hasil metrik/grafik IEEE
 ├── scripts/                  # Skrip ingesti kitab & fatwa MUI (di-exclude di .vercelignore)
 ├── src/

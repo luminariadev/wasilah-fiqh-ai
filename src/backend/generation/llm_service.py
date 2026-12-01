@@ -210,32 +210,49 @@ class GroundedLLMService:
         mui_items = grouped.get("Fatwa MUI", []) or grouped.get("Lintas Mazhab / MUI", [])
 
         if kitab_items and mui_items:
-            focused_kitabs = _select_focused_single_source_items(query, kitab_items)[:2]
-            primary_kitab = focused_kitabs[0]
-            k_short = _short_kitab_title(primary_kitab)
-            k_clause = clean_prose(primary_kitab.section_or_clause)
-            k_body = format_content_naturally(primary_kitab.content_id)
-            answer_parts.append(
-                f"Menurut kitab *{k_short}* (Mazhab Syafi'i, {k_clause}):\n\n{k_body}"
-            )
-            ref_entries.append(_format_reference_entry(primary_kitab))
-
-            for extra_kitab in focused_kitabs[1:]:
-                ek_short = _short_kitab_title(extra_kitab)
-                ek_clause = clean_prose(extra_kitab.section_or_clause)
-                ek_body = format_content_naturally(extra_kitab.content_id)
-                answer_parts.append(
-                    f"Melengkapi ketentuan tersebut dalam *{ek_short}* ({ek_clause}):\n\n{ek_body}"
-                )
-                ref_entries.append(_format_reference_entry(extra_kitab))
-
+            primary_kitab = kitab_items[0]
             primary_mui = mui_items[0]
-            m_book = clean_prose(primary_mui.book_or_authority)
-            m_body = format_content_naturally(primary_mui.content_id)
-            answer_parts.append(
-                f"Sejalan dengan kaidah tersebut, menurut **Fatwa MUI** ({m_book}):\n\n{m_body}"
-            )
-            ref_entries.append(_format_reference_entry(primary_mui))
+            # Present Fatwa MUI first when a high-confidence MUI ruling outscores a weaker tangential Kitab hit
+            if primary_kitab.relevance_score < 0.52 and primary_mui.relevance_score >= primary_kitab.relevance_score + 0.18:
+                m_book = clean_prose(primary_mui.book_or_authority)
+                m_body = format_content_naturally(primary_mui.content_id)
+                answer_parts.append(f"Menurut **Fatwa MUI** ({m_book}):\n\n{m_body}")
+                ref_entries.append(_format_reference_entry(primary_mui))
+
+                if primary_kitab.relevance_score >= 0.45:
+                    k_short = _short_kitab_title(primary_kitab)
+                    k_clause = clean_prose(primary_kitab.section_or_clause)
+                    k_body = format_content_naturally(primary_kitab.content_id)
+                    answer_parts.append(
+                        f"Sebagai landasan klasik dalam kitab *{k_short}* (Mazhab Syafi'i, {k_clause}):\n\n{k_body}"
+                    )
+                    ref_entries.append(_format_reference_entry(primary_kitab))
+            else:
+                focused_kitabs = _select_focused_single_source_items(query, kitab_items)[:2]
+                primary_kitab = focused_kitabs[0]
+                k_short = _short_kitab_title(primary_kitab)
+                k_clause = clean_prose(primary_kitab.section_or_clause)
+                k_body = format_content_naturally(primary_kitab.content_id)
+                answer_parts.append(
+                    f"Menurut kitab *{k_short}* (Mazhab Syafi'i, {k_clause}):\n\n{k_body}"
+                )
+                ref_entries.append(_format_reference_entry(primary_kitab))
+
+                for extra_kitab in focused_kitabs[1:]:
+                    ek_short = _short_kitab_title(extra_kitab)
+                    ek_clause = clean_prose(extra_kitab.section_or_clause)
+                    ek_body = format_content_naturally(extra_kitab.content_id)
+                    answer_parts.append(
+                        f"Melengkapi ketentuan tersebut dalam *{ek_short}* ({ek_clause}):\n\n{ek_body}"
+                    )
+                    ref_entries.append(_format_reference_entry(extra_kitab))
+
+                m_book = clean_prose(primary_mui.book_or_authority)
+                m_body = format_content_naturally(primary_mui.content_id)
+                answer_parts.append(
+                    f"Sejalan dengan kaidah tersebut, menurut **Fatwa MUI** ({m_book}):\n\n{m_body}"
+                )
+                ref_entries.append(_format_reference_entry(primary_mui))
         else:
             only_key = next(iter(grouped.keys()))
             focused_items = _select_focused_single_source_items(query, grouped[only_key])

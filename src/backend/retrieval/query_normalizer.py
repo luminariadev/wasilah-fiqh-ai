@@ -43,8 +43,14 @@ FRAMING_META_TOKENS: Set[str] = {
     "minhajut", "thalibin", "abu", "syuja", "mughni", "hidayah", "mudawwanah", "majmu",
     "mazhab", "syafii", "fatwa", "mui", "dsn", "resmi", "komisi", "jilid", "halaman", "hal", "pasal",
     "ijtima", "ulama", "fikih", "fiqih", "bab", "fasal", "ketentuan", "pandangan",
-    "pendapat", "islami", "tahun", "nomor", "no", "2001", "2002", "2003", "2010",
-    "2017", "2018", "2021", "nawawi", "salim", "imam", "syaikh", "kasyifatus", "saja",
+    "pendapat", "islami", "tahun", "nomor", "no", "munas", "rakernas", "muzakarah", "lokakarya",
+    "287", "ii", "iii", "iv", "vi", "vii", "viii",
+    "1975", "1976", "1977", "1978", "1979", "1980", "1981", "1982", "1983", "1984", "1985",
+    "1986", "1987", "1988", "1989", "1990", "1991", "1992", "1993", "1994", "1995", "1996",
+    "1997", "1998", "1999", "2000", "2001", "2002", "2003", "2004", "2005", "2006", "2007",
+    "2008", "2009", "2010", "2011", "2012", "2013", "2014", "2015", "2016", "2017", "2018",
+    "2019", "2020", "2021", "2022", "2023",
+    "nawawi", "salim", "imam", "syaikh", "kasyifatus", "saja",
     "indonesia", "negara", "republik", "nasional", "ri",
 }
 
@@ -59,9 +65,11 @@ FIQH_DOMAIN_HINTS_RE: re.Pattern[str] = re.compile(
     r"operasi\s+plastik|bedah\s+plastik|tindik|tato|musik|nyanyian|maulid|tahlil|khitan|poligami|wasiat|wakaf|hibah|"
     r"sedekah|infak|infaq|haji|umrah|vaksin|meningitis|transplantasi|donor|diyat|jinayat|"
     r"haid|nifas|istinja|aurat|jenazah|jumat|khutbah|khatib|basmalah|khuf|muzah|siwak|itikaf|"
-    r"gerhana|istisqa|aborsi|kloning|vasektomi|tubektomi|natal|narkotika|pornografi|bunga|"
-    r"korupsi|risywah|suap|luwak|daur\s+ulang|pacaran|khalwat|khitbah|zina|kalung|anting|gelang|begel|"
-    r"tasyabbuh|waria|kelamin|sembelih|menyembelih|mushaf|pmk|adopsi|mimpi|ihtilam|kodok|kepiting|"
+    r"gerhana|istisqa|aborsi|kloning|vasektomi|tubektomi|natal|natalan|narkotika|narkoba|sabu|ganja|"
+    r"pornografi|pornoaksi|bokep|bunga|kpr|korupsi|risywah|suap|ghulul|gratifikasi|pelicin|"
+    r"luwak|daur\s+ulang|pacaran|khalwat|khitbah|zina|kalung|anting|gelang|begel|"
+    r"tasyabbuh|waria|bencong|transgender|kelamin|sembelih|menyembelih|mushaf|mushhaf|pmk|"
+    r"adopsi|mimpi|ihtilam|kodok|swike|kepiting|rajungan|kelinci|"
     r"thaharah|taharah|qullah|kulah|tahiyat|tasyahud|tasydid|saktah|ab'?adh|hai'?at|qudwah|"
     r"mufaththirat|nabsyul|samak|disamak|cuka|syahid|subuh|dzuhur|ashar|maghrib|isya|"
     r"peci|mukena|kafarat|qadha|fidyah|qunut|sahwi|makmum|jamaah|jamak|sujud|rukuk|"
@@ -80,8 +88,19 @@ FIQH_DOMAIN_HINTS_RE: re.Pattern[str] = re.compile(
     r"musabaqah|lomba|perlombaan|panah|memanah|muhallil|nadzar|nazar|lajjaj|sumpah|kaffarah|"
     r"kitabah|tadbir|itq|wala|ummul\s+walad|mustauladah|rausyan|sabath|balkon|kanopi|gang\s+buntu|"
     r"mahram|iddah|tafwidh|walimah|mahar|maskawin|selingkuh|nafkah|bangkai|jagal|judi|taruhan|"
-    r"sayembara|lahan|sumur|wali|adhal|ijbar|kafaah|cina\s+buta|mabuk|dipaksa|taliq|istitsna|"
-    r"dhimmi|dzimmi|harbi|buruan|pemburu|terlatih|adhahi|temuan)\b",
+    r"sayembara|lahan|sumur|wali|adhal|ijbar|kafaah|cina\s+buta|mabuk|dipaksa|taliq|taklik|istitsna|"
+    r"dhimmi|dzimmi|harbi|buruan|pemburu|terlatih|adhahi|temuan|"
+    r"sdsb|tpo|kupon|undian|sms\s+berhadiah|kuis|perdukunan|dukun|kahanah|peramalan|irafah|iraafah|ramalan|zodiak|"
+    r"miras|alkohol|anggur\s+obat|kolesom|hiv|aids|odha|mumifikasi|memumifikasikan|museum|memuseumkan|"
+    r"pengawetan|awetkan|formalin|tenaga\s+medis|perawat|stoma|ostomate|latin|qiraat|terjemah|terjemahan|"
+    r"hki|hak\s+cipta|pembajakan|bajak|paten|merek|jender|gender|kesetaraan|penggusuran|gusur|"
+    r"bencana|tsunami|kubur\s+massal|hidup\s+sederhana|boros|mewah|bakso|bakmi|bakwan|bakpao|bakpia|"
+    r"sertu|ari\s*ari|plasenta|air\s+seni|urin|kosmetik|kosmetika|nikah\s+siri|kua|mutah|kontrak|"
+    r"kusta|lepra|katup\s+jantung|kornea|bayi\s+tabung|inseminasi|kb|iud|spiral|transmigrasi|"
+    r"terorisme|bom\s+bunuh\s+diri|istisyhad|ahmadiyah|qadiyaniyah|lahoriyah|lia\s+eden|jibril|"
+    r"qiyadah|moshaddeq|syiah|darul\s+arqam|aurad|ingkar\s+sunnah|islam\s+jamaah|darul\s+hadits|ldii|"
+    r"pluralisme|liberalisme|sekularisme|stunning|pemingsanan|gelonggong|penggelonggongan|ajinomoto|msg|micin|"
+    r"reksadana|beasiswa|istitsmar|tasaruf|tasharuf|tkw|panti\s+pijat|aliran\s+kepercayaan|maslahat|maslahah|ham)\b",
     re.IGNORECASE,
 )
 
@@ -420,6 +439,32 @@ FIQH_CANONICAL_MAP: Dict[str, str] = {
     "kafaroh": "kafarat",
     "kaffarah": "kafarat",
     "kaffarat": "kafarat",
+    # Fatwa MUI Bagian 3A safe canonical & inflection variants
+    "iraafah": "irafah",
+    "mushhaf": "mushaf",
+    "gender": "jender",
+    "narkoba": "narkotika",
+    "terjemahan": "terjemah",
+    "kosmetik": "kosmetika",
+    "pembajak": "pembajakan",
+    "membajak": "pembajakan",
+    "awetkan": "pengawetan",
+    "mengawetkan": "pengawetan",
+    "diawetkan": "pengawetan",
+    "taklik": "taliq",
+    "moshadeq": "moshaddeq",
+    "kiyadah": "qiyadah",
+    "qodiyani": "qadiyaniyah",
+    "qadiyani": "qadiyaniyah",
+    "lahori": "lahoriyah",
+    "gelonggongan": "penggelonggongan",
+    "gelonggong": "penggelonggongan",
+    "mentasharufkan": "tasaruf",
+    "tasharuf": "tasaruf",
+    "tasharruf": "tasaruf",
+    "ditasarufkan": "tasaruf",
+    "ostomi": "stoma",
+    "ostomate": "stoma",
 }
 
 # Query-only colloquial idiom rewrites (never applied during corpus indexing).
@@ -482,6 +527,10 @@ QUERY_PHRASE_RULES: List[Tuple[re.Pattern[str], str]] = [
     (
         re.compile(r"\b(?:kulit(?:\s+(?:bangkai|hewan|sapi|kambing|binatang))?(?:\s+yang)?(?:\s+sudah)?(?:\s+mati)?.*?\b(?:dsmk|smk|samak|disamak|menyamak)|(?:dsmk|smk|samak|disamak|menyamak)\s+kulit)\b"),
         "benda najis berubah menjadi suci kulit bangkai samak",
+    ),
+    (
+        re.compile(r"\bhukuman\s+mati\b(?:\s+(?:koruptor|tindak\s+pidana|pidana|penjahat|teroris))?"),
+        "hukuman mati tindak pidana tertentu hudud qishas tazir",
     ),
     (re.compile(r"\bmati\s+syahid\b|\bsyuhada\b"), "syahid perang kubur jenazah"),
     (re.compile(r"\b(?:orang\s+)?(?:meninggal|wafat|mati)\b"), "jenazah mayit kewajiban"),
@@ -571,8 +620,9 @@ QUERY_PHRASE_RULES: List[Tuple[re.Pattern[str], str]] = [
     (
         re.compile(
             r"(?:\b(?:bayar|pakai|pke|topup|saldo)\s+)*"
-            r"\b(?:(?:ovo|gopay|dana|shopeepay|linkaja|qris|ewallet|emoney|e\s*wallet|e\s*money|dompet\s+digital)"
+            r"\b(?:(?:ovo|gopay|shopeepay|linkaja|qris|ewallet|emoney|e\s*wallet|e\s*money|dompet\s+digital)"
             r"(?:\s+|,\s*|\s+atau\s+)?)+"
+            r"|\b(?:bayar|pakai|pke|topup|saldo|aplikasi|ewallet|dompet)\s+dana\b|\bdana\s+(?:float|ewallet|digital)\b"
             r"|\b(?:uag|uang)\s+(?:elktrnk|elektronik)(?:\s+dsn)?\b"
         ),
         "uang elektronik syariah penerbit dana float",
@@ -766,7 +816,9 @@ QUERY_PHRASE_RULES: List[Tuple[re.Pattern[str], str]] = [
     (
         re.compile(
             r"\b(?:ccat|cacat|aib)\s+(?:nkh|nikah)(?:\s+(?:fsakh|fasakh))?\b"
-            r"|\b(?:impoten|gila|kusta|lepra|belang|rataq|qarn)\b.*?\b(?:batal|fasakh|cerai)?\s*(?:nikah)?\b"
+            r"|\b(?:impoten|unnah|jabb|rataq|qarn)\b"
+            r"|\b(?:gila|kusta|lepra|belang|judzam|barash)\b.*?\b(?:batal|fasakh|cerai|nikah|kawin|istri|suami)\b"
+            r"|\b(?:batal|fasakh|cerai|nikah|kawin|istri|suami)\b.*?\b(?:gila|kusta|lepra|belang|judzam|barash)\b"
         ),
         "lima cacat aib istri suami fasakh pembatalan nikah",
     ),
@@ -800,8 +852,9 @@ QUERY_PHRASE_RULES: List[Tuple[re.Pattern[str], str]] = [
     (re.compile(r"\bhak\s+asuh\s+anak(?:\s+kecil)?\b"), "hadhanah pengasuhan anak tamyiz tujuh tahun ibu ayah"),
     (
         re.compile(
-            r"\b(?:gugurin|menggugurkan|mukul|pukul)\s+(?:janin|kandungan|ibu\s+hamil)\b.*?\b(?:keguguran|denda|diyat|sanksi)?\b"
-            r"|\bdiyat\s+janin\b"
+            r"\b(?:(?:mukul|pukul|memukul|aniaya).*?(?:janin|kandungan|ibu\s+hamil).*?(?:keguguran|gugur|denda|diyat|sanksi)?"
+            r"|(?:gugurin|menggugurkan|pukul)\s+(?:janin|kandungan|ibu\s+hamil).*?\b(?:denda|diyat|ghurrah|sanksi|kafarat)\b"
+            r"|\bdiyat\s+janin\b)"
         ),
         "diyat janin ghurrah lima unta qasamah kafarat pembunuhan",
     ),
@@ -844,6 +897,219 @@ QUERY_PHRASE_RULES: List[Tuple[re.Pattern[str], str]] = [
             r"|\b(?:persaksian|kesaksian|saksi)\s+(?:wanita|perempuan)\b.*?\b(?:hamil|melahirkan|haid|menyusui)\b"
         ),
         "hak adami kesaksian empat wanita melahirkan haid menyusui",
+    ),
+    # Fatwa MUI Bagian 3A (1975-2009 + Digital/DSN-MUI) topic, abbreviation & colloquial rules
+    (
+        re.compile(r"\b(?:sdsb|sumbangan\s+dana\s+sosial\s+berhadiah)\b"),
+        "sumbangan dana sosial berhadiah sdsb perjudian",
+    ),
+    (
+        re.compile(r"\b(?:tpo|tiket\s+peduli\s+olahraga|kupon\s+(?:tpo|olahraga\s+berhadiah))\b"),
+        "pedoman penggalian dana olahraga nasional tpo kupon berhadiah koni",
+    ),
+    (
+        re.compile(r"\b(?:sms\s+berhadiah|kuis\s+sms|undian\s+sms|sms\s+undian)\b"),
+        "sms berhadiah maysir tabdzir gharar dharar ighra israf",
+    ),
+    (
+        re.compile(r"\b(?:dukun|perdukunan|kahanah|peramalan|ramalan|meramal|zodiak|shio|primbon|paranormal)\b"),
+        "perdukunan kahanah peramalan irafah",
+    ),
+    (
+        re.compile(r"\b(?:katup\s+jantung|donor\s+katup|transplantasi\s+katup\s+jantung)\b"),
+        "pengambilan penggunaan katup jantung izin wasiat ahli waris",
+    ),
+    (
+        re.compile(r"\b(?:kornea\s+mata|donor\s+kornea|donor\s+mata)\b"),
+        "wasiat menghibahkan kornea mata ahli waris bedah",
+    ),
+    (
+        re.compile(r"\b(?:pornografi|pornoaksi|bokep|video\s+porno)\b"),
+        "pornografi pornoaksi erotis nafsu birahi khalwat",
+    ),
+    (
+        re.compile(r"\bpakaian\s+(?:ketat|tembus\s+pandang)\b"),
+        "pornografi pornoaksi pakaian ketat tembus pandang nafsu birahi",
+    ),
+    (
+        re.compile(
+            r"\b(?:mumifikasi|memumifikasikan|memuseumkan|museum)\b.*?\b(?:mayat|jenazah)\b"
+            r"|\b(?:mayat|jenazah)\b.*?\b(?:mumifikasi|memumifikasikan|memuseumkan|museum)\b"
+        ),
+        "memuseumkan mayat memumifikasikan penyelidikan ilmiah wajib mengubur",
+    ),
+    (
+        re.compile(
+            r"\b(?:awet|awetkan|mengawetkan|pengawetan|formalin)\b.*?\b(?:mayat|jenazah|praktikum|medis|kedokteran|penelitian)\b"
+        ),
+        "pengawetan jenazah kepentingan penelitian medis hifdz nafs",
+    ),
+    (
+        re.compile(
+            r"\b(?:kubur|penguburan|pemakaman)\s+massal\b"
+            r"|\b(?:tsunami|gempa\s+bumi|bencana)\b.*?\b(?:jenazah|mayat|kubur|shalat\s+ghaib)\b"
+        ),
+        "pengurusan jenazah tajhiz janaiz darurat bencana tsunami kubur massal",
+    ),
+    (
+        re.compile(r"\b(?:pindah|memindah|memindahkan)\s+(?:kubur|kuburan|makam|jenazah|mayat)\b|\bpindah\s+kuburan\b"),
+        "memindahkan jenazah kuburan tanah suci kemaslahatan",
+    ),
+    (
+        re.compile(r"\b(?:narkoba|narkotika|sabu|ganja|putaw|ekstasi|obat\s+bius)\b"),
+        "penyalahgunaan narkotika obat bius haram",
+    ),
+    (
+        re.compile(r"\b(?:anggur\s+obat|kolesom|arak\s+obat)\b"),
+        "alkohol dalam produk minuman anggur obat kolesom arak obat",
+    ),
+    (
+        re.compile(r"\b(?:miras|minuman\s+keras)\b"),
+        "alkohol dalam produk minuman keras beralkohol haram",
+    ),
+    (
+        re.compile(
+            r"\balkohol\b(?:\s+(?:non\s*khamr|petrokimia|untuk|pada|dalam|di))?(?:\s+[a-z0-9]+){0,2}\s+"
+            r"(?:parfum|kosmetik|kosmetika|petrokimia|non\s*khamr)\b"
+        ),
+        "alkohol industri non khamr petrokimia kosmetika obat mubah tidak najis",
+    ),
+    (
+        re.compile(r"\b(?:bakso|bakmi|bakwan|bakpia|bakpao|sertu|mencuci\s+bekas\s+babi)\b"),
+        "standardisasi fatwa halal bakso bakmi bakpao sertu mencuci bekas babi anjing",
+    ),
+    (
+        re.compile(r"\b(?:sh[ao]lat|solat)\b.*?\b(?:bahasa\s+indonesia|terjemah|terjemahan)\b"),
+        "shalat disertai terjemah bacaannya tidak sah bidah",
+    ),
+    (
+        re.compile(r"\b(?:aborsi|(?:gugurin|menggugurkan)\s+(?:kandungan|janin))\b"),
+        "aborsi pengguguran janin kandungan nafkh al ruh darurat",
+    ),
+    (
+        re.compile(r"\bhak\s+cipta\b"),
+        "hak cipta huquq maliyyah perlindungan pembajakan",
+    ),
+    (
+        re.compile(r"\b(?:hki|hak\s+kekayaan\s+intelektual|hak\s+paten|merek)\b"),
+        "perlindungan hak kekayaan intelektual hki huquq maliyyah pembajakan",
+    ),
+    (
+        re.compile(r"\b(?:bajak|membajak)(?:\s+(?:buku|film|karya|software))?\b"),
+        "hak cipta pembajakan perlindungan huquq maliyyah",
+    ),
+    (
+        re.compile(r"\b(?:jenguk|menjenguk|rawat|merawat|bergaul|sikap)(?:\s+penderita)?\s+(?:hiv|aids|hiv/aids|odha)\b|\bodha\b"),
+        "tuntunan bersikap bergaul merawat penderita hiv aids",
+    ),
+    (
+        re.compile(r"\b(?:hiv|aids|hiv/aids)\b"),
+        "penanggulangan penderita hiv aids kondom darurat",
+    ),
+    (
+        re.compile(r"\b(?:sighat\s+)?(?:ta['’]?lik|taklik)\s+tala[kq]\b"),
+        "pengucapan sighat taliq talaq upacara akad nikah",
+    ),
+    (
+        re.compile(
+            r"\b(?:pakaian|baju|seragam)\s+(?:kerja\s+)?(?:perawat|dokter|bidan|tenaga\s+medis)(?:\s+(?:perempuan|wanita|muslimah))?\b"
+            r"|\b(?:perawat|dokter)\s+(?:muslimah|perempuan)\b.*?\b(?:aurat|lengan|siku)\b"
+        ),
+        "pakaian kerja tenaga medis perempuan aurat tangan sebatas siku",
+    ),
+    (
+        re.compile(r"\b(?:penyakit\s+kusta|kusta|lepra)\b(?!.*?\b(?:nikah|kawin|fasakh|istri|suami)\b)"),
+        "penyakit kusta bakteri bukan kutukan tuhan obat dini",
+    ),
+    (
+        re.compile(r"\b(?:nulis|menulis|penulisan)\s+(?:al\s*)?qur['’]?an\b.*?\b(?:latin|selain\s+(?:huruf\s+)?arab)\b"),
+        "penulisan al quran huruf selain arab latin tajwid",
+    ),
+    (
+        re.compile(r"\b(?:dana\s+)?zakat\s+(?:untuk\s+|buat\s+)?beasiswa\b"),
+        "pemberian zakat beasiswa pendidikan ashnaf fi sabilillah",
+    ),
+    (
+        re.compile(r"\b(?:dana\s+)?zakat\b[^\n]{0,28}\b(?:istitsmar|investasi|bergulir)\b"),
+        "penggunaan dana zakat istitsmar investasi modal bergulir fauriyah",
+    ),
+    (
+        re.compile(r"\b(?:dana\s+)?zakat\b[^\n]{0,28}\b(?:modal\s+usaha|produktif|tasaruf|tasharuf|mentasharufkan)\b"),
+        "dana zakat fakir miskin bersifat produktif sabilillah maslahah ammah tasaruf",
+    ),
+    (
+        re.compile(r"\baudit\b.*?\b(?:pemotongan|penyembelihan|stunning)\b(?:\s+\d+\s*volt)?\b"),
+        "pedoman pelaporan hasil audit pemotongan hewan laporan tertulis stunning 40 volt",
+    ),
+    (
+        re.compile(
+            r"\b(?:potong|sembelih|pemotongan|penyembelihan)\s+(?:hewan|sapi|ayam|ternak)\b.*?\b(?:mesin|mekanis|pemingsanan|stunning|rph)\b"
+        ),
+        "penyembelihan hewan mekanis pemingsanan ihsan halal rph",
+    ),
+    (
+        re.compile(r"\b(?:sapi|daging|hewan)\s+(?:gelonggong|gelonggongan|penggelonggongan)\b"),
+        "penggelonggongan hewan standar sertifikasi penyembelihan halal rph",
+    ),
+    (
+        re.compile(r"\b(?:narapidana|napi|tahanan|penjara)\b.*?\b(?:haji|badal\s+haji|menghajikan)\b"),
+        "ibadah haji bagi narapidana istithaah biaya membiayai orang menghajikan",
+    ),
+    (
+        re.compile(r"\b(?:vasektomi|vasectomi|tubektomi|tubectomi|sterilisasi\s+kb|kb\s+permanen)\b"),
+        "vasectomi tubectomi vasektomi tubektomi pemandulan keluarga berencana haram",
+    ),
+    (
+        re.compile(r"\b(?:natalan|perayaan\s+natal|upacara\s+natal|ikut\s+natal(?:an)?)\b"),
+        "mengikuti upacara perayaan natal bersama haram syubhat",
+    ),
+    (
+        re.compile(r"\b(?:bias\s+(?:jender|gender)|kesetaraan\s+(?:jender|gender))\b"),
+        "bias jender memahami ajaran islam",
+    ),
+    (
+        re.compile(r"\b(?:gusur|penggusuran|pencabutan\s+hak\s+milik|pembebasan\s+lahan)\b"),
+        "pencabutan hak milik pribadi kepentingan umum musyawarah ganti rugi tsamanul mitsli",
+    ),
+    (
+        re.compile(r"\b(?:ari\s*ari|plasenta|air\s+seni|urin|organ\s+tubuh)\b.*?\b(?:obat|kosmetik|kosmetika|kecantikan)\b"),
+        "penggunaan organ tubuh ariari air seni manusia obat kosmetika",
+    ),
+    (
+        re.compile(r"\bmakanan(?:\s+minuman)?\b.*?\b(?:syubhat|diragukan|kecampur|bercampur)\b.*?\b(?:barang\s+haram|najis)\b(?:\s+uji\s+lab)?"),
+        "makanan minuman bercampur barang haram najis diragukan laboratorium",
+    ),
+    (
+        re.compile(r"\b(?:hidup\s+sederhana|(?:gak|tidak|larangan)\s+(?:hidup\s+)?(?:boros|mewah|pamer\s+mewah))\b"),
+        "anjuran pola hidup sederhana melarang hidup mewah berlebih",
+    ),
+    (
+        re.compile(
+            r"\bnikah\s+(?:siri|sirri|di\s+bawah\s+tangan|bawah\s+tangan)"
+            r"(?:\s+(?:di\s+)?bawah\s+tangan)?"
+            r"(?:\s+(?:tidak|gak|ga|belum|blm|tanpa)\s+(?:di)?catat(?:\s+(?:di\s+)?(?:kua|resmi|negara))?)?\b"
+        ),
+        "nikah di bawah tangan pencatatan resmi madharrat",
+    ),
+    (
+        re.compile(r"\b(?:kpr\s+bank(?:\s+konvensional)?|bank\s+konvensional|bunga\s+(?:bank|pinjaman|tabungan|deposito))\b"),
+        "bunga interest faidah riba nasiah haram lembaga keuangan konvensional",
+    ),
+    (
+        re.compile(r"\b(?:kantong|kantung)\s+stoma\b|\bstoma(?:\s+bag)?\b"),
+        "shalat penyandang stoma ostomate kantung stoma daim al hadats",
+    ),
+    (
+        re.compile(r"\bmabit\s+(?:di\s+)?mina\b"),
+        "kewajiban mabit mina ibadah haji udzur",
+    ),
+    (
+        re.compile(r"\b(?:muzdalifah|mabit\s+(?:di\s+)?muzdalifah)\b"),
+        "kewajiban mabit muzdalifah wukuf arafah haji",
+    ),
+    (
+        re.compile(r"\bmath?la\b"),
+        "penetapan awal ramadhan syawal idul fitri dzulhijjah idul adha mathla",
     ),
 ]
 
@@ -1076,6 +1342,55 @@ QUERY_ABBREVIATION_MAP: Dict[str, str] = {
     "qshsh": "qishash",
     "grh": "ghurrah",
     "jld": "jilid",
+    # Fatwa MUI Bagian 3A abbreviations & awam vocabulary
+    "sdsb": "sumbangan dana sosial berhadiah",
+    "tpo": "penggalian dana olahraga kupon",
+    "hki": "hak kekayaan intelektual",
+    "tkw": "pengiriman tenaga kerja wanita tkw luar negeri",
+    "opv": "vaksin polio oral opv",
+    "ipv": "vaksin polio khusus ipv",
+    "bmi": "bank muamalat indonesia",
+    "sabu": "narkotika",
+    "ganja": "narkotika",
+    "bokep": "pornografi",
+    "dukun": "perdukunan",
+    "zodiak": "peramalan",
+    "ramalan": "peramalan",
+    "miras": "beralkohol",
+    "arak": "beralkohol",
+    "kolesom": "beralkohol",
+    "bajak": "pembajakan",
+    "paten": "hak kekayaan intelektual",
+    "merek": "hak kekayaan intelektual",
+    "odha": "hiv aids",
+    "jenguk": "bersikap",
+    "rawat": "merawat",
+    "natalan": "natal bersama",
+    "gusur": "pencabutan hak milik",
+    "penggusuran": "pencabutan hak milik",
+    "kpr": "bunga riba bank",
+    "micin": "penyedap rasa msg ajinomoto",
+    "ajinomoto": "penyedap rasa msg ajinomoto",
+    "swike": "kodok",
+    "dokter": "tenaga medis",
+    "perawat": "tenaga medis",
+    "urin": "air seni",
+    "plasenta": "ariari",
+    "tsunami": "darurat bencana",
+    "formalin": "pengawetan jenazah",
+    "mumifikasi": "memumifikasikan mayat",
+    "museum": "memuseumkan mayat",
+    "ldii": "islam jamaah darul hadits",
+    "bencong": "waria",
+    "pelicin": "risywah suap",
+    "gratif": "hadiah pejabat",
+    "gratifikasi": "hadiah pejabat",
+    "stoma": "stoma ostomate",
+    "kantong": "kantung",
+    "kua": "resmi",
+    "dicatat": "pencatatan",
+    "kecampur": "bercampur",
+    "syubhat": "diragukan",
 }
 
 
@@ -1149,6 +1464,8 @@ PROTECTED_DOMAIN_TOKENS: Set[str] = {
     "tindik", "tindak", "pacar", "pacaran", "kalung", "gelang", "anting",
     "begel", "cincin", "tato", "rokok", "vape", "tembakau", "mimpi",
     "sembelih", "kodok", "kepiting", "waria", "nikah", "talak", "kurban",
+    "stoma", "bakso", "bakmi", "bakpao", "sertu", "sabu", "ganja", "miras",
+    "dukun", "zodiak", "bajak", "gusur", "kuis", "undian",
 }
 
 
