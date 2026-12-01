@@ -286,10 +286,10 @@ COLLOQUIAL_AWAM_CASES: List[Tuple[str, str, Set[str]]] = [
 def test_every_single_one_of_84_fasal_is_covered_and_retrievable(client: TestClient) -> None:
     corpus = client.get("/corpus/list").json()
     all_doc_ids = {item["doc_id"] for item in corpus}
-    assert len(all_doc_ids) == 376
+    assert len(all_doc_ids) == 396
     syafii_ids = {item["doc_id"] for item in corpus if item["mazhab"] == "Syafi'i"}
     mui_ids = {item["doc_id"] for item in corpus if item["mazhab"] == "Fatwa MUI"}
-    assert len(syafii_ids) == 149
+    assert len(syafii_ids) == 169
     assert len(mui_ids) == 227
 
     covered_ids = {doc_id for doc_id, _, _ in CLEAR_84_CASES}

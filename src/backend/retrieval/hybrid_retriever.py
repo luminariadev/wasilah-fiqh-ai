@@ -577,13 +577,19 @@ class HybridRetriever:
                     and row[6] >= 0.35
                     and row[3] >= 3.0
                 ):
-                    selected_rows.append(row)
+                    if len(selected_rows) >= top_k:
+                        selected_rows = selected_rows[: top_k - 1] + [row]
+                    else:
+                        selected_rows.append(row)
                     represented.add(m_name)
                     used_ids.add(row[2]["doc_id"])
-                    if len(selected_rows) >= max(top_k, 2):
-                        break
-            # Order Kitab Syafi'i first when paired with Fatwa MUI
-            if len(represented) > 1:
+                    break
+            # Order genuinely comparable Kitab Syafi'i first when paired with Fatwa MUI
+            # without ever promoting a weak (<0.50) tangential companion over a strong MUI hit.
+            if len(represented) > 1 and any(
+                r[2]["mazhab"] == "Syafi'i" and r[1] >= max(0.50, top_calibrated * 0.65)
+                for r in selected_rows
+            ):
                 selected_rows.sort(key=lambda r: (0 if r[2]["mazhab"] == "Syafi'i" else 1, -r[0]))
             selected_rows = selected_rows[:top_k]
         else:

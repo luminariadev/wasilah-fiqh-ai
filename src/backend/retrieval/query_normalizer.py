@@ -69,7 +69,19 @@ FIQH_DOMAIN_HINTS_RE: re.Pattern[str] = re.compile(
     r"jabirah|perban|gips|madzi|wadi|ruhbah|harim|rawatib|witir|tahajjud|dhuha|tarawih|"
     r"masbuq|keguguran|siqth|taziyah|lahat|kijing|cungkup|peti|khulthah|rikaz|madin|ashnaf|"
     r"mud|sha|wasaq|farsakh|dzira|mitsqal|dirham|taqlid|dam|ihram|miqat|wukuf|thawaf|sai|"
-    r"tahallul|mabit|jamrah|suntik|jerawat|bisul|kafan|kubur|fajar)\b",
+    r"tahallul|mabit|jamrah|suntik|jerawat|bisul|kafan|kubur|fajar|"
+    r"shulhu|ibra|muawadhah|dhaman|kafalah|ghashab|syufah|umra|ruqba|luqathah|laqith|"
+    r"musaqah|mukhabarah|muzaraah|jialah|ihyaul\s+mawat|hajr|safih|muflis|iqrar|qismah|"
+    r"qadhi|hakim|saksi|persaksian|kesaksian|impoten|unnah|jabb|rataq|qarn|judzam|barash|"
+    r"fasakh|khulu|nusyuz|qasam|giliran|zhihar|lian|ila|ihdad|berkabung|istibra|radha|"
+    r"susuan|menyusui|hadhanah|pengasuhan|qishash|qasamah|ghurrah|janin|gugurin|mudhihah|"
+    r"qadzaf|sariqah|mencuri|pencuri|maling|hirabah|begal|pembegal|perampok|shiyal|bela\s+diri|"
+    r"bughat|pemberontak|murtad|riddah|meninggalkan|mengingkari|malas|jizyah|ghanimah|fai|salab|"
+    r"musabaqah|lomba|perlombaan|panah|memanah|muhallil|nadzar|nazar|lajjaj|sumpah|kaffarah|"
+    r"kitabah|tadbir|itq|wala|ummul\s+walad|mustauladah|rausyan|sabath|balkon|kanopi|gang\s+buntu|"
+    r"mahram|iddah|tafwidh|walimah|mahar|maskawin|selingkuh|nafkah|bangkai|jagal|judi|taruhan|"
+    r"sayembara|lahan|sumur|wali|adhal|ijbar|kafaah|cina\s+buta|mabuk|dipaksa|taliq|istitsna|"
+    r"dhimmi|dzimmi|harbi|buruan|pemburu|terlatih|adhahi|temuan)\b",
     re.IGNORECASE,
 )
 
@@ -363,6 +375,51 @@ FIQH_CANONICAL_MAP: Dict[str, str] = {
     "khultoh": "khulthah",
     "rohbah": "ruhbah",
     "tasyrik": "tasyriq",
+    # Fathul Qorib Jilid 2 safe orthographic variants
+    "nazar": "nadzar",
+    "qisos": "qishash",
+    "qishos": "qishash",
+    "qishas": "qishash",
+    "kisas": "qishash",
+    "diat": "diyat",
+    "kodzaf": "qadzaf",
+    "qodzaf": "qadzaf",
+    "qazaf": "qadzaf",
+    "lukotoh": "luqathah",
+    "luqothoh": "luqathah",
+    "luqotoh": "luqathah",
+    "lakit": "laqith",
+    "laqit": "laqith",
+    "hadanah": "hadhanah",
+    "hadhonah": "hadhanah",
+    "rodho": "radha",
+    "radho": "radha",
+    "radhaah": "radha",
+    "radla": "radha",
+    "dhihar": "zhihar",
+    "zihar": "zhihar",
+    "khuluk": "khulu",
+    "syufat": "syufah",
+    "jualah": "jialah",
+    "gosob": "ghashab",
+    "ghosob": "ghashab",
+    "gasab": "ghashab",
+    "ghasab": "ghashab",
+    "daman": "dhaman",
+    "dlaman": "dhaman",
+    "suluh": "shulhu",
+    "sulhu": "shulhu",
+    "shuluh": "shulhu",
+    "qodi": "qadhi",
+    "qadli": "qadhi",
+    "kodli": "qadhi",
+    "pasakh": "fasakh",
+    "fasah": "fasakh",
+    "mahrom": "mahram",
+    "idah": "iddah",
+    "kafaroh": "kafarat",
+    "kaffarah": "kafarat",
+    "kaffarat": "kafarat",
 }
 
 # Query-only colloquial idiom rewrites (never applied during corpus indexing).
@@ -516,8 +573,9 @@ QUERY_PHRASE_RULES: List[Tuple[re.Pattern[str], str]] = [
             r"(?:\b(?:bayar|pakai|pke|topup|saldo)\s+)*"
             r"\b(?:(?:ovo|gopay|dana|shopeepay|linkaja|qris|ewallet|emoney|e\s*wallet|e\s*money|dompet\s+digital)"
             r"(?:\s+|,\s*|\s+atau\s+)?)+"
+            r"|\b(?:uag|uang)\s+(?:elktrnk|elektronik)(?:\s+dsn)?\b"
         ),
-        "uang elektronik syariah ",
+        "uang elektronik syariah penerbit dana float",
     ),
     (
         re.compile(
@@ -639,6 +697,154 @@ QUERY_PHRASE_RULES: List[Tuple[re.Pattern[str], str]] = [
     (re.compile(r"\b(?:ukrn|ukuran|jarak)\s+(?:qshr|qashar)(?:\s+(?:km|kilometer|farsakh))?\b"), "konversi ukuran jarak qashar shalat kilometer farsakh fathul qarib"),
     (re.compile(r"\bdarah\b.*?\b(?:jerawat|bisul|luka|bekam|sedikit)\b"), "najis mafu sedikit darah nanah bisul jerawat luka sah shalat fathul qarib"),
     (re.compile(r"\b(?:bawah\s+dagu|dagu).*?\bmukena\b|\bmukena\b.*?\b(?:bawah\s+)?dagu\b"), "perbedaan shalat perempuan aurat syarat dagu mukena fathul qarib"),
+    # Fathul Qorib Jilid 2 comprehensive topic, shortcut & colloquial rules
+    (re.compile(r"^\s*mahram\s*$"), "empat belas wanita mahram haram dinikahi nasab persusuan perkawinan"),
+    (re.compile(r"^\s*nadz?ar\s*$"), "nadzar lajjaj mujazah taat maksiat mubah"),
+    (re.compile(r"^\s*(?:umra|ruqba|umra\s+ruqba)\s*$"), "hibah umra ruqba pemberian menarik"),
+    (re.compile(r"^\s*impoten\s*$"), "impoten unnah cacat suami fasakh pembatalan nikah"),
+    (re.compile(r"^\s*sariqah\s*$"), "sariqah pencurian potong tangan seperempat dinar"),
+    (re.compile(r"^\s*musabaqah\s*$"), "musabaqah perlombaan memanah muhallil"),
+    (
+        re.compile(
+            r"\b(?:brg|barang)\s+(?:tmuan|temuan|hilang|jatuh)(?:\s+(?:lqth|luqathah))?\b"
+            r"|\b(?:nemu|menemukan|dapat|dapet)\s+(?:hp|dompet|uang|duit|barang|emas|tas)\b.*?\b(?:jalan|umum|dipake|dipakai|ambil|umumin|umumkan|pake|pakai)?\b"
+        ),
+        "luqathah barang temuan mengumumkan setahun",
+    ),
+    (
+        re.compile(
+            r"\b(?:bgs\s+)?(?:hbh|hibah)\s+(?:dtrik|ditarik|tarik)\b"
+            r"|\b(?:orang\s+tua|ortu|bapak|ibu|ayah)\b.*?\b(?:ngasih|kasih|memberi|beri)\s+(?:tanah|rumah|harta|barang)\b.*?\b(?:ambil|diambil|tarik|ditarik|minta\s+balik)\b"
+        ),
+        "hibah pemberian menarik kembali orang tua anak",
+    ),
+    (
+        re.compile(
+            r"\b(?:tetangga|rekan|mitra|sekutu)\s+jual\s+(?:rumah|tanah|pekarangan|properti).*?\b(?:maksa|paksa|beli\s+duluan|prioritas|syufah)\b"
+            r"|\bbeli\s+paksa\b"
+        ),
+        "syufah beli paksa mitra properti kepemilikan",
+    ),
+    (
+        re.compile(
+            r"\b(?:bikin|bangun|pasang|julur|menjulurkan)\s+(?:kanopi|balkon|atap|jendela|rausyan|talang(?:\s+air)?)\b.*?\b(?:jalan(?:\s+raya|\s+umum)?|gang)\b"
+            r"|\bpintu\s+gang\s+buntu\b"
+        ),
+        "rausyan sabath talang air jalan umum gang buntu shulhu",
+    ),
+    (
+        re.compile(r"\b(?:bikin|buat|adakan)?\s*sayembara\b(?:\s+cari\s+barang\s+hilang)?(?:\s+berhadiah)?"),
+        "jialah sayembara imbalan barang hilang",
+    ),
+    (re.compile(r"\bbagi\s+hasil\s+(?:sawah|ladang|tanam(?:an)?)\b"), "mukhabarah muzaraah bagi hasil sawah"),
+    (
+        re.compile(r"\b(?:buka|garap|menghidupkan)\s+(?:lahan|tanah)\s+(?:kosong|mati|tak\s+bertuan)(?:\s+di\s+hutan)?\b"),
+        "ihyaul mawat lahan mati syarat muslim",
+    ),
+    (
+        re.compile(r"\b(?:minta|kasih|berbagi|wajib)\s+air\s+sumur\b(?:\s+buat\s+minum\s+ternak)?|\bair\s+sumur\b.*?\b(?:ternak|tetangga)\b"),
+        "ihyaul mawat wajib berbagi air sumur ternak tiga syarat",
+    ),
+    (re.compile(r"\b(?:bgn|bagian)\s+(?:wrs|waris|warisan)(?:\s+frd)?\b"), "faraid ahli waris bagian pasti enam furudh"),
+    (
+        re.compile(
+            r"\b(?:anak\s+(?:angkat|adopsi)|adopsi)\b.*?\b(?:beda\s+agama|waris|warisan)\b"
+            r"|\b(?:beda\s+agama|non\s+muslim)\b.*?\b(?:dapat|menerima)?\s*(?:waris|warisan)\b"
+        ),
+        "penghalang warisan beda agama murtad pembunuh adopsi nasab",
+    ),
+    (
+        re.compile(r"\b(?:wsiat|wasiat)\s+(?:mx|maks|maksimal)?\s*(?:1/3|sepertiga)?\b|\bwasiat\b.*?\b(?:semua\s+harta|satu\s+anak|ahli\s+waris)\b"),
+        "wasiat maksimal sepertiga harta ahli waris",
+    ),
+    (re.compile(r"\brkn\s+nkh(?:\s+wli\s+sksi)?\b"), "rukun nikah wali dua saksi adil"),
+    (re.compile(r"\bwnta\s+hrm\s+dnkhi\b"), "empat belas wanita mahram haram dinikahi"),
+    (
+        re.compile(r"\b(?:bapak|ayah|wali)\b.*?\b(?:ga|gak|tidak|enggan|nolak|menolak)\s+(?:mau\s+)?(?:nikahin|menikahkan)\b.*?\b(?:wali\s+hakim)?\b"),
+        "wali adhal pindah wali hakim nikah",
+    ),
+    (
+        re.compile(
+            r"\b(?:ccat|cacat|aib)\s+(?:nkh|nikah)(?:\s+(?:fsakh|fasakh))?\b"
+            r"|\b(?:impoten|gila|kusta|lepra|belang|rataq|qarn)\b.*?\b(?:batal|fasakh|cerai)?\s*(?:nikah)?\b"
+        ),
+        "lima cacat aib istri suami fasakh pembatalan nikah",
+    ),
+    (
+        re.compile(r"\btlk\s+rjk\s+khlu\b"),
+        "talak khulu rujuk sunni bidi",
+    ),
+    (
+        re.compile(
+            r"\b(?:suami|laki)\s+(?:bilang|ngomong|ucap|menjatuhkan)\s+(?:cerai|talak)\b.*?\b(?:mabuk|dipaksa|emosi|tidur|gila)\b"
+            r"|\b(?:tlk|talak)\s+(?:mbuk|mabuk)\s*(?:dpksa|dipaksa)?\b"
+        ),
+        "empat orang tidak jatuh talak talak mabuk dipaksa sharih kinayah",
+    ),
+    (
+        re.compile(r"\b(?:nikah\s+cina\s+buta|cina\s+buta)\b|\btalak\s+(?:tiga|3)\b.*?\b(?:rujuk|nikah|muhallil)\b"),
+        "muhallil talak tiga bain kubra lima syarat rujuk",
+    ),
+    (
+        re.compile(
+            r"\b(?:msa\s+)?(?:idh|iddah)\s+(?:crai|cerai)\s+(?:wft|wafat)\b"
+            r"|\b(?:belum|blm)\s+(?:sempat\s+)?(?:berhubungan\s+badan|jima|dukhul)\b.*?\biddah\b"
+        ),
+        "masa iddah cerai wafat qabla dukhul quru",
+    ),
+    (re.compile(r"\b(?:suami|laki)\s+(?:nuduh|menuduh|tuduh)\s+(?:istri\s+)?(?:selingkuh|zina)\b"), "sumpah lian qadzaf tuduh zina empat saksi"),
+    (
+        re.compile(r"\bsuami\b.*?\b(?:pelit|ga|gak|tidak|miskin|susah)\b.*?\b(?:kasih|beri|memberi)?\s*nafkah\b"),
+        "nafkah istri kadar mud fasakh tidak mampu nafkah",
+    ),
+    (re.compile(r"\bhak\s+asuh\s+anak(?:\s+kecil)?\b"), "hadhanah pengasuhan anak tamyiz tujuh tahun ibu ayah"),
+    (
+        re.compile(
+            r"\b(?:gugurin|menggugurkan|mukul|pukul)\s+(?:janin|kandungan|ibu\s+hamil)\b.*?\b(?:keguguran|denda|diyat|sanksi)?\b"
+            r"|\bdiyat\s+janin\b"
+        ),
+        "diyat janin ghurrah lima unta qasamah kafarat pembunuhan",
+    ),
+    (
+        re.compile(
+            r"\b(?:mrtd|murtad)\s+(?:mngglkn|meninggalkan)\s+(?:shlt|shalat)\b"
+            r"|\b(?:ketiduran|malas|males)\b.*?\b(?:ga|gak|tidak)\s+sh[oa]lat\b"
+        ),
+        "murtad riddah meninggalkan shalat mengingkari malas",
+    ),
+    (
+        re.compile(r"\b(?:membunuh|lawan|melawan|hajar)\s+(?:perampok|begal|maling|penyerang)\b.*?\b(?:bela\s+diri|melindungi)(?:\s+di\s+rumah)?\b"),
+        "bela diri penyerang shiyal tanpa qishash diyat",
+    ),
+    (re.compile(r"\b(?:kepepet|darurat|kelaparan)\b.*?\bbangkai\b"), "darurat makan bangkai hewan buruan terlatih dua bangkai halal"),
+    (
+        re.compile(
+            r"\b(?:jual|menjual)\s+(?:klit|kulit|daging|bulu)\s+(?:kambing\s+)?(?:krbn|kurban)\b"
+            r"|\b(?:uph|upah)\s+(?:jgl|jagal|tukang\s+jagal)\b"
+            r"|\b(?:klit|kulit)\b.*?\b(?:tukang\s+jagal|jagal)\b"
+        ),
+        "larangan menjual kulit daging adhahi upah jagal sembelihan",
+    ),
+    (
+        re.compile(r"\b(?:lomba|perlombaan|pacuan|balap)\b.*?\b(?:patungan|taruhan|uang\s+pendaftaran|hadiah|judi)\b"),
+        "musabaqah perlombaan iwadh muhallil bebas judi maisir",
+    ),
+    (
+        re.compile(r"\b(?:kesal|emosi|marah|keceplosan)\b.*?\b(?:nadzar|nazar)\b|\bndzr\s+ljj\s+mkst\b"),
+        "nadzar nazar lajjaj mujazah maksiat kaffarah sumpah",
+    ),
+    (re.compile(r"\bkfrt\s+smph\b"), "kaffarah sumpah aiman sepuluh miskin"),
+    (
+        re.compile(r"\bsyrt\s+qdhi\s+hkm\b|\bhakim\b.*?\b(?:terima|nerima|menerima)\s+hadiah\b"),
+        "syarat hakim qadhi larangan hadiah makruh memutus perkara marah",
+    ),
+    (
+        re.compile(
+            r"\bsksi\s+wnta\s+mlhrkn\b"
+            r"|\b(?:persaksian|kesaksian|saksi)\s+(?:wanita|perempuan)\b.*?\b(?:hamil|melahirkan|haid|menyusui)\b"
+        ),
+        "hak adami kesaksian empat wanita melahirkan haid menyusui",
+    ),
 ]
 
 # Query-only WA/chat abbreviations and informal word aliases (never applied during corpus indexing).
@@ -824,6 +1030,52 @@ QUERY_ABBREVIATION_MAP: Dict[str, str] = {
     "qshr": "qashar",
     "org": "orang",
     "khtbh": "khutbah",
+    # Fathul Qorib Jilid 2 abbreviations
+    "hkum": "hukum",
+    "wkf": "wakaf",
+    "bgs": "bagus",
+    "hbh": "hibah",
+    "dtrik": "ditarik",
+    "tmuan": "temuan",
+    "lqth": "luqathah",
+    "bgn": "bagian",
+    "wrs": "waris",
+    "frd": "faraid",
+    "wsiat": "wasiat",
+    "mx": "maksimal",
+    "nkh": "nikah",
+    "wli": "wali",
+    "sksi": "saksi",
+    "wnta": "wanita",
+    "dnkhi": "dinikahi",
+    "tlk": "talak",
+    "rjk": "rujuk",
+    "khlu": "khulu",
+    "idh": "iddah",
+    "crai": "cerai",
+    "wft": "wafat",
+    "akqh": "aqiqah",
+    "kmbng": "kambing",
+    "smph": "sumpah",
+    "qdhi": "qadhi",
+    "hkm": "hakim",
+    "ccat": "cacat",
+    "fsakh": "fasakh",
+    "mbuk": "mabuk",
+    "dpksa": "dipaksa",
+    "mrtd": "murtad",
+    "mngglkn": "meninggalkan",
+    "klit": "kulit",
+    "uph": "upah",
+    "jgl": "jagal",
+    "ndzr": "nadzar",
+    "ljj": "lajjaj",
+    "mkst": "maksiat",
+    "mlhrkn": "melahirkan",
+    "dyt": "diyat",
+    "qshsh": "qishash",
+    "grh": "ghurrah",
+    "jld": "jilid",
 }
 
 

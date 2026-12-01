@@ -1403,5 +1403,189 @@
       "FQ1-023"
     ],
     "query": "kadar satu mud atau satu sha beras berapa gram dan kilo ya"
+  },
+  {
+    "id": "Q143",
+    "category": "syafii_fathul_qorib_j2",
+    "expected_abstain": false,
+    "mazhab_filter": "Syafi'i",
+    "expected_doc_ids": [
+      "FQ2-007"
+    ],
+    "query": "nemu hp atau dompet di jalan boleh dipake ga"
+  },
+  {
+    "id": "Q144",
+    "category": "syafii_fathul_qorib_j2",
+    "expected_abstain": false,
+    "mazhab_filter": "Syafi'i",
+    "expected_doc_ids": [
+      "FQ2-006"
+    ],
+    "query": "kalau orang tua ngasih tanah terus diambil lagi boleh ga"
+  },
+  {
+    "id": "Q145",
+    "category": "syafii_fathul_qorib_j2",
+    "expected_abstain": false,
+    "mazhab_filter": "Syafi'i",
+    "expected_doc_ids": [
+      "FQ2-004"
+    ],
+    "query": "tetangga jual rumah kita bisa maksa beli duluan ga"
+  },
+  {
+    "id": "Q146",
+    "category": "syafii_fathul_qorib_j2",
+    "expected_abstain": false,
+    "mazhab_filter": "Syafi'i",
+    "expected_doc_ids": [
+      "FQ2-039"
+    ],
+    "query": "bikin kanopi atau balkon menjorok ke jalan raya boleh ga"
+  },
+  {
+    "id": "Q147",
+    "category": "syafii_fathul_qorib_j2",
+    "expected_abstain": false,
+    "mazhab_filter": "Syafi'i",
+    "expected_doc_ids": [
+      "FQ2-041"
+    ],
+    "query": "tetangga minta air sumur buat minum ternaknya wajib dikasih ga"
+  },
+  {
+    "id": "Q148",
+    "category": "syafii_fathul_qorib_j2",
+    "expected_abstain": false,
+    "mazhab_filter": "Semua",
+    "expected_doc_ids": [
+      "FQ2-042",
+      "FQ2-008",
+      "MUI-1984-R198"
+    ],
+    "query": "anak angkat atau anak beda agama dapat warisan ga"
+  },
+  {
+    "id": "Q149",
+    "category": "syafii_fathul_qorib_j2",
+    "expected_abstain": false,
+    "mazhab_filter": "Syafi'i",
+    "expected_doc_ids": [
+      "FQ2-043",
+      "FQ2-010"
+    ],
+    "query": "bapak ga mau nikahin anaknya tanpa alasan boleh pindah wali hakim ga"
+  },
+  {
+    "id": "Q150",
+    "category": "syafii_fathul_qorib_j2",
+    "expected_abstain": false,
+    "mazhab_filter": "Syafi'i",
+    "expected_doc_ids": [
+      "FQ2-044"
+    ],
+    "query": "habis akad ketahuan suami impoten atau istri sakit parah bisa batal nikah ga"
+  },
+  {
+    "id": "Q151",
+    "category": "syafii_fathul_qorib_j2",
+    "expected_abstain": false,
+    "mazhab_filter": "Syafi'i",
+    "expected_doc_ids": [
+      "FQ2-045"
+    ],
+    "query": "suami bilang cerai pas lagi mabuk atau dipaksa jatuh talak ga"
+  },
+  {
+    "id": "Q152",
+    "category": "syafii_fathul_qorib_j2",
+    "expected_abstain": false,
+    "mazhab_filter": "Syafi'i",
+    "expected_doc_ids": [
+      "FQ2-046"
+    ],
+    "query": "sudah talak tiga mau rujuk lagi syaratnya nikah cina buta boleh ga"
+  },
+  {
+    "id": "Q153",
+    "category": "syafii_fathul_qorib_j2",
+    "expected_abstain": false,
+    "mazhab_filter": "Syafi'i",
+    "expected_doc_ids": [
+      "FQ2-048"
+    ],
+    "query": "suami pelit ga kasih nafkah bisa gugat cerai fasakh ga"
+  },
+  {
+    "id": "Q154",
+    "category": "syafii_fathul_qorib_j2",
+    "expected_abstain": false,
+    "mazhab_filter": "Syafi'i",
+    "expected_doc_ids": [
+      "FQ2-050"
+    ],
+    "query": "gugurin atau mukul ibu hamil sampai keguguran janin kena denda apa"
+  },
+  {
+    "id": "Q155",
+    "category": "syafii_fathul_qorib_j2",
+    "expected_abstain": false,
+    "mazhab_filter": "Syafi'i",
+    "expected_doc_ids": [
+      "FQ2-052"
+    ],
+    "query": "ketiduran sampai gak shalat atau males shalat jadi murtad kafir ga"
+  },
+  {
+    "id": "Q156",
+    "category": "syafii_fathul_qorib_j2",
+    "expected_abstain": false,
+    "mazhab_filter": "Syafi'i",
+    "expected_doc_ids": [
+      "FQ2-034"
+    ],
+    "query": "membunuh perampok atau begal demi bela diri di rumah kena hukuman ga"
+  },
+  {
+    "id": "Q157",
+    "category": "syafii_fathul_qorib_j2",
+    "expected_abstain": false,
+    "mazhab_filter": "Syafi'i",
+    "expected_doc_ids": [
+      "FQ2-055"
+    ],
+    "query": "jual kulit kambing kurban atau kasih kulit ke tukang jagal jadi upah boleh ga"
+  },
+  {
+    "id": "Q158",
+    "category": "syafii_fathul_qorib_j2",
+    "expected_abstain": false,
+    "mazhab_filter": "Syafi'i",
+    "expected_doc_ids": [
+      "FQ2-056",
+      "FQ2-020"
+    ],
+    "query": "kesal terus keceplosan nadzar demi Allah bayar kafarat atau wajib jalanin"
+  },
+  {
+    "id": "Q159",
+    "category": "syafii_fathul_qorib_j2",
+    "expected_abstain": false,
+    "mazhab_filter": "Syafi'i",
+    "expected_doc_ids": [
+      "FQ2-057"
+    ],
+    "query": "hakim nerima hadiah dari orang yang lagi berperkara atau lagi emosi marah"
+  },
+  {
+    "id": "Q160",
+    "category": "syafii_fathul_qorib_j2",
+    "expected_abstain": false,
+    "mazhab_filter": "Syafi'i",
+    "expected_doc_ids": [
+      "FQ2-058"
+    ],
+    "query": "persaksian wanita hamil melahirkan atau menyusui butuh berapa saksi perempuan"
   }
 ]

@@ -19,18 +19,18 @@ def test_health_and_corpus_stats(tmp_path: Path) -> None:
     health = client.get("/health")
     assert health.status_code == 200
     assert health.json()["status"] == "ok"
-    assert health.json()["corpus_documents"] == 376
+    assert health.json()["corpus_documents"] == 396
 
     stats = client.get("/corpus/stats")
     assert stats.status_code == 200
     assert stats.json()["corpus_source"] == "curated"
-    assert stats.json()["by_mazhab"]["Syafi'i"] == 149
+    assert stats.json()["by_mazhab"]["Syafi'i"] == 169
     assert stats.json()["by_mazhab"]["Fatwa MUI"] == 227
 
     corpus_list = client.get("/corpus/list")
     assert corpus_list.status_code == 200
     corpus_data = corpus_list.json()
-    assert len(corpus_data) == 376
+    assert len(corpus_data) == 396
     assert len(corpus_data[0]["matan_ar"].strip()) > 0
 
 
@@ -226,7 +226,7 @@ def test_admin_key_protects_hitl_and_audit_while_public_ask_stays_open(tmp_path:
     sys_res = client.get("/admin/system", headers=headers)
     assert sys_res.status_code == 200
     sys_body = sys_res.json()
-    assert sys_body["corpus"]["total_documents"] == 376
+    assert sys_body["corpus"]["total_documents"] == 396
     assert any(g["query"] == "rokok" for g in sys_body["top_gaps"])
 
     queue_res = client.get("/hitl/queue", headers=headers)

@@ -3,61 +3,61 @@
   "top_k": 3,
   "abstention_threshold": 0.25,
   "corpus_stats": {
-    "total_documents": 376,
+    "total_documents": 396,
     "corpus_source": "curated",
     "by_mazhab": {
-      "Syafi'i": 149,
+      "Syafi'i": 169,
       "Fatwa MUI": 227
     },
     "by_verification_status": {
-      "curated-verified-pending-role1": 376
+      "curated-verified-pending-role1": 396
     }
   },
   "results": [
     {
       "mode": "bm25",
-      "in_domain_count": 121,
+      "in_domain_count": 139,
       "ood_count": 21,
-      "recall_at_3": 0.9683,
-      "precision_at_3": 0.7025,
-      "mrr": 0.9876,
+      "recall_at_3": 0.964,
+      "precision_at_3": 0.6882,
+      "mrr": 0.982,
       "in_domain_answer_rate": 1.0,
-      "true_abstention_rate": 0.5714,
-      "abstention_accuracy": 0.9366,
+      "true_abstention_rate": 0.6667,
+      "abstention_accuracy": 0.9563,
       "citation_faithfulness": 1.0,
       "mazhab_attribution_accuracy": 1.0,
-      "mean_latency_ms": 18.24,
-      "p95_latency_ms": 35.47
+      "mean_latency_ms": 19.3,
+      "p95_latency_ms": 37.92
     },
     {
       "mode": "dense",
-      "in_domain_count": 121,
+      "in_domain_count": 139,
       "ood_count": 21,
-      "recall_at_3": 0.8994,
-      "precision_at_3": 0.8361,
-      "mrr": 0.938,
-      "in_domain_answer_rate": 0.9752,
+      "recall_at_3": 0.8945,
+      "precision_at_3": 0.8213,
+      "mrr": 0.9233,
+      "in_domain_answer_rate": 0.9784,
       "true_abstention_rate": 0.9524,
-      "abstention_accuracy": 0.9718,
+      "abstention_accuracy": 0.975,
       "citation_faithfulness": 1.0,
       "mazhab_attribution_accuracy": 1.0,
-      "mean_latency_ms": 17.56,
-      "p95_latency_ms": 36.56
+      "mean_latency_ms": 18.39,
+      "p95_latency_ms": 35.73
     },
     {
       "mode": "hybrid",
-      "in_domain_count": 121,
+      "in_domain_count": 139,
       "ood_count": 21,
-      "recall_at_3": 0.9725,
-      "precision_at_3": 0.792,
-      "mrr": 0.9959,
+      "recall_at_3": 0.9652,
+      "precision_at_3": 0.7854,
+      "mrr": 0.9916,
       "in_domain_answer_rate": 1.0,
       "true_abstention_rate": 1.0,
       "abstention_accuracy": 1.0,
       "citation_faithfulness": 1.0,
       "mazhab_attribution_accuracy": 1.0,
-      "mean_latency_ms": 18.94,
-      "p95_latency_ms": 39.14
+      "mean_latency_ms": 19.76,
+      "p95_latency_ms": 37.49
     }
   ]
 }
