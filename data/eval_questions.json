@@ -1845,5 +1845,255 @@
       "MUI-05-2005-MUNAS"
     ],
     "query": "ahli waris beda agama muslim nonmuslim"
+  },
+  {
+    "id": "Q186",
+    "category": "fatwa_mui_resmi",
+    "expected_abstain": false,
+    "mazhab_filter": "Semua",
+    "expected_doc_ids": [
+      "MUI-32-2022"
+    ],
+    "query": "sapi kurban kena wabah pmk mulut dan kuku ear tag"
+  },
+  {
+    "id": "Q187",
+    "category": "fatwa_mui_resmi",
+    "expected_abstain": false,
+    "mazhab_filter": "Fatwa MUI",
+    "expected_doc_ids": [
+      "MUI-21-2023"
+    ],
+    "query": "cara memusnahkan mushaf al quran rusak sobek dibakar"
+  },
+  {
+    "id": "Q188",
+    "category": "fatwa_mui_resmi",
+    "expected_abstain": false,
+    "mazhab_filter": "Semua",
+    "expected_doc_ids": [
+      "MUI-38-2023"
+    ],
+    "query": "hukum wanita menjadi khatib shalat jumat"
+  },
+  {
+    "id": "Q189",
+    "category": "fatwa_mui_resmi",
+    "expected_abstain": false,
+    "mazhab_filter": "Semua",
+    "expected_doc_ids": [
+      "MUI-83-2023"
+    ],
+    "query": "hukum dukungan perjuangan palestina boikot produk israel"
+  },
+  {
+    "id": "Q190",
+    "category": "fatwa_mui_resmi",
+    "expected_abstain": false,
+    "mazhab_filter": "Semua",
+    "expected_doc_ids": [
+      "MUI-35-2013"
+    ],
+    "query": "rekayasa genetika makanan gmo halal atau haram"
+  },
+  {
+    "id": "Q191",
+    "category": "fatwa_mui_resmi",
+    "expected_abstain": false,
+    "mazhab_filter": "Semua",
+    "expected_doc_ids": [
+      "MUI-49-2019"
+    ],
+    "query": "baca quran sambil melihat mushaf saat shalat"
+  },
+  {
+    "id": "Q192",
+    "category": "fatwa_mui_resmi",
+    "expected_abstain": false,
+    "mazhab_filter": "Fatwa MUI",
+    "expected_doc_ids": [
+      "MUI-54-2014"
+    ],
+    "query": "status tanah yang ada bangunan masjid sertifikat wakaf"
+  },
+  {
+    "id": "Q193",
+    "category": "fatwa_mui_resmi",
+    "expected_abstain": false,
+    "mazhab_filter": "Semua",
+    "expected_doc_ids": [
+      "MUI-56-2016"
+    ],
+    "query": "pakai atribut keagamaan non muslim karyawan toko saat natal"
+  },
+  {
+    "id": "Q194",
+    "category": "fatwa_mui_resmi",
+    "expected_abstain": false,
+    "mazhab_filter": "Semua",
+    "expected_doc_ids": [
+      "MUI-28-2013"
+    ],
+    "query": "donor air susu ibu asi mahram susuan radla"
+  },
+  {
+    "id": "Q195",
+    "category": "fatwa_mui_resmi",
+    "expected_abstain": false,
+    "mazhab_filter": "Fatwa MUI",
+    "expected_doc_ids": [
+      "MUI-18-2020"
+    ],
+    "query": "pengurusan jenazah muslim covid 19 pakai peti"
+  },
+  {
+    "id": "Q196",
+    "category": "fatwa_mui_resmi",
+    "expected_abstain": false,
+    "mazhab_filter": "Fatwa MUI",
+    "expected_doc_ids": [
+      "MUI-28-2020"
+    ],
+    "query": "panduan takbir shalat idul fitri di rumah saat pandemi"
+  },
+  {
+    "id": "Q197",
+    "category": "fatwa_mui_resmi",
+    "expected_abstain": false,
+    "mazhab_filter": "Semua",
+    "expected_doc_ids": [
+      "MUI-51-2020"
+    ],
+    "query": "hukum terapi stem cell sel punca embrio pengobatan"
+  },
+  {
+    "id": "Q198",
+    "category": "fatwa_mui_resmi",
+    "expected_abstain": false,
+    "mazhab_filter": "Semua",
+    "expected_doc_ids": [
+      "MUI-11-2020"
+    ],
+    "query": "hukum bedah operasi plastik kecantikan mancungin hidung"
+  },
+  {
+    "id": "Q199",
+    "category": "fatwa_mui_resmi",
+    "expected_abstain": false,
+    "mazhab_filter": "Fatwa MUI",
+    "expected_doc_ids": [
+      "MUI-02-2010"
+    ],
+    "query": "status kesucian air daur ulang thahir muthahhir wudhu"
+  },
+  {
+    "id": "Q200",
+    "category": "fatwa_mui_resmi",
+    "expected_abstain": false,
+    "mazhab_filter": "Semua",
+    "expected_doc_ids": [
+      "MUI-07-2010"
+    ],
+    "query": "hukum mengonsumsi kopi luwak mutanajjis disucikan"
+  },
+  {
+    "id": "Q201",
+    "category": "fatwa_mui_resmi",
+    "expected_abstain": false,
+    "mazhab_filter": "Semua",
+    "expected_doc_ids": [
+      "MUI-33-2011"
+    ],
+    "query": "pewarna makanan minuman serangga cochineal karmin halal"
+  },
+  {
+    "id": "Q202",
+    "category": "fatwa_mui_resmi",
+    "expected_abstain": false,
+    "mazhab_filter": "Semua",
+    "expected_doc_ids": [
+      "MUI-41-2020"
+    ],
+    "query": "hukum suntik filler kecantikan hidung dagu bibir"
+  },
+  {
+    "id": "Q203",
+    "category": "fatwa_mui_resmi",
+    "expected_abstain": false,
+    "mazhab_filter": "Semua",
+    "expected_doc_ids": [
+      "MUI-23-2021"
+    ],
+    "query": "hukum tes swab pcr colok hidung saat berpuasa"
+  },
+  {
+    "id": "Q204",
+    "category": "fatwa_mui_resmi",
+    "expected_abstain": false,
+    "mazhab_filter": "Semua",
+    "expected_doc_ids": [
+      "MUI-28-2021"
+    ],
+    "query": "shalat jumat secara virtual online live streaming sah tidak"
+  },
+  {
+    "id": "Q205",
+    "category": "fatwa_mui_resmi",
+    "expected_abstain": false,
+    "mazhab_filter": "Semua",
+    "expected_doc_ids": [
+      "MUI-24-2019"
+    ],
+    "query": "budidaya larva lalat hitam maggot bsf untuk pakan ternak"
+  },
+  {
+    "id": "Q206",
+    "category": "fatwa_mui_resmi",
+    "expected_abstain": false,
+    "mazhab_filter": "Semua",
+    "expected_doc_ids": [
+      "MUI-13-2021"
+    ],
+    "query": "hukum disuntik vaksin covid 19 saat sedang puasa"
+  },
+  {
+    "id": "Q207",
+    "category": "fatwa_mui_resmi",
+    "expected_abstain": false,
+    "mazhab_filter": "Fatwa MUI",
+    "expected_doc_ids": [
+      "MUI-13-2011"
+    ],
+    "query": "zakat atas harta haram uang hasil korupsi"
+  },
+  {
+    "id": "Q208",
+    "category": "fatwa_mui_resmi",
+    "expected_abstain": false,
+    "mazhab_filter": "Semua",
+    "expected_doc_ids": [
+      "MUI-17-2016"
+    ],
+    "query": "hukum mencuri nyantol listrik meteran pln"
+  },
+  {
+    "id": "Q209",
+    "category": "fatwa_mui_resmi",
+    "expected_abstain": false,
+    "mazhab_filter": "Fatwa MUI",
+    "expected_doc_ids": [
+      "MUI-66-2022"
+    ],
+    "query": "pemanfaatan harta zakat untuk penanggulangan bencana alam"
+  },
+  {
+    "id": "Q210",
+    "category": "fatwa_mui_resmi",
+    "expected_abstain": false,
+    "mazhab_filter": "Semua",
+    "expected_doc_ids": [
+      "MUI-48-2019"
+    ],
+    "query": "perbedaan hukum makan daging bajing halal vs tupai"
   }
 ]

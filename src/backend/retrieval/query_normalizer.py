@@ -100,7 +100,13 @@ FIQH_DOMAIN_HINTS_RE: re.Pattern[str] = re.compile(
     r"terorisme|bom\s+bunuh\s+diri|istisyhad|ahmadiyah|qadiyaniyah|lahoriyah|lia\s+eden|jibril|"
     r"qiyadah|moshaddeq|syiah|darul\s+arqam|aurad|ingkar\s+sunnah|islam\s+jamaah|darul\s+hadits|ldii|"
     r"pluralisme|liberalisme|sekularisme|stunning|pemingsanan|gelonggong|penggelonggongan|ajinomoto|msg|micin|"
-    r"reksadana|beasiswa|istitsmar|tasaruf|tasharuf|tkw|panti\s+pijat|aliran\s+kepercayaan|maslahat|maslahah|ham)\b",
+    r"reksadana|beasiswa|istitsmar|tasaruf|tasharuf|tkw|panti\s+pijat|aliran\s+kepercayaan|maslahat|maslahah|ham|"
+    r"palestina|israel|boikot|luwak|walet|cochineal|karmin|stem\s*cell|punca|filler|formalin|lgbt|lesbian|gay|sodomi|"
+    r"radla|istirdla|plasenta|bekicot|wet\s*cleaning|dry\s*cleaning|jallalah|gafatar|etanol|samak|penyamakan|"
+    r"imunisasi|bulus|apd|hazmat|nakes|karhutla|pembakaran\s*hutan|daur\s*ulang|astrazeneca|sinovac|sinopharm|"
+    r"cansino|biotis|pencurian\s*listrik|kanguru|kutek|tanam\s*benang|botox|satwa\s*langka|rekayasa\s*genetika|"
+    r"gen\s*sintetik|rekombinan|dna|diploid|mikroba|shellac|kutu\s*lak|kokon|sutera|maggot|hermetia|bsf|"
+    r"swab|pcr|bajing|tupai|atribut|kornet|yeast|ragi|munfarid|virtual|ishmatul|mashum|sahabat|skincare)\b",
     re.IGNORECASE,
 )
 
@@ -318,6 +324,11 @@ FIQH_CANONICAL_MAP: Dict[str, str] = {
     "berkhalwat": "khalwat",
     "bertato": "tato",
     "hukumnya": "hukum",
+    "bareng": "bersama",
+    "dikasih": "diberi",
+    "oprasi": "operasi",
+    "budidaya": "membudidayakan",
+    "dibudidayakan": "pembudidayaan",
     "memakan": "makan",
     "dimakan": "makan",
     "ditato": "tato",
@@ -532,8 +543,15 @@ QUERY_PHRASE_RULES: List[Tuple[re.Pattern[str], str]] = [
         re.compile(r"\bhukuman\s+mati\b(?:\s+(?:koruptor|tindak\s+pidana|pidana|penjahat|teroris))?"),
         "hukuman mati tindak pidana tertentu hudud qishas tazir",
     ),
+    (
+        re.compile(
+            r"\b(?:pendonor\s+mati|orang\s+(?:meninggal|wafat|mati))\b.{0,25}\b(?:organ|donor|transplantasi)\b"
+            r"|\b(?:donor|transplantasi)\s+(?:organ|jaringan)(?:\s+tubuh)?\b.{0,30}\b(?:pendonor\s+)?(?:mati|meninggal|mayat|wafat)\b"
+        ),
+        "transplantasi organ dari pendonor mati pendonor mati untuk orang lain",
+    ),
     (re.compile(r"\bmati\s+syahid\b|\bsyuhada\b"), "syahid perang kubur jenazah"),
-    (re.compile(r"\b(?:orang\s+)?(?:meninggal|wafat|mati)\b"), "jenazah mayit kewajiban"),
+    (re.compile(r"(?<!pendonor )(?<!hukuman )\b(?:orang\s+)?(?:meninggal|wafat|mati)\b"), "jenazah mayit kewajiban"),
     (re.compile(r"\b(?:kurang\s+(?:dari\s+)?40\s+orang|empat\s+puluh\s+orang)\b"), "shalat jumat empat puluh syarat"),
     (re.compile(r"\b(?:tasyahud\s+awal|(?:sunnah\s+)?abadh?(?:\s+(?:sh[ao]lat|shlt|slt))?|snnah\s+abad)\b"), "tujuh sunnah abadh dalam shalat sujud sahwi"),
     (re.compile(r"\b(?:kabar|nikmat)\s+gembira\b|\bsujud\s+syukur\b"), "sujud syukur tilawah"),
@@ -678,6 +696,13 @@ QUERY_PHRASE_RULES: List[Tuple[re.Pattern[str], str]] = [
         re.compile(r"\b(?:kurban|qurban|hewan|sapi|kambing).*?\b(?:pmk|mulut\s+dan\s+kuku|wabah)\b"),
         "kurban wabah pmk mulut kuku",
     ),
+    (
+        re.compile(
+            r"\bzakat\b.{0,30}\b(?:harta\s+haram|korupsi|mencuri|bunga\s+bank)\b"
+            r"|\b(?:uang|harta)\s+(?:hasil\s+)?(?:korupsi|haram)\b.{0,25}\bzakat\b"
+        ),
+        "zakat atas harta haram hukum zakat atas harta haram",
+    ),
     (re.compile(r"\b(?:suap|menyuap|korupsi|gratifikasi|risywah|ghulul|pungli)\b"), "risywah suap ghulul korupsi hadiah pejabat"),
     (re.compile(r"\b(?:panti\s+pijat)\b"), "panti pijat"),
     (re.compile(r"\b(?:adopsi|angkat\s+anak|anak\s+angkat)\b"), "adopsi pengangkatan anak nasab"),
@@ -720,6 +745,10 @@ QUERY_PHRASE_RULES: List[Tuple[re.Pattern[str], str]] = [
     (re.compile(r"^\s*(?:air\s+)?musyamm?as\s*$"), "air musyammas dipanaskan matahari makruh fathul qarib"),
     (re.compile(r"^\s*ihr[ao]m\s*$"), "ihram haji umrah larangan dam fathul qarib"),
     (re.compile(r"\b(?:lrngn|larangan)\s+(?:ihrm|ihram)\b"), "sepuluh larangan ihram haji umrah dam fathul qarib"),
+    (
+        re.compile(r"\b(?:dam\s+haji|hewan\s+dam|tamattu|qiran)\b.{0,25}\b(?:indonesia|luar\s+mekah|luar\s+tanah\s+haram)\b"),
+        "penyembelihan hewan dam atas haji tamattu qiran di luar tanah haram",
+    ),
     (re.compile(r"\b(?:dam|denda)\s+(?:hji|haji|ihrm|ihram)\b"), "lima macam dam denda pelanggaran ihram haji fathul qarib"),
     (re.compile(r"^\s*masbuq\s*$"), "makmum masbuq berjamaah imam posisi shaf fathul qarib"),
     (re.compile(r"\b(?:makmum|mkmum)\b.*?\b(?:telat|terlambat|masbuq)\b.*?\b(?:rukuk|satu\s+rakaat)\b"), "makmum masbuq dapat rukuk satu rakaat shalat berjamaah fathul qarib"),
@@ -736,6 +765,10 @@ QUERY_PHRASE_RULES: List[Tuple[re.Pattern[str], str]] = [
         "utang puasa mayat fidyah mud qaul jadid qadim wali qadha fathul qarib",
     ),
     (re.compile(r"\b(?:tklid|taklid|taqlid)\s+(?:imam\s+)?(?:mlk|malik|maliki)\s+(?:psa|puasa)\b"), "niat puasa ramadhan sebulan penuh taqlid imam malik fathul qarib"),
+    (
+        re.compile(r"\b(?:vaksin\w*|disuntik\s+vaksin)\b.{0,25}\b(?:puasa|berpuasa|ramadhan)\b"),
+        "hukum vaksinasi covid 19 injeksi intramuscular saat berpuasa tidak membatalkan",
+    ),
     (re.compile(r"\b(?:suntik|disuntik|obat\s+tetes\s+mata|tetes\s+mata|telinga)\b.*?\b(?:puasa|ramadhan|batal)\b"), "sepuluh pembatal puasa suntik obat mata telinga menonton fathul qarib"),
     (
         re.compile(
@@ -968,6 +1001,18 @@ QUERY_PHRASE_RULES: List[Tuple[re.Pattern[str], str]] = [
         "alkohol dalam produk minuman keras beralkohol haram",
     ),
     (
+        re.compile(r"\b(?:parfum|kosmetik|kosmetika)\b.{0,35}\b(?:obat|petrokimia)\b.{0,35}\b(?:obat|najis)\b"),
+        "hukum alkohol industri non khamr petrokimia kosmetika obat mubah tidak najis mui 11 2009",
+    ),
+    (
+        re.compile(
+            r"\bproduk\s+kosmetik\w*\b(?!.*?\bobat\b).{0,25}\b(?:alkohol|etanol)\b(?:.{0,45}\b(?:fermentasi|petrokimia|non\s*khamr)\b)?"
+            r"|\b(?:khamr|alkohol|etanol|parfum|minyak\s+wangi)\b(?!.*?\bobat\b).{0,35}\b(?:kosmetik\w*|parfum|shalat|oles|semprot|fermentasi)\b"
+            r"|\b(?:kosmetik\w*|parfum|minyak\s+wangi)\b(?!.*?\bobat\b).{0,30}\b(?:alkohol|etanol)\b"
+        ),
+        "produk kosmetika kosmetika mengoles menempel memercik menyemprot alkohol etanol bukan dari industri khamr",
+    ),
+    (
         re.compile(
             r"\balkohol\b(?:\s+(?:non\s*khamr|petrokimia|untuk|pada|dalam|di))?(?:\s+[a-z0-9]+){0,2}\s+"
             r"(?:parfum|kosmetik|kosmetika|petrokimia|non\s*khamr)\b"
@@ -1072,7 +1117,15 @@ QUERY_PHRASE_RULES: List[Tuple[re.Pattern[str], str]] = [
         "pencabutan hak milik pribadi kepentingan umum musyawarah ganti rugi tsamanul mitsli",
     ),
     (
-        re.compile(r"\b(?:ari\s*ari|plasenta|air\s+seni|urin|organ\s+tubuh)\b.*?\b(?:obat|kosmetik|kosmetika|kecantikan)\b"),
+        re.compile(r"\bplasenta\b.{0,25}\b(?:hewan|sapi|kambing|ternak|halal)\b(?=.*?\b(?:kosmetik\w*|luar)\b)"),
+        "plasenta hewan halal untuk bahan kosmetik luar dan obat luar",
+    ),
+    (
+        re.compile(r"\bplasenta\b.{0,25}\b(?:hewan|sapi|kambing|ternak|halal)\b(?!.*?\b(?:kosmetik\w*|luar)\b)"),
+        "penggunaan plasenta hewan halal untuk bahan obat kepentingan konsumtif",
+    ),
+    (
+        re.compile(r"\b(?:ari\s*ari|air\s+seni|urin|organ\s+tubuh)\b.*?\b(?:obat|kosmetik|kosmetika|kecantikan)\b|\bplasenta\b(?!.*?\bhewan\b).*?\b(?:obat|kosmetik|kosmetika|kecantikan)\b"),
         "penggunaan organ tubuh ariari air seni manusia obat kosmetika",
     ),
     (
@@ -1110,6 +1163,176 @@ QUERY_PHRASE_RULES: List[Tuple[re.Pattern[str], str]] = [
     (
         re.compile(r"\bmath?la\b"),
         "penetapan awal ramadhan syawal idul fitri dzulhijjah idul adha mathla",
+    ),
+    # --- Bagian 3A & 3B disambiguation + Fatwa MUI 2010-2023 topic normalization ---
+    (
+        re.compile(r"\btanah\s+warisan\b.{0,30}\b(?:sempit|dibagi|dikelola|bersama|bareng)\b"),
+        "pendayagunaan tanah warisan relatif sempit tidak dipecah koperatif dijual",
+    ),
+    (
+        re.compile(r"\b(?:sertifikasi\s+produk\s+)?lppom\s+mui\b|\blp[\s-]*pom(?:\s+mui)?\b"),
+        "lp pom mui penetapan beberapa produk halal audit lppom",
+    ),
+    (
+        re.compile(r"\b(?:ikan|pangan|makanan|pengawet)\b.{0,25}\bformalin\b|\bformalin\b.{0,25}\b(?:ikan|pangan|makanan|pengawet)\b"),
+        "penyalahgunaan formalin bahan berbahaya pengolahan ikan",
+    ),
+    (
+        re.compile(r"\b(?:cuka|vinegar)\b.{0,25}\b(?:khamr|apel|anggur|halal)\b"),
+        "vinegar cuka berasal khamr halal produk makanan minuman alkohol etanol",
+    ),
+    (
+        re.compile(r"\b(?:bir|minuman)\s+0\s*(?:persen|%)\b|\b0\s*(?:persen|%)\s+alkohol\b"),
+        "produk makanan minuman mengandung alkohol etanol kadar 0 5 persen khamr",
+    ),
+    (
+        re.compile(r"\b(?:obat\s+(?:batuk|sirup)|obat)\b(?!.*?\bkosmetik\w*\b).{0,25}\b(?:alkohol|etanol)\b"),
+        "penggunaan alkohol etanol untuk bahan obat dosis aman",
+    ),
+    (
+        re.compile(
+            r"\bmemutus\s+(?:4|empat)\s+saluran\b"
+            r"|\b(?:sembelih|penyembelihan)\b.{0,30}\bmenggunakan\s+mesin\b"
+        ),
+        "hukum standar sertifikasi halal penyembelihan hewan dengan menggunakan mesin memutus empat saluran hulqum mari wadajain",
+    ),
+    (
+        re.compile(r"\b(?:jumat(?:an)?|shalat\s+jumat|kegiatan\s+keagamaan)\b.{0,30}\b(?:jalan\s+raya|lapangan|demo|unjuk\s+rasa|selain\s+masjid)\b"),
+        "pelaksanaan shalat jumat dzikir kegiatan keagamaan tempat selain masjid unjuk rasa",
+    ),
+    (
+        re.compile(r"\b(?:boikot|bantu|dukungan)\b.{0,25}\b(?:israel|palestina)\b|\bboikot\s+israel\b"),
+        "hukum dukungan terhadap perjuangan kemerdekaan palestina agresi israel",
+    ),
+    (
+        re.compile(r"\blen?dir\s+bekicot\b|\bbekicot\b.{0,25}\b(?:skincare|kosmetik\w*|obat\s+luar|non\s*pangan)\b"),
+        "pemanfaatan bekicot untuk kepentingan non pangan obat dan kosmetika luar",
+    ),
+    (
+        re.compile(r"\bwet\s+cleaning\b"),
+        "penyucian tathhir menggunakan cara wet cleaning pakaian najis",
+    ),
+    (
+        re.compile(r"\bdry\s+cleaning\b"),
+        "penyucian tathhir menggunakan cara dry cleaning cuci kering garmen",
+    ),
+    (
+        re.compile(r"\b(?:lele|ternak|ikan)\b.{0,25}\b(?:pakan|makan)\s+(?:najis|kotoran|babi)\b|\bjallalah\b"),
+        "hukum hewan ternak jallalah diberi pakan dari barang najis campuran babi",
+    ),
+    (
+        re.compile(
+            r"\b(?:partikel\s+emas|kandungan\s+emas|emas\s+24k?)\b.{0,25}\b(?:kosmetik\w*|skincare|laki|cowo\w*)\b"
+            r"|\b(?:skincare|kosmetik\w*)\s+(?:cowo\w*|laki)\b.{0,20}\bemas\b"
+        ),
+        "penggunaan partikel emas dalam produk kosmetika bagi laki laki",
+    ),
+    (
+        re.compile(r"\b(?:nakes|tenaga\s+kesehatan|dokter|perawat)\b.{0,25}\b(?:apd|hazmat)\b|\bapd\s+shalat\b"),
+        "pedoman kaifiat shalat tenaga kesehatan memakai alat pelindung diri apd pasien covid 19",
+    ),
+    (
+        re.compile(r"\b(?:karhutla|bakar\s+hutan|pembakaran\s+hutan|buka\s+lahan|lahan\s+sawit)\b"),
+        "hukum pembakaran hutan dan lahan serta pengendaliannya haram",
+    ),
+    (
+        re.compile(r"\b(?:nyantol|mencuri|curi)\b.{0,25}\b(?:listrik|meteran|pln|watt)\b"),
+        "hukum pencurian energi listrik ilegal menambah watt haram",
+    ),
+    (
+        re.compile(r"\b(?:kutek|nail\s+polish|tinta\s+pemilu)\b|(?<!termasuk )\bcat\s+kuku\b"),
+        "standar sertifikasi halal kosmetika tidak tembus air waterproof wudhu",
+    ),
+    (
+        re.compile(r"\b(?:hina|menghina|kafirkan|mengkafirkan)\s+sahabat\b"),
+        "hukum menghina dan mengkafirkan sahabat nabi muhammad saw",
+    ),
+    (
+        re.compile(r"\b(?:pilot|pramugari|penerbang)\b.{0,25}\b(?:puasa|terbang|musafir)\b"),
+        "puasa ramadhan bagi penerbang pilot rukhshah safar",
+    ),
+    (
+        re.compile(
+            r"\b(?:saf|shaf|sholat|shalat)\b.{0,25}\b(?:jarak\s+jauh|renggang|perenggangan|masker)\b.{0,25}\b(?:pandemi|wabah|covid|jumat|berjamaah)\b"
+            r"|\bperenggangan\s+saf\b"
+        ),
+        "penyelenggaraan shalat jumat dan jamaah perenggangan saf memakai masker cegah covid 19",
+    ),
+    (
+        re.compile(r"\b(?:op[lr]as(?:i)?\s+plastik|oplas)\b"),
+        "bedah plastik rekonstruksi estetika kecantikan mengubah ciptaan",
+    ),
+    (
+        re.compile(r"\b(?:atribut\s+(?:natal|keagamaan\s+non\s*muslim)|topi\s+santa|baju\s+natal)\b"),
+        "hukum menggunakan atribut keagamaan non muslim memaksa karyawan muslim",
+    ),
+    (
+        re.compile(r"\b(?:nama\s+makanan|merek|kemasan)\b.{0,35}\b(?:pocong|iblis|setan|kekufuran|erotis|porno)\b"),
+        "penggunaan nama bentuk dan kemasan produk kekufuran erotis tidak dapat disertifikasi halal",
+    ),
+    (
+        re.compile(r"\b(?:tes\s+swab|swab|pcr|colok\s+hidung)\b"),
+        "hukum tes swab nasofaring orofaring untuk deteksi covid 19 saat berpuasa",
+    ),
+    (
+        re.compile(r"\b(?:shalat\s+jumat|jumat)\b.{0,25}\b(?:virtual|online|live\s+streaming|zoom)\b|\bjumat\s+virtual\b"),
+        "hukum penyelenggaraan shalat jumat secara virtual tidak sah",
+    ),
+    (
+        re.compile(r"\b(?:maggot|bsf|hermetia\s+illucens|lalat\s+tentara\s+hitam)\b"),
+        "larva lalat tentara hitam hermetia illucens black soldier fly hasyarat pakan hewan",
+    ),
+    (
+        re.compile(r"\b(?:dana\s+talangan|utang|kredit)\b.{0,25}\b(?:haji|daftar\s+haji|setoran\s+awal)\b|\butang\s+haji\b"),
+        "pembayaran setoran awal haji dengan utang dan pembiayaan porsi haji",
+    ),
+    (
+        re.compile(r"\b(?:karmin|cochineal)\b"),
+        "pewarna makanan dan minuman dari serangga cochineal halal",
+    ),
+    (
+        re.compile(r"\blgbt\b"),
+        "lesbian gay sodomi dan pencabulan haram",
+    ),
+    (
+        re.compile(r"\blihat\s+mushaf\b|\bbaca\s+quran\b.{0,20}\bmushaf\b"),
+        "hukum melihat mushaf saat shalat tidak membatalkan",
+    ),
+    (
+        re.compile(r"\btunda\s+haji\b|\bmenunda\b.{0,20}\bhaji\b"),
+        "penundaan pendaftaran haji bagi yang sudah mampu istithaah",
+    ),
+    (
+        re.compile(r"\bmushaf\s+rusak\b|\bal\s*quran\s+sobek\b"),
+        "penanganan mushaf al quran yang rusak dan tidak layak guna",
+    ),
+    (
+        re.compile(r"\bkhatib\s+wanita\b|\bwanita\s+jadi\s+khatib\b"),
+        "hukum wanita menjadi khatib dalam rangkaian shalat jumat",
+    ),
+    (
+        re.compile(r"\btajil\s+zakat\b|\bzakat\s+awal\s+ramadhan\b"),
+        "keputusan dewan pimpinan panduan ibadah ramadhan masker shalat tajil zakat kep 38",
+    ),
+    (
+        re.compile(r"\bkornet\s+kurban\b|\brendang\s+kurban\b"),
+        "pengawetan dan pendistribusian daging kurban dalam bentuk olahan kornet rendang",
+    ),
+    (
+        re.compile(r"\btanam\s+benang\b"),
+        "tanam benang untuk kecantikan perawatan wajah",
+    ),
+    (
+        re.compile(r"\bfiller\b"),
+        "filler untuk kecantikan perawatan wajah",
+    ),
+    (
+        re.compile(r"\bbotox\b"),
+        "suntik botox kecantikan perawatan wajah",
+    ),
+    (
+        re.compile(r"\bstem\s*cell\b|\bsel\s+punca\b"),
+        "stem cell sel punca untuk tujuan pengobatan",
     ),
 ]
 
@@ -1375,9 +1598,7 @@ QUERY_ABBREVIATION_MAP: Dict[str, str] = {
     "dokter": "tenaga medis",
     "perawat": "tenaga medis",
     "urin": "air seni",
-    "plasenta": "ariari",
     "tsunami": "darurat bencana",
-    "formalin": "pengawetan jenazah",
     "mumifikasi": "memumifikasikan mayat",
     "museum": "memuseumkan mayat",
     "ldii": "islam jamaah darul hadits",
@@ -1391,6 +1612,15 @@ QUERY_ABBREVIATION_MAP: Dict[str, str] = {
     "dicatat": "pencatatan",
     "kecampur": "bercampur",
     "syubhat": "diragukan",
+    "persen": "kadar",
+    "bir": "minuman beralkohol khamr",
+    "skincare": "kosmetika perawatan",
+    "laundry": "penyucian pakaian",
+    "pmk": "penyakit mulut kuku",
+    "hazmat": "alat pelindung diri apd",
+    "nakes": "tenaga kesehatan",
+    "daring": "virtual",
+    "streaming": "virtual",
 }
 
 

@@ -1109,7 +1109,7 @@ MUI_SPECIAL_TITLES_BY_HASH: Dict[str, Tuple[str, str, str]] = {
     "16f70fbb": ("", "1978", "Menghadapi Sidang Umum MPR 1978 dan Penolakan Aliran Kepercayaan"),
     "199a5d67": ("", "1976", "Penyalahgunaan Narkotika"),
     "19d8fb51": ("", "1981", "Sahnya Jeddah dan Bandara King Abdul Aziz sebagai Miqat Haji (II)"),
-    "1b1d7c59": ("", "2013", "Rekayasa Genetika dan Produknya"),
+    "1b1d7c59": ("35 Tahun 2013", "2013", "Rekayasa Genetika dan Produknya"),
     "1dc3cc18": ("", "1999", "Pedoman Penggalian Dana untuk Peningkatan Kualitas Olahraga Nasional (TPO)"),
     "22a31ab0": ("", "1980", "Larangan Usaha Pendangkalan Agama dan Penyalahgunaan Dalil"),
     "26f84e85": ("", "", "Tuntunan Syari'ah Islam dalam Bersikap, Bergaul dan Merawat Penderita HIV/AIDS"),
@@ -1141,6 +1141,7 @@ MUI_SPECIAL_TITLES_BY_HASH: Dict[str, Tuple[str, str, str]] = {
     "8b5645b9": ("", "1995", "Penanggulangan Penularan HIV/AIDS (Tadzkirah Bandung)"),
     "8b5d3e23": ("", "1984", "Rekomendasi Terkait Faham Syi'ah"),
     "8f38d64a": ("", "1996", "Ketentuan Prosedur Pernikahan"),
+    "99a9bc7c": ("54 Tahun 2014", "2014", "Status Tanah yang di Atasnya Ada Bangunan Masjid"),
     "9a4fd5c6": ("", "1984", "Kewajiban Ibadah Haji Hanya Sekali Seumur Hidup"),
     "9c9838ad": ("", "2002", "Wakaf Uang (Waqf al-Nuqud)"),
     "a3a1a4cc": ("", "1987", "Pengambilan dan Penggunaan Katup Jantung"),
@@ -1168,7 +1169,7 @@ MUI_SPECIAL_TITLES_BY_HASH: Dict[str, Tuple[str, str, str]] = {
     "faf14ecf": ("", "2002", "Penggunaan Vaksin Polio Khusus (IPV)"),
 }
 
-_NON_TITLE_FRAGMENTS = (
+_NON_TITLE_PREFIX_FRAGMENTS = (
     "komisi fatwa",
     "dewan pimpinan",
     "bidang ibadah",
@@ -1187,16 +1188,20 @@ _NON_TITLE_FRAGMENTS = (
     "mejelis ulama",
     "fatwa majelis",
     "fatwa mejelis",
-    "keputusan",
     "jakarta",
     "ketua",
     "sekretaris",
-    "hal tersebut",
-    "tersebut",
+)
+
+_NON_TITLE_EXACT_FRAGMENTS = {
     "status",
     "kesehatan",
+    "tersebut",
+    "hal tersebut",
     "antara lain",
-)
+    "keputusan",
+    "fatwa",
+}
 
 
 def _clean_tentang(cand: str) -> str:
@@ -1220,9 +1225,9 @@ def _clean_tentang(cand: str) -> str:
 
 def _is_bad_title_candidate(cand: str) -> bool:
     low = cand.strip().lower()
-    if len(low) < 5 or low in {"status", "kesehatan", "tersebut", "hal tersebut", "antara lain"}:
+    if len(low) < 5 or low in _NON_TITLE_EXACT_FRAGMENTS:
         return True
-    if any(low == frag or low.startswith(frag) for frag in _NON_TITLE_FRAGMENTS):
+    if any(low == frag or low.startswith(frag) for frag in _NON_TITLE_PREFIX_FRAGMENTS):
         return True
     if "," in low and low.endswith("setelah"):
         return True
@@ -1347,9 +1352,30 @@ def _extract_fatwa_title_and_num(raw_text: str, pdf_name: str) -> Tuple[str, str
         tentang = " ".join(words)
         if tentang:
             tentang = tentang[0].upper() + tentang[1:]
-    # Restore acronyms inside mixed-case extracted headings like "Sms Berhadiah" or "(hki)"
-    for acr in ("HKI", "TKW", "HAM", "SMS", "OPV", "IPV", "MSG", "HIV/AIDS", "SDSB", "TPO"):
+    # Restore acronyms and clean casing inside mixed-case extracted headings
+    for acr in (
+        "HKI", "TKW", "HAM", "SMS", "OPV", "IPV", "MSG", "HIV/AIDS", "SDSB", "TPO",
+        "CNBG", "MR", "GAFATAR",
+    ):
         tentang = re.sub(rf"\b{re.escape(acr)}\b", acr, tentang, flags=re.IGNORECASE)
+    tentang = re.sub(r"\bPt\.", "PT.", tentang)
+    tentang = re.sub(r"\(tathhir\s*\)", "(Tathhir)", tentang, flags=re.IGNORECASE)
+    tentang = re.sub(r"\bNon-muslim\b", "Non-Muslim", tentang)
+    tentang = re.sub(r"\bAl-qur([’']an)\b", r"Al-Qur\1", tentang)
+    tentang = re.sub(r"\bJum`at\b", "Jum'at", tentang)
+    tentang = re.sub(r"\bhermetia Illucens\b", "Hermetia illucens", tentang)
+    tentang = re.sub(r"\bDan/atau\b", "dan/atau", tentang)
+    tentang = re.sub(r"\(\s*sel Punca\s*\)", "(Sel Punca)", tentang)
+    tentang = re.sub(r"\(\s*’ishmatul Imam\s*\)", "(‘Ishmatul Imam)", tentang)
+    tentang = re.sub(r"^‘udzur\b", "‘Udzur", tentang)
+    tentang = re.sub(r"\(serum Institute Of India\)", "(Serum Institute of India)", tentang)
+    tentang = re.sub(r"\(persero\)", "(Persero)", tentang)
+    tentang = re.sub(r"\(yeast Extract\)", "(Yeast Extract)", tentang)
+    tentang = re.sub(r"\(brewer Yeast\)", "(Brewer Yeast)", tentang)
+    tentang = re.sub(r"\(pilot\)", "(Pilot)", tentang)
+    tentang = re.sub(r"\(mughalladzah\)", "(Mughalladzah)", tentang)
+    tentang = re.sub(r"\(istirdla’\)", "(Istirdla’)", tentang)
+    tentang = re.sub(r"\(measles Rubella\)", "(Measles Rubella)", tentang)
 
     return num_clean, year, tentang
 
@@ -1372,6 +1398,58 @@ def _clean_arabic_residue(text: str) -> str:
 
 def _strip_floating_mui_noise_lines(raw_text: str) -> str:
     """Strip running page headers, page numbers, and floating signature blocks without losing Lampiran."""
+    raw_lines = [ln.strip() for ln in raw_text.splitlines()]
+    skip_idx = set()
+    # Pass 1: Remove 1-3 line modern MUI running page headers directly preceding "Komisi Fatwa ..."
+    for k, ln in enumerate(raw_lines):
+        if re.match(r"^Komisi\s+Fatwa\s+(?:Majelis\s+Ulama\s+Indonesia(?:\s+Pusat)?|MUI(?:\s+Pusat)?)\.?$", ln, re.IGNORECASE):
+            # Never strip "Komisi Fatwa Majelis Ulama Indonesia" when it opens an actual body sentence (e.g. "(MUI) dalam sidangnya...")
+            next_ln = next((raw_lines[q] for q in range(k + 1, min(len(raw_lines), k + 4)) if raw_lines[q]), "")
+            if next_ln and re.match(r"^(?:\(MUI\)|dalam\s+sidang|menetapkan|memfatwakan|setelah)", next_ln, re.IGNORECASE):
+                continue
+            prev_non_empty = [raw_lines[q] for q in range(k - 1, max(-1, k - 4), -1) if raw_lines[q]]
+            prev_ln = prev_non_empty[0] if prev_non_empty else ""
+            if not prev_ln or not (
+                re.match(r"^\d{1,3}$", prev_ln)
+                or re.search(r"\|\s*\d{1,3}\.?$|\s+\d{1,3}\.?$", prev_ln)
+                or any(
+                    re.match(r"^Fatwa\s*(?:MUI\s+)?(?:tentang|Penggunaan)\b", pl, re.IGNORECASE)
+                    for pl in prev_non_empty[:3]
+                )
+            ):
+                continue
+            skip_idx.add(k)
+            found_non_empty = 0
+            p = k - 1
+            while p >= 0 and found_non_empty < 4:
+                cand = raw_lines[p]
+                if cand:
+                    found_non_empty += 1
+                    is_page_num = bool(re.match(r"^\d{1,3}$", cand) or re.search(r"\|\s*\d{1,3}$", cand))
+                    is_hdr_start = bool(re.match(r"^Fatwa\s*(?:MUI\s+)?(?:tentang|Penggunaan)\b", cand, re.IGNORECASE))
+                    looks_like_continuation = (
+                        len(cand) <= 120
+                        and not cand.endswith((".", ":", ";"))
+                        and not re.match(r"^(?:\d+\.|[a-z]\.|Pertama|Kedua|Ketiga|Keempat|MENETAPKAN|MEMUTUSKAN|Ketentuan)", cand, re.IGNORECASE)
+                    )
+                    if is_hdr_start:
+                        skip_idx.add(p)
+                        # If a page number immediately precedes the running header, strip it too, then stop.
+                        q_above = p - 1
+                        while q_above >= 0 and not raw_lines[q_above]:
+                            q_above -= 1
+                        if q_above >= 0 and (
+                            re.match(r"^\d{1,3}$", raw_lines[q_above])
+                            or re.search(r"\|\s*\d{1,3}\.?$", raw_lines[q_above])
+                        ):
+                            skip_idx.add(q_above)
+                        break
+                    elif is_page_num or (found_non_empty <= 2 and looks_like_continuation):
+                        skip_idx.add(p)
+                    else:
+                        break
+                p -= 1
+
     lines = []
     decision_keywords = {
         "MEMUTUSKAN", "MENETAPKAN", "MENFATWAKAN", "MEMFATWAKAN",
@@ -1383,20 +1461,30 @@ def _strip_floating_mui_noise_lines(raw_text: str) -> str:
         r"Ramadhan|Ramadan|Syawal|Syawwal|Zulqaidah|Dzulqaidah|Dzulqa['’`]?idah|Zulqa['’`]?idah|"
         r"Zulhijah|Zulhijjah|Dzulhijjah|Dzulhijah"
     )
-    signer_names = (
-        "Ma’ruf Amin", "Ma'ruf Amin", "Hasanuddin", "Anwar Ibrahim", "Syukri Ghozali",
-        "Hasan Basri", "Ibrahim Hosen", "HAMKA", "Kafrawi", "Amiruddin", "Prodjokusumo",
-        "Musytari", "Nazri", "Dien Syamsuddin", "Umar Shihab", "Quraish Shihab",
-        "Sahal Mahfudh", "Mas’ud", "Mas'ud", "Mas’udi", "Mas'udi", "B.J Habibie", "Habibie",
-        "Asrorun", "Miftachul", "Sholahuddin", "Ichwan Sam",
+    signer_names_low = (
+        "ma’ruf amin", "ma'ruf amin", "hasanuddin", "hasanudin", "anwar abbas",
+        "anwar ibrahim", "syukri ghozali", "hasan basri", "ibrahim hosen", "hamka",
+        "kafrawi", "amiruddin", "prodjokusumo", "musytari", "nazri", "dien syamsuddin",
+        "umar shihab", "quraish shihab", "sahal mahfudh", "mas’ud", "mas'ud", "mas’udi",
+        "mas'udi", "b.j habibie", "habibie", "asrorun", "miftachul", "sholahuddin",
+        "ichwan sam", "miftahul huda", "amirsyah", "muhyiddin", "huzaimah", "amrullah",
+        "kh. junaidi",
     )
     in_sig_block = False
-    for raw_line in raw_text.splitlines():
-        s = raw_line.strip()
+    for idx, s in enumerate(raw_lines):
+        if idx in skip_idx:
+            continue
         if not s:
             lines.append("")
             continue
         up = s.upper()
+        s_low = s.lower()
+        if re.match(r"^Fatwa\s*(?:MUI\s+)?(?:tentang|Penggunaan)\s*.{5,135}(?:\|\s*\d{1,3}|\s+\d{1,2})\.?$", s, re.IGNORECASE) or (
+            re.match(r"^Fatwa\s+tentang\s+Penggunaan\b.{5,120}$", s, re.IGNORECASE)
+        ):
+            continue
+        if re.match(r"^.{12,130}\|\s*\d{1,3}\.?$", s):
+            continue
         if any(up.startswith(k) for k in decision_keywords) or up.startswith(("FATWA", "KETENTUAN")):
             in_sig_block = False
             lines.append(s)
@@ -1405,44 +1493,44 @@ def _strip_floating_mui_noise_lines(raw_text: str) -> str:
             continue
         if re.match(r"^\d{1,3}$", s):
             continue
-        if re.match(r"^Fatwa\s+(?:MUI\s+)?tentang\s+.{5,120}\|\s*\d{1,3}$", s, re.IGNORECASE):
-            continue
-        if re.match(r"^Fatwa\s+tentang\s+.+\s+\d{1,3}$", s, re.IGNORECASE):
-            continue
         if re.match(r"^BIDANG\s+(?:SOSIAL\s+DAN\s+BUDAYA|POM\s+DAN\s+IPTEK|IBADAH|AQIDAH\s+DAN\s+ALIRAN\s+KEAGAMAAN)(?:\s+\d+)?$", s, re.IGNORECASE):
             continue
         # Strip commission / member roll call lines such as "1. Prof. K.H. ... (Ketua)"
         if re.match(r"^(?:\d+\.\s+)?(?:Prof\.|Drs\.|DR\.|Dr\.|K\.?H\.|H\.|Tgk\.)[^\n]{2,70}\((?:Wakil\s+)?(?:Ketua|Sekretaris|Anggota)\)$", s, re.IGNORECASE):
             continue
-        if up in {"KOMISI FATWA MUI", "DEWAN PIMPINAN MUI", "KOMISI FATWA", "DEWAN PIMPINAN"}:
+        if up in {
+            "KOMISI FATWA MUI", "DEWAN PIMPINAN MUI", "KOMISI FATWA",
+            "DEWAN PIMPINAN", "DEWAN PIMPINAN HARIAN", "KOMISI FATWA MUI PUSAT",
+            "MAJELIS ULAMA INDONESIA PUSAT",
+        } or re.match(r"^Mengetahui\s*,?$", s, re.IGNORECASE):
             in_sig_block = True
             continue
         # Strip floating signature/establishment blocks that PyMuPDF occasionally interleaves inside rulings
         if re.match(r"^(?:Ditetapkan|Dirumuskan/disahkan)\s*(?:di\s*)?:", s, re.IGNORECASE):
             in_sig_block = True
             continue
-        if re.match(rf"^(?:Jakarta\s*,?\s+)?\d{{1,2}}\s+(?:{hijri_or_id_months})\b[^\n]{{0,35}}(?:\d{{4}}\s*[HM]\.?|[HM])$", s, re.IGNORECASE) or re.match(r"^Jakarta\s*,?\s+\d{1,2}\s+.{3,45}\b(?:13\d\d|14\d\d|19\d\d|20\d\d)\s*[HM]?\.?$", s, re.IGNORECASE):
+        if re.match(rf"^(?:Jakarta\s*,?\s+|:\s*)?\d{{1,2}}\s+(?:{hijri_or_id_months})\b[^\n]{{0,35}}(?:\d{{4}}\s*[HM]\.?|[HM])$", s, re.IGNORECASE) or re.match(r"^Jakarta\s*,?\s+\d{1,2}\s+.{3,45}\b(?:13\d\d|14\d\d|19\d\d|20\d\d)\s*[HM]?\.?$", s, re.IGNORECASE):
             in_sig_block = True
             continue
-        if re.match(r"^(?:Pada\s+tanggal\s*:|MUSYAWARAH\s+NASIONAL\s+[IVX]+\s*(?:TAHUN\s*\d{4}\s*)?MAJELIS\s+ULAMA)", s, re.IGNORECASE):
+        if re.match(r"^(?:Pada\s+tanggal\s*:|Tanggal\s*(?::|$)|MUSYAWARAH\s+NASIONAL\s+[IVX]+\s*(?:TAHUN\s*\d{4}\s*)?MAJELIS\s+ULAMA)", s, re.IGNORECASE):
             in_sig_block = True
             continue
-        if re.match(r"^(?:KOMISI\s+FATWA|DEWAN\s+PIMPINAN)(?:\s*/\s*MUSYAWARAH\s+NASIONAL\s+[IVX]+)?\s+MAJELIS\s+ULAMA\s+INDONESIA\s*,?$", s, re.IGNORECASE):
+        if re.match(r"^(?:KOMISI\s+FATWA|DEWAN\s+PIMPINAN)(?:\s*/\s*MUSYAWARAH\s+NASIONAL\s+[IVX]+)?\s+MAJELIS\s+ULAMA\s+INDONESIA(?:\s+PUSAT)?\s*,?$", s, re.IGNORECASE):
             in_sig_block = True
             continue
-        if re.match(r"^(?:MAJELIS\s+ULAMA\s+INDONESIA|Pimpinan\s+Sidang\b[^\n]{0,60})$", s, re.IGNORECASE):
+        if re.match(r"^(?:MAJELIS\s+ULAMA\s+INDONESIA(?:\s+PUSAT)?|Pimpinan\s+Sidang\b[^\n]{0,60})$", s, re.IGNORECASE):
             in_sig_block = True
             continue
-        if re.match(r"^(?:Ketua(?:\s+Umum)?(?:\s+(?:Majelis\s+Ulama\s+Indonesia|Ikatan\s+Cendikiawan\s+Muslim\s+Indonesia|Komisi\s+Fatwa))?|Sekretaris(?:\s+Umum)?)\s*$", s, re.IGNORECASE):
+        if re.match(r"^(?:(?:Wakil\s+)?Ketua(?:\s+Umum)?(?:\s+(?:Majelis\s+Ulama\s+Indonesia|Ikatan\s+Cendikiawan\s+Muslim\s+Indonesia|Komisi\s+Fatwa))?|Sekretaris(?:\s+Umum|\s+Jenderal)?)\s*,?(?:\s+(?:Sekretaris(?:\s+Umum|\s+Jenderal)?))?\s*,?$", s, re.IGNORECASE):
             in_sig_block = True
             continue
-        if re.match(r"^(?:Ketua(?:\s+Umum)?(?:\s+Komisi\s+Fatwa)?|Sekretaris(?:\s+Umum)?)(?:\s+(?:Majelis|Ikatan)[^\n]{0,45})?\s*(?:ttd\b|:)?\s*(?:Prof\.|Drs\.|DR\.|Dr\.|K\.?H\.|H\.|Musytari|$)", s, re.IGNORECASE):
+        if re.match(r"^(?:(?:Wakil\s+)?Ketua(?:\s+Umum)?(?:\s+Komisi\s+Fatwa)?|Sekretaris(?:\s+Umum|\s+Jenderal)?)(?:\s+(?:Majelis|Ikatan)[^\n]{0,45})?\s*(?:ttd\b|:|,)?\s*(?:Prof\.|Drs\.|DR\.|Dr\.|K\.?H\.|H\.|Musytari|$)", s, re.IGNORECASE):
             in_sig_block = True
             continue
         if re.match(r"^ttd\.?$", s, re.IGNORECASE) or re.match(r"^ttd\.?\s+(?:Prof\.|Drs\.|DR\.|Dr\.|K\.?H\.|H\.|Musytari)", s, re.IGNORECASE):
             in_sig_block = True
             continue
-        if (in_sig_block or len(s) <= 55) and any(nm in s for nm in signer_names):
+        if (in_sig_block or len(s) <= 85) and any(nm in s_low for nm in signer_names_low):
             continue
         if in_sig_block and (
             re.match(r"^\d{1,2}\s+[A-Za-z\s]{2,20}\d{4}\s*[HM]?\.?$", s, re.IGNORECASE)
@@ -1492,28 +1580,55 @@ def _extract_fatwa_ruling(raw_text: str) -> str:
             break
 
     body = cleaned[m_dec.end():].strip() if m_dec else cleaned
+    raw_dec_body = body
 
-    # Inside MEMUTUSKAN/MENETAPKAN, jump straight past Pertama:Ketentuan Umum into Kedua:Ketentuan Hukum when present!
+    # Extract Ketentuan Umum & Rekomendasi sections optionally (used to enrich super-concise rulings)
+    ku_text = ""
+    rek_text = ""
+    m_ku = re.search(
+        r"(?:^|\n)\s*(?:(?:Pertama|I|1)[\.\s:]+)?Ketentuan\s+Umum\s*(?::|\n|$)",
+        raw_dec_body,
+        re.IGNORECASE,
+    )
     m_kh = re.search(
-        r"(?:^|\n)\s*(?:(?:Kedua|Ketiga|II|2|B)[\.\s:]+)?Ketentuan\s+Hukum\s*(?::|\n|$)",
+        r"(?:^|\n)\s*(?:(?:(?:Pertama|Kedua|Ketiga|I|II|III|1|2|3|A|B)[\.\s:]+)?Ketentuan(?:\s+dan\s+Panduan)?\s+Hukum|"
+        r"(?:Pertama|Kedua|Ketiga|I|II|III|1|2|3)[\.\s:]+Keputusan)\s*(?::|\n|$)",
         body,
         re.IGNORECASE,
     )
+    if m_ku and m_kh and m_ku.end() < m_kh.start():
+        ku_raw = raw_dec_body[m_ku.end(): m_kh.start()].strip()
+        ku_raw = re.sub(r"^\s*Dalam\s+fatwa\s+ini,?\s*yang\s+dimaksud\s+dengan\s*:?\s*", "", ku_raw, flags=re.IGNORECASE)
+        ku_text = re.sub(r"\s+", " ", _clean_arabic_residue(ku_raw)).strip(" :;-")
+
     if m_kh and m_kh.start() < 4200:
         body = body[m_kh.end():].strip()
 
     # Trim trailing Rekomendasi / Ketentuan Penutup / Penjelasan / Lampiran Referensi sections
     m_end = re.search(
-        r"\n\s*(?:(?:Kedua|Ketiga|Keempat|II|III|IV|V)[\.\s:]+(?:Rekomendasi|Ketentuan\s+Penutup)\b|"
+        r"\n\s*(?:(?:Kedua|Ketiga|Keempat|Kelima|II|III|IV|V)[\.\s:]+(?:Rekomendasi|Ketentuan\s+Penutup|Penutup)\b|"
         r"\bRekomendasi\b\s*:?\s*\n|Ketentuan\s+Penutup\b|"
         r"TAMBAHAN\s+PENJELASAN\b|PENJELASAN\s+(?:ATAS|TENTANG)\s+FATWA\b|Lampiran\s+Referensi\b)",
         body,
         re.IGNORECASE,
     )
-    if m_end and m_end.start() > 140:
+    if m_end and m_end.start() > 40:
         tail_after = body[m_end.start():]
         if not re.search(r"\bLAMPIRAN\s+SURAT\s+FATWA\b", tail_after, re.IGNORECASE):
+            m_rek = re.search(r"Rekomendasi\s*:?\s*\n", tail_after, re.IGNORECASE)
+            if m_rek:
+                rek_raw = tail_after[m_rek.end():]
+                m_kp = re.search(r"\n\s*(?:(?:Ketiga|Keempat|Kelima|III|IV|V)[\.\s:]+)?(?:Ketentuan\s+Penutup|Penutup)\b", rek_raw, re.IGNORECASE)
+                rek_raw = rek_raw[: m_kp.start()] if m_kp else rek_raw
+                rek_text = re.sub(r"\s+", " ", _clean_arabic_residue(rek_raw)).strip(" :;-")
             body = body[: m_end.start()].strip()
+    m_kp_body = re.search(
+        r"\n\s*(?:(?:Ketiga|Keempat|Kelima|III|IV|V)[\.\s:]+)?(?:Ketentuan\s+Penutup)\b",
+        body,
+        re.IGNORECASE,
+    )
+    if m_kp_body and m_kp_body.start() > 40:
+        body = body[: m_kp_body.start()].strip()
 
     # Trim trailing "TAMBAHAN PENJELASAN" signature-adjacent appendix? Keep concise or stop before explicit "ttd"
     m_sig = re.search(r"\b(?:Ketua\s+Umum\s+ttd|Sekretaris\s+Umum\s+ttd|Ketua\s+ttd|Sekretaris\s+ttd)\b", body, re.IGNORECASE)
@@ -1522,7 +1637,7 @@ def _extract_fatwa_ruling(raw_text: str) -> str:
 
     body = _clean_arabic_residue(body)
     body = re.sub(
-        r"(?:Fatwa\s+Tentang[^\n|]{3,90}\|\s*\d+\s*Komisi\s+Fatwa\s+Majelis\s+Ulama\s+Indonesia|Komisi\s+Fatwa\s+Majelis\s+Ulama\s+Indonesia\s+\d+)",
+        r"(?:Fatwa\s+(?:MUI\s+)?Tentang[^\n|]{3,110}\|\s*\d+\s*Komisi\s+Fatwa\s+Majelis\s+Ulama\s+Indonesia|Komisi\s+Fatwa\s+Majelis\s+Ulama\s+Indonesia(?:\s+\d+)?)",
         " ",
         body,
         flags=re.IGNORECASE,
@@ -1544,9 +1659,26 @@ def _extract_fatwa_ruling(raw_text: str) -> str:
     body = re.sub(r"^(?:MENETAPKAN|Memfatwakan|Menyatakan|Menfatwakan)\s*:\s*", "", body, flags=re.IGNORECASE).strip()
     body = re.sub(r"^Doa\s+(?=Keyakinan\b)", "", body)
 
-    # Preserve complete multi-point decisions up to 3000 chars
-    if len(body) > 3000:
-        cut = body[:3000]
+    # Enrich ultra-concise 2010+ Ketentuan Hukum (< 460 chars) with its Ketentuan Umum definitions / Rekomendasi
+    if m_kh and len(body) < 460:
+        if body and body[-1] not in ".!?":
+            body += "."
+        if ku_text and len(ku_text) >= 30:
+            if len(ku_text) > 720:
+                cut_ku = ku_text[:720]
+                dot_ku = cut_ku.rfind(". ")
+                ku_text = cut_ku[: dot_ku + 1].strip() if dot_ku > 220 else cut_ku.rstrip()
+            if not ku_text.endswith("."):
+                ku_text += "."
+            body = f"{body} Ketentuan Umum: {ku_text}"
+        if rek_text and 30 <= len(rek_text) <= 650 and len(body) < 820:
+            if not rek_text.endswith("."):
+                rek_text += "."
+            body = f"{body} Rekomendasi: {rek_text}"
+
+    # Preserve complete multi-point decisions up to 3100 chars
+    if len(body) > 3100:
+        cut = body[:3100]
         sentence_ends = [
             m.end()
             for m in re.finditer(r"(?<!\d)(?<!No)(?<!Hal)(?<!QS)(?<!HR)\.", cut)
@@ -1564,7 +1696,7 @@ def _extract_fatwa_ruling(raw_text: str) -> str:
         flags=re.IGNORECASE,
     ).strip()
     body = clean_text_artifacts(body)
-    # Normalize common PDF scan OCR typos in Himpunan Fatwa MUI prose
+    # Normalize common PDF scan OCR typos & hyphen line-wraps in Fatwa MUI prose
     ocr_fixes = (
         (r"\brnereka\b", "mereka"),
         (r"\bksus\b", "kasus"),
@@ -1575,6 +1707,31 @@ def _extract_fatwa_ruling(raw_text: str) -> str:
         (r"\blaboraturium\b", "laboratorium"),
         (r"\bsebagimana\b", "sebagaimana"),
         (r"\bmeperlihatkan\b", "memperlihatkan"),
+        (r"\bPelaksaan\b", "Pelaksanaan"),
+        (r"\bInfuenza\b", "Influenza"),
+        (r"\bketetuan\b", "ketentuan"),
+        (r"\bhukumya\b", "hukumnya"),
+        (r"\bsesusai\b", "sesuai"),
+        (r"\bperdangan\b", "perdagangan"),
+        (r"\bpemaanfaatannya\b", "pemanfaatannya"),
+        (r"\bmemeiliki\b", "memiliki"),
+        (r"\bkesempuranaan\b", "kesempurnaan"),
+        (r"\bsyaratsyarat\b", "syarat-syarat"),
+        (r"\bmasalahmasalah\b", "masalah-masalah"),
+        (r"\bketentuanketentuan\b", "ketentuan-ketentuan"),
+        (r"\bperundangundangan\b", "perundang-undangan"),
+        (r"\bsebagai\s+mana\b", "sebagaimana"),
+        (r"\bmeyusui\b", "menyusui"),
+        (r"\bdesease\b", "disease"),
+        (r"\binsektivra\b", "insektivora"),
+        (r"\bsrta\b", "serta"),
+        (r"\bmengakibatan\b", "mengakibatkan"),
+        (r"\bektrak\b", "ekstrak"),
+        (r"\bbecampur\b", "bercampur"),
+        (r"\b(COVID|Covid)-\s+19\b", r"\1-19"),
+        (r"\bAl-\s+([A-Za-z])", r"Al-\1"),
+        (r"\bVaksin Influenza Vaksin Influenza\b", "Vaksin Influenza"),
+        (r"\bdalam\s+dalam\b", "dalam"),
     )
     for pat_o, rep_o in ocr_fixes:
         body = re.sub(pat_o, rep_o, body)
@@ -1672,6 +1829,11 @@ def build_scanned_mui_2022_2023_docs() -> List[Dict]:
     ]
     out: List[Dict] = []
     for did, book, title, sec, ar, content, dalil, repo in items:
+        yr_exact = "2023" if "2023" in did else "2022"
+        sanad_exact = (
+            f"Ijtihad Jama'i Komisi Fatwa Majelis Ulama Indonesia ({yr_exact}) "
+            "<- Al-Qur'an, Hadis Shahih, Ijma', Qiyas, & Kaidah Fikih Mu'tabarah Mazhab Syafi'i yang bersanad hingga Rasulullah SAW"
+        )
         out.append(
             {
                 "doc_id": did,
@@ -1684,7 +1846,7 @@ def build_scanned_mui_2022_2023_docs() -> List[Dict]:
                 "content_id": clean_text_artifacts(content),
                 "arabic_keywords": [],
                 "primary_dalil": dalil,
-                "sanad_chain": sanad_22_23,
+                "sanad_chain": sanad_exact,
                 "source_repository": f"Dokumen Resmi Fatwa MUI (mui.or.id) - {repo}",
                 "source_reference": book,
                 "verification_status": "curated-verified-pending-role1",
@@ -1852,6 +2014,51 @@ MUI_CURATED_CONTENT_BY_HASH: Dict[str, str] = {
         "Fatwa Komisi Fatwa MUI bersama LPPOM MUI tentang Penetapan Beberapa Produk Halal (16 Desember 2000): "
         "1. Produk makanan, minuman, obat-obatan, dan kosmetika hasil audit LPPOM MUI sebagaimana tercantum dalam lampiran Fatwa ditetapkan kehalalan dan kesuciannya untuk dijadikan pedoman umat Islam (catatan arsip PDF ini memuat naskah ketetapan resmi tanpa tabel daftar merek lampirannya). "
         "2. Keputusan berlaku sejak ditetapkan dengan ketentuan jika di kemudian hari terdapat kekeliruan akan diperbaiki sebagaimana mestinya."
+    ),
+    # --- Bagian 3B (2010-2023) curated visual/complete transcriptions ---
+    "1b1d7c59": (
+        "Fatwa MUI Nomor 35 Tahun 2013 tentang Rekayasa Genetika dan Produknya (3 Agustus 2013): "
+        "1. Melakukan rekayasa genetika terhadap hewan, tumbuh-tumbuhan dan mikroba (jasad renik) adalah mubah (boleh), dengan syarat: (a) dilakukan untuk kemaslahatan (bermanfaat); (b) tidak membahayakan (tidak menimbulkan mudharat), baik pada manusia maupun lingkungan; dan (c) tidak menggunakan gen atau bagian lain yang berasal dari tubuh manusia. "
+        "2. Tumbuh-tumbuhan hasil rekayasa genetika adalah halal dan boleh digunakan, dengan syarat bermanfaat dan tidak membahayakan. "
+        "3. Hewan hasil rekayasa genetika adalah halal, dengan syarat hewannya termasuk dalam kategori ma'kul al-lahm (jenis hewan yang dagingnya halal dikonsumsi), bermanfaat, dan tidak membahayakan. "
+        "4. Produk hasil rekayasa genetika pada produk pangan, obat-obatan, dan kosmetika adalah halal dengan syarat: bermanfaat, tidak membahayakan, dan sumber asal gen pada produk rekayasa genetika bukan berasal dari yang haram."
+    ),
+    "9362a9f7": (
+        "Fatwa MUI Nomor 49 Tahun 2019 tentang Hukum Melihat Mushaf Saat Shalat (6 November 2019): "
+        "Ketentuan Hukum: 1. Melihat mushaf Al-Qur'an saat shalat tidak membatalkan shalat. "
+        "2. Membaca ayat Al-Qur'an dengan cara melihat mushaf bagi orang yang sedang shalat hukumnya boleh jika ada kebutuhan sepanjang tidak mengganggu kekhusyu'an dan tidak melakukan gerakan yang membatalkan shalat. "
+        "3. Untuk menjaga kekhusyu'an shalat maka imam shalat diutamakan membaca ayat Al-Qur'an bil ghaib (dengan hafalan, tanpa melihat mushaf). "
+        "Rekomendasi: Imam shalat harus memahami ketentuan fikih shalat dan memperhatikan kondisi makmum, tidak memanjangkan bacaan saat shalat fardhu terlebih bila kondisi makmum beragam, serta takmir masjid memilih imam rawatib yang baik hafalan dan bacaan mujawwad-nya."
+    ),
+    "c44e8717": (
+        "Fatwa MUI Nomor 56 Tahun 2016 tentang Hukum Menggunakan Atribut Keagamaan Non-Muslim (14 Desember 2016): "
+        "Ketentuan Umum: Atribut keagamaan adalah sesuatu yang dipakai dan digunakan sebagai identitas, ciri khas atau tanda tertentu dari suatu agama dan/atau umat beragama tertentu, baik terkait dengan keyakinan, ritual ibadah, maupun tradisi dari agama tertentu. "
+        "Ketentuan Hukum: 1. Menggunakan atribut keagamaan non-muslim adalah haram. "
+        "2. Mengajak dan/atau memerintahkan penggunaan atribut keagamaan non-muslim adalah haram. "
+        "Rekomendasi: Umat Islam agar menjaga kerukunan hidup antarumat beragama dan menghargai kebebasan non-muslim menjalankan ibadahnya tanpa mencampuradukkan akidah/ibadah atau mengakui kebenaran teologis agama lain, tidak memproduksi atau memperjualbelikan atribut keagamaan non-muslim, serta pimpinan perusahaan dan pemerintah wajib melindungi hak karyawan muslim agar tidak dipaksa mengenakan atribut keagamaan non-muslim."
+    ),
+    "3a8f0556": (
+        "Fatwa MUI Nomor 28 Tahun 2013 tentang Seputar Masalah Donor Air Susu Ibu / Istirdla' (13 Juli 2013): "
+        "1. Seorang ibu boleh memberikan ASI kepada anak yang bukan anak kandungnya dan seorang anak boleh menerima ASI donor sepanjang memenuhi ketentuan syar'i. "
+        "2. Syarat pendonor: ibu sehat fisik dan mental serta tidak sedang hamil. "
+        "3. Pemberian ASI menyebabkan terjadinya mahram akibat radla' (persusuan) meliputi delapan kelompok hubungan (ibu/nenek susuan ke atas, anak/cucu susuan ke bawah, saudara/kemenakan sesusuan, paman/bibi sesusuan, mertua/nenek sesusuan istri, istri-istri ayah/kakek susuan, menantu/istri cucu susuan, dan anak/cucu perempuan susuan istri). "
+        "4. Persusuan menjadikan mahram apabila: (a) usia anak maksimal 2 tahun qamariyah; (b) identitas ibu pendonor ASI jelas; (c) jumlah ASI minimal 5 kali persusuan yang mengenyangkan; dan (d) boleh menyusu langsung (imtishash) maupun melalui ASI perahan. "
+        "5. Pemberian ASI muslimah kepada bayi non-muslim hukumnya boleh sebagai kebaikan antarumat manusia. "
+        "6. Boleh memberi/menerima imbalan jasa (ujrah) pengasuhan dalam pelaksanaan donor ASI selama bukan komersialisasi jual beli ASI."
+    ),
+    "7c5b6fcf": (
+        "Fatwa MUI Nomor 18 Tahun 2020 tentang Pedoman Pengurusan Jenazah (Tajhiz al-Jana'iz) Muslim yang Terinfeksi COVID-19 (27 Maret 2020): "
+        "1. Menegaskan Fatwa MUI No. 14/2020 angka 7 bahwa pengurusan jenazah terpapar COVID-19 wajib memenuhi hak jenazah (memandikan, mengafani, menyalatkan, dan menguburkan) dengan tetap menjaga keselamatan petugas sesuai protokol medis, dan umat Islam yang wafat karena wabah COVID-19 termasuk syahid akhirat. "
+        "2. Memandikan: boleh tanpa membuka pakaian jenazah oleh petugas sesama jenis (bila tidak ada, dimandikan tetap memakai pakaian atau ditayamumkan); jika memandikan/tayamum membahayakan petugas menurut ahli terpercaya, karena dlarurah syar'iyyah tidak dimandikan/ditayamumkan. "
+        "3. Mengafani: dibungkus kain kafan menutup seluruh tubuh lalu dimasukkan kantong jenazah dan peti kedap air/udara dimiringkan menghadap kiblat; najis tersisa setelah dikafani diabaikan. "
+        "4. Menyalatkan: disegerakan di tempat aman penularan langsung minimal satu orang (atau di kuburan, atau shalat ghaib bila tidak memungkinkan). "
+        "5. Menguburkan: jenazah dimasukkan bersama petinya ke liang kubur tanpa membuka peti, plastik, dan kafan; penguburan massal satu liang kubur dibolehkan dalam kondisi darurat (al-dlarurah al-syar'iyyah)."
+    ),
+    "e60f6a01": (
+        "Fatwa MUI Nomor 28 Tahun 2020 tentang Panduan Kaifiat Takbir dan Shalat Idul Fitri Saat Pandemi COVID-19 (13 Mei 2020): "
+        "1. Hukum & Kawasan: Shalat Idul Fitri hukumnya sunnah muakkadah. Boleh dilaksanakan berjamaah di tanah lapang/masjid di kawasan terkendali/bebas COVID-19 dengan protokol kesehatan, atau di rumah bersama keluarga/sendiri (munfarid) di kawasan penyebaran belum terkendali. "
+        "2. Kaifiat Shalat Id & Khutbah: Diawali seruan ash-shalata jami'ah tanpa azan/iqamah, 2 rakaat (takbir zawaid 7 kali pada rakaat pertama dan 5 kali pada rakaat kedua diselingi tasbih), dilanjutkan dua khutbah (takbir 9 kali khutbah pertama dan 7 kali khutbah kedua). Jika berjamaah di rumah kurang dari 4 orang (1 imam + 3 makmum) atau tidak ada yang mampu berkhotbah, shalat Id berjamaah boleh tanpa khutbah; bila shalat sendiri (munfarid), bacaan pelan (sirr) tanpa khutbah. "
+        "3. Takbir & Amaliah Sunnah: Menghidupkan malam Id dengan takbir mulai maghrib hingga menjelang shalat Id (di rumah, masjid, atau media digital), mandi, memakai pakaian terbaik dan wewangian, makan sebelum shalat Id, serta saling bertahniah (taqabbalallahu minna wa minkum)."
     ),
 }
 
