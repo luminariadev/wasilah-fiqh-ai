@@ -22,7 +22,6 @@ tests
 experiments
 paper
 demo
-design
 src/frontend/.next
 src/frontend/node_modules
 src/frontend/out

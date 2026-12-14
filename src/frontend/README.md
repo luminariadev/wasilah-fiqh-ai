@@ -1,14 +1,17 @@
-# `src/frontend/`: Antarmuka Web Next.js + Aurora Glassmorphism
+# `src/frontend/`: Antarmuka Web Next.js 15 + RBAC 3 Portal + PWA
 
-Aplikasi web interaktif **WAFIQ (Wasilah Fiqh)** berbasis **Next.js (App Router) + TypeScript + Tailwind CSS**, mengadaptasi desain *Soft Pastel Glassmorphism & Aurora Mesh* yang disesuaikan khusus untuk penelusuran fikih bersanad.
+Aplikasi web **WAFIQ (Wasilah Fiqih AI)** berbasis **Next.js 15 (App Router) + React 19 + TypeScript + Tailwind CSS**, dilengkapi dukungan Progressive Web App (PWA) dan rendering matan Arab berstandar tipografi Kementerian Agama RI **LPMQ Isep Misbah**.
 
-## Halaman & Fitur
-1. **Smart Chat Fikih (`/`):**
-   - Tampilan awal dengan *iridescent AI orb*, sapaan hangat, dan 4 kartu topik fikih siap klik.
-   - Percakapan multi-giliran (*multi-turn chat*) dengan *progressive streaming* (`POST /ask/stream`) seperti asisten AI modern.
-   - Tombol *Salin*, badge status verifikasi etika, serta *drawer* **Rujukan & Sanad** yang menampilkan kitab/fatwa, dalil utama, dan rantai sanad keilmuan.
-2. **Panel Admin & Reviewer HITL (`/admin`, alias `/reviewer`):** Antrean tinjauan pertanyaan *Tawaqquf* atau *istifta sensitif* dengan formulir keputusan pakar, Log Audit & Gap Korpus, serta Status Sistem yang diproteksi `WAFIQ_ADMIN_KEY`.
-3. **Pustaka Kitab & Fatwa (`/pustaka`):** Menampilkan seluruh 396 rujukan kitab Syafi'i & Fatwa MUI bersanad lengkap dengan teks Arab asli (`matan_ar`), pencarian, paginasi, serta filter per sumber.
+## Portal & Fitur Utama
+1. **Portal User (`/` & `/pustaka`):**
+   - **Smart Chat Fikih (`/`):** Percakapan multi-giliran dengan *progressive streaming* (`POST /ask/stream`), filter mazhab (**Semua**, **Syafi'i**, **Fatwa MUI**), lencana verifikasi korpus, tombol umpan balik *Sesuai* / *Tidak Sesuai*, serta tautan sitasi langsung (`?doc=<id>`). Mode tamu berjalan tanpa pelacakan profil server (*Amanah Privasi*), sedangkan pengguna masuk mendapatkan riwayat chat tersimpan di basis data.
+   - **Pustaka Rujukan (`/pustaka`):** Katalog **396 dokumen bersanad** lengkap dengan matan Arab (`LPMQ Isep Misbah`), terjemahan/penjelasan, pencarian, paginasi, dan filter sumber.
+2. **Portal Pakar (`/pakar/*`):**
+   - Antrean tinjauan *Human-in-the-Loop* (HITL) dengan tab status (`Semua Tiket`, `Menunggu`, `Terverifikasi`, `Dikoreksi`, `Ditolak`) serta modal telaah untuk meninjau pertanyaan, sitasi ditarik, dan keputusan (`verified`, `corrected`, `rejected`).
+3. **Portal Admin (`/admin`, `/admin/audit`, `/admin/sistem`):**
+   - **Manajemen Akun (`/admin`):** CRUD akun `user`, `pakar`, dan `admin` dengan isolasi token per portal.
+   - **Log Audit & Ekspor (`/admin/audit`):** Pemantauan jejak interaksi, topik *gap* korpus, umpan balik pengguna, dan ekspor `.jsonl`/`.csv`.
+   - **Status Sistem (`/admin/sistem`):** Observabilitas koneksi Neon PostgreSQL / SQLite, penyedia LLM aktif, status cache vektor `artifact_npz`, serta statistik korpus.
 
 ## Menjalankan Secara Lokal
 ```powershell

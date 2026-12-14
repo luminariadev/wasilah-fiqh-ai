@@ -23,10 +23,40 @@ Dokumentasi teknis lengkap:
 * Arsitektur Sistem: [docs/architecture.md](docs/architecture.md)
 * Spesifikasi REST API: [docs/api_spec.md](docs/api_spec.md)
 * Panduan Deploy Vercel: [docs/DEPLOY_VERCEL.md](docs/DEPLOY_VERCEL.md)
+* Laporan Ilmiah (IEEE/Teknofisika): [paper/Laporan_Ilmiah_WAFIQ_Kelompok_9.docx](paper/Laporan_Ilmiah_WAFIQ_Kelompok_9.docx)
 
 ---
 
-## 2. Tim Pengembang & Pembagian Peran
+## 2. Tampilan Aplikasi (*Live Production*)
+
+Berikut cuplikan antarmuka multi-portal **WAFIQ** pada deployment produksi ([https://wasilah-fiqh-ai.vercel.app](https://wasilah-fiqh-ai.vercel.app)):
+
+<table>
+  <tr>
+    <td width="50%" align="center">
+      <img src="docs/screenshots/portal-user-chat.png" alt="Portal User Chat WAFIQ" /><br />
+      <sub><b>(a) Portal User Chat (<code>/</code>)</b> — Jawaban streaming terikat sitasi &amp; peringatan <i>wasilah</i></sub>
+    </td>
+    <td width="50%" align="center">
+      <img src="docs/screenshots/portal-pustaka-lpmq.png" alt="Pustaka Rujukan WAFIQ LPMQ" /><br />
+      <sub><b>(b) Pustaka Rujukan (<code>/pustaka?doc=FQ1-002</code>)</b> — 396 rujukan dengan matan Arab standar LPMQ Isep Misbah</sub>
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" align="center">
+      <img src="docs/screenshots/portal-pakar-hitl.png" alt="Portal Pakar HITL WAFIQ" /><br />
+      <sub><b>(c) Portal Pakar (<code>/pakar</code>)</b> — Antrean tiket HITL &amp; eskalasi prioritas <i>sensitive_istifta</i></sub>
+    </td>
+    <td width="50%" align="center">
+      <img src="docs/screenshots/portal-admin-sistem.png" alt="Portal Admin WAFIQ" /><br />
+      <sub><b>(d) Portal Admin (<code>/admin/sistem</code>)</b> — Manajemen akun, audit log/ekspor, &amp; telemetri Neon PostgreSQL / <code>.npz</code></sub>
+    </td>
+  </tr>
+</table>
+
+---
+
+## 3. Tim Pengembang & Pembagian Peran
 
 | Peran | Anggota | NIM | GitHub | Tanggung Jawab Utama |
 | :--- | :--- | :---: | :--- | :--- |
@@ -36,7 +66,7 @@ Dokumentasi teknis lengkap:
 
 ---
 
-## 3. Arsitektur *Ethics-in-Code* & Fitur Utama
+## 4. Arsitektur *Ethics-in-Code* & Fitur Utama
 
 1. **Query Understanding & Normalisasi Bahasa (`src/backend/retrieval/query_normalizer.py`):** Menangani kueri singkat 1 kata, singkatan WhatsApp/harian (`syrt`, `wdhu`, `slt`, `batalin`, `olshop`), salah ketik (*Damerau-Levenshtein* terbatas kata domain `>= 7` huruf), pemulihan imbuhan, *Smart Cross-Filter Fallback*, serta *Clarification Router* untuk pertanyaan yang terlalu umum.
 2. **Hybrid Retrieval (`src/backend/retrieval/hybrid_retriever.py`):** Menggabungkan **BM25 (`rank_bm25.BM25Okapi`)** dan **Dense Vector (`HashingDenseEmbeddingFunction` 384 dimensi)** via *Reciprocal Rank Fusion (RRF)*, cache vektor precomputed `.npz` tervalidasi hash SHA-256 (`data/models/wafiq_dense_vectors.npz` + *auto-fallback*), penguncian subjek inti (*core-subject grounding*), dan pembobotan IDF. Mendukung ChromaDB untuk lingkungan lokal maupun fallback kosinus NumPy eksak untuk runtime serverless.
@@ -49,22 +79,22 @@ Dokumentasi teknis lengkap:
 
 ---
 
-## 4. Stack Teknologi & Hasil Verifikasi
+## 5. Stack Teknologi & Hasil Verifikasi
 
 * **Backend & AI/RAG:** Python, FastAPI, Pydantic, `rank-bm25`, `scikit-learn`, `numpy`, `httpx`, `psycopg[binary]` (`requirements.txt` ramping untuk Vercel serverless; `requirements-dev.txt` menambahkan `chromadb` dan `pytest` untuk pengembangan lokal).
-* **Frontend & PWA:** Next.js 15 (React 19), TypeScript, Tailwind CSS, Service Worker + Web App Manifest.
+* **Frontend & PWA:** Next.js 15 (React 19), TypeScript, Tailwind CSS, Font LPMQ Isep Misbah, Service Worker + Web App Manifest.
 * **Penyimpanan:** SQLite (pengembangan lokal atau fallback `/tmp/wasilah_hitl.db` pada serverless) dan PostgreSQL (Neon Postgres via `POSTGRES_URL` / `DATABASE_URL`).
 * **Deploy Produksi:** Satu proyek Vercel menggunakan **Vercel Services (Beta pada seluruh paket Vercel)** sesuai [vercel.json](vercel.json).
 
 **Hasil Evaluasi Reproducible (`experiments/run_eval.py`, `seed=42`, 396 dokumen, 210 pertanyaan [189 *in-domain*, 21 *out-of-domain / adversarial*], mode `hybrid`):**
-* `Recall@3`: `0.9665` | `Precision@3`: `0.7981` | `MRR`: `0.9938`
+* `Recall@3`: `0.9665` | `Recall@5`: `0.9700` | `Precision@3`: `0.7981` | `MRR`: `0.9938`
 * `In-Domain Answer Rate`: `1.0000` | `True Abstention Rate`: `1.0000` | `Abstention Accuracy`: `1.0000`
-* `Citation Faithfulness`: `1.0000` | `Mazhab Attribution`: `1.0000` | `Mean Latency`: `28.35 ms`
-* **Suite Pengujian Fungsional, RBAC & Etika (`pytest -v`):** `54/54` lulus; build produksi Next.js (`npm run build`) lulus bersih untuk seluruh 17 rute halaman.
+* `Citation Faithfulness`: `1.0000` | `Mazhab Attribution`: `1.0000` | `Mean Latency`: `28.74 ms`
+* **Suite Pengujian Fungsional, RBAC & Etika (`pytest -v`):** `54/54` lulus (`78.28 s`); `npx tsc --noEmit` (`0` galat); build produksi Next.js (`npm run build`) lulus bersih untuk seluruh 18 rute statis.
 
 ---
 
-## 5. Cara Menjalankan Secara Lokal
+## 6. Cara Menjalankan Secara Lokal
 
 ### A. Backend (FastAPI + RAG + HITL/Audit Store)
 ```bash
@@ -101,22 +131,24 @@ Ikuti panduan lengkap di [docs/DEPLOY_VERCEL.md](docs/DEPLOY_VERCEL.md).
 
 ---
 
-## 6. Struktur Repositori
+## 7. Struktur Repositori
 
 ```text
 wasilah-fiqh-ai/
-├── docs/                     # Arsitektur, spesifikasi API, panduan deploy, dalil, & AI transparency
+├── docs/                     # Arsitektur, API, deploy, dalil, AI transparency, & screenshots
 ├── data/
 │   ├── corpus/               # 396 dokumen fasal Syafi'i & fatwa MUI terkurasi (curated)
 │   ├── corpus_seed/          # Korpus seed awal (fallback pengembangan)
+│   ├── models/               # Artefak vektor dense 384-d (.npz) tervalidasi SHA-256
 │   └── eval_questions.json   # 210 pertanyaan benchmark reproducible (189 in-domain + 21 OOD)
 ├── experiments/              # Skrip benchmark (seed=42) & hasil metrik/grafik IEEE
+├── paper/                    # Laporan ilmiah IEEE/Teknofisika (.docx)
 ├── scripts/                  # Skrip ingesti kitab & fatwa MUI (di-exclude di .vercelignore)
 ├── src/
 │   ├── ethics_core/          # Guardrail syariah eksplisit (Wasilah, Abstention, Verifier, HITL Policy)
-│   ├── backend/              # FastAPI, query_normalizer, Hybrid RAG, LLM/Fallback, HITL & Audit Store
-│   └── frontend/             # Aplikasi web Next.js 15 + Tailwind CSS + PWA + Chat History lokal
-├── tests/                    # Uji fungsional, ketahanan kueri, cakupan korpus, audit loop, & etika
+│   ├── backend/              # FastAPI, query_normalizer, Hybrid RAG, LLM/Fallback, RBAC, HITL & Audit Store
+│   └── frontend/             # Aplikasi web Next.js 15 + 3 Portal RBAC + LPMQ + Tailwind CSS + PWA
+├── tests/                    # Uji fungsional, ketahanan kueri, cakupan korpus, audit loop, RBAC, & etika
 ├── requirements.txt          # Dependensi runtime ramping untuk Vercel Serverless
 ├── requirements-dev.txt      # Dependensi pengembangan lokal (ChromaDB & pytest)
 └── vercel.json               # Konfigurasi Vercel Services Beta (frontend + backend /api/*)
@@ -124,7 +156,7 @@ wasilah-fiqh-ai/
 
 ---
 
-## 7. Alur Kerja & Integritas Akademik
+## 8. Alur Kerja & Integritas Akademik
 
 * **Kanban Workflow:** Lihat [docs/KANBAN_WORKFLOW.md](docs/KANBAN_WORKFLOW.md) untuk aturan kolom, *WIP limit*, dan syarat label `sharia-verified`.
 * **Prinsip *Al-Shidq* & Transparansi AI:** Seluruh rujukan dalil tercatat di [docs/sharia_references.md](docs/sharia_references.md) dan setiap penggunaan AI generatif beserta hasil verifikasi manusia tercatat terbuka di [docs/TRANSPARENCY.md](docs/TRANSPARENCY.md).
