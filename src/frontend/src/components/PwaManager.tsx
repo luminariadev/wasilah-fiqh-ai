@@ -100,16 +100,23 @@ export default function PwaInstallControl({ compact = false }: { compact?: boole
         onClick={() => void handleInstallClick()}
         className={
           compact
-            ? "inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white text-ink-700 border border-slate-200 hover:bg-brand-50 hover:text-brand-700 hover:border-brand-200 transition text-xs font-medium shadow-sm"
+            ? "inline-flex items-center justify-center gap-1.5 h-8 px-2.5 sm:px-3.5 rounded-full bg-white text-ink-700 border border-slate-200 hover:bg-brand-50 hover:text-brand-700 hover:border-brand-200 transition text-xs font-semibold whitespace-nowrap shrink-0 shadow-sm"
             : "w-full inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl bg-brand-50 text-brand-700 border border-brand-200 hover:bg-brand-100 transition text-xs font-semibold"
         }
       >
-        <Download className="w-3.5 h-3.5" />
-        <span>Download aplikasi</span>
+        <Download className="w-3.5 h-3.5 shrink-0" />
+        {compact ? (
+          <>
+            <span className="sm:hidden">Download</span>
+            <span className="hidden sm:inline">Download aplikasi</span>
+          </>
+        ) : (
+          <span>Download aplikasi</span>
+        )}
       </button>
 
       {showGuide && (
-        <div className="absolute right-0 mt-2 w-72 rounded-2xl bg-white border border-slate-200 shadow-xl p-3.5 z-40 text-left view-enter">
+        <div className="absolute right-0 mt-2 w-72 max-w-[calc(100vw-2rem)] rounded-2xl bg-white border border-slate-200 shadow-xl p-3.5 z-40 text-left view-enter">
           <div className="flex items-start justify-between gap-2 mb-1.5">
             <p className="text-xs font-bold text-brand-900">Pasang Aplikasi WAFIQ</p>
             <button

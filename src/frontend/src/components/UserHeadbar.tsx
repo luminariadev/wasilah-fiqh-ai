@@ -14,8 +14,8 @@ export default function UserHeadbar() {
   } = useWasilah();
 
   return (
-    <header className="shrink-0 z-20 flex items-center justify-between gap-3 px-4 sm:px-6 h-14 bg-white/95 backdrop-blur-md border-b border-slate-100">
-      <div className="flex items-center gap-2">
+    <header className="shrink-0 z-20 flex items-center justify-between gap-2 px-3 sm:px-6 h-14 bg-white/95 backdrop-blur-md border-b border-slate-100">
+      <div className="flex items-center gap-1.5 sm:gap-2 min-w-0">
         <button
           type="button"
           onClick={() => setMobileSidebarOpen(true)}
@@ -47,7 +47,7 @@ export default function UserHeadbar() {
         </span>
       </div>
 
-      <div className="flex items-center gap-2">
+      <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
         <PwaInstallControl compact />
         {user ? (
           <div
@@ -60,9 +60,9 @@ export default function UserHeadbar() {
           <button
             type="button"
             onClick={() => setAuthModalMode("login")}
-            className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-brand-600 hover:bg-brand-700 text-white text-xs font-semibold shadow-sm transition"
+            className="inline-flex items-center justify-center gap-1.5 h-8 px-3 sm:px-3.5 rounded-full bg-brand-600 hover:bg-brand-700 text-white text-xs font-semibold whitespace-nowrap shrink-0 shadow-sm transition"
           >
-            <LogIn className="w-3.5 h-3.5" />
+            <LogIn className="w-3.5 h-3.5 shrink-0" />
             <span>Masuk</span>
           </button>
         )}
