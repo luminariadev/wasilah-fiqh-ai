@@ -1,0 +1,46 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "WasilahFiqh Curated Reference Document Schema",
+  "description": "Skema metadata standar korpus kitab mazhab Syafi'iyah, komparatif 4 mazhab, dan fatwa MUI/DSN-MUI dengan rantai sanad keilmuan eksplisit.",
+  "type": "object",
+  "required": [
+    "doc_id",
+    "source_type",
+    "mazhab",
+    "book_or_authority",
+    "section_or_clause",
+    "title",
+    "content_id",
+    "sanad_chain",
+    "primary_dalil",
+    "source_repository",
+    "verification_status"
+  ],
+  "properties": {
+    "doc_id": { "type": "string", "pattern": "^[A-Z0-9]+(-[A-Z0-9]+)+$" },
+    "source_type": {
+      "type": "string",
+      "enum": ["Kitab Fikih", "Kitab Komparatif Mazhab", "Fatwa MUI", "Fatwa DSN-MUI", "Ijtima Ulama MUI"]
+    },
+    "mazhab": {
+      "type": "string",
+      "enum": ["Syafi'i", "Hanafi", "Maliki", "Hanbali", "Lintas Mazhab / MUI"]
+    },
+    "book_or_authority": { "type": "string", "minLength": 5 },
+    "section_or_clause": { "type": "string", "minLength": 3 },
+    "title": { "type": "string", "minLength": 5 },
+    "content_id": { "type": "string", "minLength": 30 },
+    "arabic_keywords": {
+      "type": "array",
+      "items": { "type": "string" }
+    },
+    "primary_dalil": { "type": "string", "minLength": 5 },
+    "sanad_chain": { "type": "string", "minLength": 15 },
+    "source_repository": { "type": "string", "minLength": 5 },
+    "source_reference": { "type": "string", "minLength": 5 },
+    "verification_status": {
+      "type": "string",
+      "enum": ["curated-verified-pending-role1", "sharia-verified", "seed-verified-pending-role1"]
+    }
+  }
+}

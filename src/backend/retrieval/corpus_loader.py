@@ -32,6 +32,9 @@ def validate_document(doc: Dict) -> Dict:
 
     normalized = dict(doc)
     normalized.setdefault("arabic_keywords", [])
+    normalized.setdefault("primary_dalil", "")
+    normalized.setdefault("sanad_chain", "")
+    normalized.setdefault("source_repository", "")
     normalized.setdefault("source_reference", normalized["book_or_authority"])
     normalized.setdefault("verification_status", "unverified")
     return normalized

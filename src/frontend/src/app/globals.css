@@ -1,0 +1,134 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@font-face {
+  font-family: "LPMQ Isep Misbah";
+  src: url("/fonts/LPMQ-IsepMisbah.ttf") format("truetype");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+:root {
+  --bg-base: #ffffff;
+  --sidebar-bg: #f0f4f9;
+  --surface-subtle: #f8fafc;
+}
+
+* {
+  -webkit-tap-highlight-color: transparent;
+}
+
+html,
+body,
+button,
+input,
+select,
+textarea,
+code,
+pre {
+  font-family: var(--font-jakarta), "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, sans-serif;
+}
+
+body {
+  background-color: var(--bg-base);
+  color: #0f172a;
+  overflow-x: hidden;
+}
+
+.font-arabic,
+[lang="ar"] {
+  font-family: "LPMQ Isep Misbah", "Traditional Arabic", serif;
+  line-height: 2.2;
+}
+
+.wafiq-canvas {
+  background-color: #ffffff;
+  background-image:
+    radial-gradient(at 15% 5%, rgba(219, 234, 254, 0.55) 0px, transparent 42%),
+    radial-gradient(at 88% 8%, rgba(239, 246, 255, 0.7) 0px, transparent 45%);
+}
+
+.gemini-sidebar {
+  background-color: var(--sidebar-bg);
+  border-right: 1px solid #e2e8f0;
+}
+
+.glass-card {
+  background: rgba(255, 255, 255, 0.96);
+  border: 1px solid #e2e8f0;
+  box-shadow: 0 8px 24px -10px rgba(15, 23, 42, 0.07);
+}
+
+.glass-panel {
+  background: rgba(248, 250, 252, 0.9);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid #e2e8f0;
+}
+
+.glass-btn {
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.05);
+}
+
+.blue-grad {
+  background: linear-gradient(135deg, #2563eb 0%, #0b2c6f 100%);
+}
+
+.blue-grad-soft {
+  background: linear-gradient(135deg, #eff6ff 0%, #dbeafe 100%);
+}
+
+.typing-dot {
+  animation: typingBounce 1.2s infinite ease-in-out both;
+}
+.typing-dot:nth-child(1) {
+  animation-delay: -0.24s;
+}
+.typing-dot:nth-child(2) {
+  animation-delay: -0.12s;
+}
+@keyframes typingBounce {
+  0%,
+  80%,
+  100% {
+    transform: scale(0.6);
+    opacity: 0.4;
+  }
+  40% {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+
+.custom-scroll::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+.custom-scroll::-webkit-scrollbar-track {
+  background: transparent;
+}
+.custom-scroll::-webkit-scrollbar-thumb {
+  background: rgba(148, 163, 184, 0.35);
+  border-radius: 9999px;
+}
+.custom-scroll::-webkit-scrollbar-thumb:hover {
+  background: rgba(37, 99, 235, 0.45);
+}
+
+.view-enter {
+  animation: fadeSlideIn 0.18s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+@keyframes fadeSlideIn {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}

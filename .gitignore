@@ -16,12 +16,16 @@ src/frontend/.next/
 src/frontend/out/
 node_modules/
 .next/
+*.tsbuildinfo
 npm-debug.log*
 yarn-debug.log*
 pnpm-debug.log*
 
 # Environment & Secrets
 .env
+.env*
+!.env.example
+!src/frontend/.env.local.example
 .env.local
 .env.*.local
 *.key
@@ -33,6 +37,9 @@ pnpm-debug.log*
 *.sqlite3
 data/chroma_db/
 chroma_db/
+data/raw_pdfs/
+data/corpus_archive/
+*.zip
 *.bin
 *.index
 
@@ -43,3 +50,6 @@ Thumbs.db
 !.vscode/extensions.json
 .idea/
 *.log
+
+# Vercel
+.vercel
