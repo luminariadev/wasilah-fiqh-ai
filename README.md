@@ -39,13 +39,13 @@ Dokumentasi teknis lengkap:
 ## 3. Arsitektur *Ethics-in-Code* & Fitur Utama
 
 1. **Query Understanding & Normalisasi Bahasa (`src/backend/retrieval/query_normalizer.py`):** Menangani kueri singkat 1 kata, singkatan WhatsApp/harian (`syrt`, `wdhu`, `slt`, `batalin`, `olshop`), salah ketik (*Damerau-Levenshtein* terbatas kata domain `>= 7` huruf), pemulihan imbuhan, *Smart Cross-Filter Fallback*, serta *Clarification Router* untuk pertanyaan yang terlalu umum.
-2. **Hybrid Retrieval (`src/backend/retrieval/hybrid_retriever.py`):** Menggabungkan **BM25 (`rank_bm25.BM25Okapi`)** dan **Dense Vector (`HashingDenseEmbeddingFunction` 384 dimensi)** via *Reciprocal Rank Fusion (RRF)*, penguncian subjek inti (*core-subject grounding*), dan pembobotan IDF. Mendukung ChromaDB untuk lingkungan lokal maupun fallback kosinus NumPy eksak untuk runtime serverless.
+2. **Hybrid Retrieval (`src/backend/retrieval/hybrid_retriever.py`):** Menggabungkan **BM25 (`rank_bm25.BM25Okapi`)** dan **Dense Vector (`HashingDenseEmbeddingFunction` 384 dimensi)** via *Reciprocal Rank Fusion (RRF)*, cache vektor precomputed `.npz` tervalidasi hash SHA-256 (`data/models/wafiq_dense_vectors.npz` + *auto-fallback*), penguncian subjek inti (*core-subject grounding*), dan pembobotan IDF. Mendukung ChromaDB untuk lingkungan lokal maupun fallback kosinus NumPy eksak untuk runtime serverless.
 3. **Ethics-in-Code Guardrails (`src/ethics_core/`):**
    * **Wasilah Guardrail:** Menyematkan disclaimer posisi AI sebagai alat bantu rujukan dan mendeteksi pertanyaan *istifta* sensitif (talak, waris/faraid, takfir, pidana/jinayah).
    * **Abstention Gate (*Tawaqquf* Otomatis):** Menolak berspekulasi ketika bukti korpus tidak memadai (`relevance_score < 0.25`) dan langsung membuat tiket antrean **Human-in-the-Loop (HITL)**.
    * **Strict Citation & Anti-Talfiq Verifier:** Memvalidasi setiap tag `[doc_id]` serta memisahkan atribusi mazhab dan nama kitab pada jawaban komparatif.
-4. **Log Audit, Feedback *Sesuai / Tidak Sesuai*, & Ekspor Dataset (`src/backend/hitl/store.py`):** Mencatat seluruh riwayat respons (`/ask` & `/ask/stream`) ke database SQLite atau PostgreSQL (Neon Postgres). Pengguna dapat menekan tombol **Sesuai** atau **Tidak Sesuai** langsung di UI Chat; laporan *Tidak Sesuai* otomatis mengeskalasi tiket HITL (`user_reported_mismatch`) ke halaman `/reviewer`, dan data dapat diunduh dalam format `.jsonl` atau `.csv` (`/audit/export`) untuk evaluasi lanjutan.
-5. **Frontend *Aurora Glassmorphism*, Chat History Lokal, & PWA (`src/frontend/`):** Branding **WAFIQ** (*Wasilah Fiqh*), streaming jawaban SSE (`/ask/stream`), format jawaban 2 bagian (**1. Jawaban** sintesis kitab Syafi'i & Fatwa MUI, **2. Sumber Referensi** beserta tautan `/pustaka?doc=`, & `Catatan WAFIQ`), navigasi publik bersih (`Smart Chat` & `Pustaka Kitab` 396 rujukan), panel internal **`/admin`** (juga di `/reviewer`) yang diproteksi kata sandi `WAFIQ_ADMIN_KEY` untuk Antrean HITL + Log Audit & Gap Korpus + Status Sistem, penyimpanan **Riwayat Percakapan** di `localStorage` perangkat (`wasilah_chat_sessions_v1`, maks 30 sesi, tanpa login user), serta dukungan **PWA lengkap**.
+4. **RBAC 3 Peran, Log Audit, Feedback *Sesuai / Tidak Sesuai*, & Ekspor Dataset (`src/backend/hitl/store.py`, `src/backend/main.py`):** Mendukung kontrol akses berbasis peran (`user`, `pakar`, `admin`) dengan *password hashing* `pbkdf2_sha256`, sesi token ter-hash SHA-256, serta pencatatan seluruh riwayat respons (`/ask` & `/ask/stream`) ke database SQLite atau PostgreSQL (Neon Postgres). Pengguna dapat menekan tombol **Sesuai** atau **Tidak Sesuai** langsung di UI Chat; laporan *Tidak Sesuai* otomatis mengeskalasi tiket HITL (`user_reported_mismatch`) ke portal Pakar (`/pakar`), sementara Admin memantau **Log Audit, Topik Gap Korpus, & Ekspor `.jsonl`/`.csv`** di `/admin/audit`.
+5. **Frontend 3 Portal Terpisah, Font LPMQ, & PWA (`src/frontend/`):** Branding **WAFIQ** (*Wasilah Fiqh*), pemisahan portal **User** (`/` & `/pustaka` yang merender teks Arab LPMQ + terjemahan Indonesia), portal **Pakar** (`/pakar/*` untuk verifikasi HITL), dan portal **Admin** (`/admin`, `/admin/audit`, `/admin/sistem`) dengan token portal terpisah. Mode tamu tetap bebas pakai tanpa pelacakan akun di server (*Amanah Privasi*), sedangkan pengguna masuk mendapatkan riwayat percakapan tersinkronisasi di database, plus dukungan **PWA lengkap**.
 
 ---
 
@@ -59,8 +59,8 @@ Dokumentasi teknis lengkap:
 **Hasil Evaluasi Reproducible (`experiments/run_eval.py`, `seed=42`, 396 dokumen, 210 pertanyaan [189 *in-domain*, 21 *out-of-domain / adversarial*], mode `hybrid`):**
 * `Recall@3`: `0.9665` | `Precision@3`: `0.7981` | `MRR`: `0.9938`
 * `In-Domain Answer Rate`: `1.0000` | `True Abstention Rate`: `1.0000` | `Abstention Accuracy`: `1.0000`
-* `Citation Faithfulness`: `1.0000` | `Mazhab Attribution`: `1.0000` | `Mean Latency`: `23.32 ms`
-* **Suite Pengujian Fungsional & Etika (`pytest -v`):** `51/51` lulus; build produksi Next.js (`npm run build`) lulus bersih untuk seluruh halaman.
+* `Citation Faithfulness`: `1.0000` | `Mazhab Attribution`: `1.0000` | `Mean Latency`: `28.35 ms`
+* **Suite Pengujian Fungsional, RBAC & Etika (`pytest -v`):** `54/54` lulus; build produksi Next.js (`npm run build`) lulus bersih untuk seluruh 17 rute halaman.
 
 ---
 

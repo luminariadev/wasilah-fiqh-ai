@@ -1,16 +1,22 @@
-"""Persistent HITL & audit log storage supporting SQLite (local/tmp) and Neon Postgres."""
+"""Persistent HITL, RBAC user/auth session, audit log, & DB chat history store."""
 
 from __future__ import annotations
 
+import hashlib
+import hmac
 import json
+import logging
 import os
+import secrets
 import sqlite3
 import tempfile
 import uuid
 from contextlib import contextmanager
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from typing import Any, Dict, Iterator, List, Mapping, Optional
+
+logger = logging.getLogger(__name__)
 
 AUDIT_EXTRA_COLUMNS = (
     ("answer_text", "TEXT"),
@@ -19,11 +25,60 @@ AUDIT_EXTRA_COLUMNS = (
     ("user_feedback", "TEXT"),
     ("feedback_notes", "TEXT"),
     ("feedback_at", "TEXT"),
+    ("user_id", "TEXT"),
 )
+
+HITL_EXTRA_COLUMNS = (
+    ("reviewer_id", "TEXT"),
+)
+
+PBKDF2_ITERATIONS = 180_000
+SESSION_TTL_DAYS = 14
+_WEAK_DEV_PASSWORDS = {"admin123", "pakar123", "123456", "password"}
 
 
 def _utc_now_iso() -> str:
     return datetime.now(timezone.utc).isoformat()
+
+
+def _utc_expires_iso(days: int = SESSION_TTL_DAYS) -> str:
+    return (datetime.now(timezone.utc) + timedelta(days=days)).isoformat()
+
+
+def _hash_password(password: str) -> str:
+    salt = secrets.token_hex(16)
+    digest = hashlib.pbkdf2_hmac(
+        "sha256", password.encode("utf-8"), salt.encode("utf-8"), PBKDF2_ITERATIONS
+    ).hex()
+    return f"pbkdf2_sha256${PBKDF2_ITERATIONS}${salt}${digest}"
+
+
+def _verify_password(password: str, stored_hash: str) -> bool:
+    try:
+        scheme, iters_s, salt, expected = stored_hash.split("$", 3)
+        if scheme != "pbkdf2_sha256":
+            return False
+        digest = hashlib.pbkdf2_hmac(
+            "sha256", password.encode("utf-8"), salt.encode("utf-8"), int(iters_s)
+        ).hex()
+        return hmac.compare_digest(digest, expected)
+    except Exception:
+        return False
+
+
+def _hash_token(raw_token: str) -> str:
+    return hashlib.sha256(raw_token.encode("utf-8")).hexdigest()
+
+
+def _derive_chat_title(text: str) -> str:
+    cleaned = " ".join((text or "").split()).strip()
+    if not cleaned:
+        return "Percakapan Fikih"
+    if len(cleaned) <= 48:
+        return cleaned
+    sliced = cleaned[:48]
+    last_space = sliced.rfind(" ")
+    return (sliced[:last_space] if last_space > 24 else sliced) + "..."
 
 
 class HITLStore:
@@ -53,6 +108,7 @@ class HITLStore:
         if not self._use_postgres:
             self.db_path.parent.mkdir(parents=True, exist_ok=True)
         self._init_schema()
+        self.seed_default_accounts()
 
     def _q(self, sql: str) -> str:
         return sql.replace("?", "%s") if self._use_postgres else sql
@@ -122,6 +178,48 @@ class HITLStore:
                 feedback_at TEXT
             )
             """,
+            """
+            CREATE TABLE IF NOT EXISTS users (
+                user_id TEXT PRIMARY KEY,
+                name TEXT NOT NULL,
+                email TEXT NOT NULL UNIQUE,
+                password_hash TEXT NOT NULL,
+                role TEXT NOT NULL DEFAULT 'user',
+                is_active INTEGER NOT NULL DEFAULT 1,
+                created_at TEXT NOT NULL
+            )
+            """,
+            """
+            CREATE TABLE IF NOT EXISTS auth_sessions (
+                token_hash TEXT PRIMARY KEY,
+                user_id TEXT NOT NULL,
+                created_at TEXT NOT NULL,
+                expires_at TEXT NOT NULL
+            )
+            """,
+            """
+            CREATE TABLE IF NOT EXISTS chat_sessions (
+                session_id TEXT PRIMARY KEY,
+                user_id TEXT NOT NULL,
+                title TEXT NOT NULL,
+                mazhab_filter TEXT NOT NULL DEFAULT 'Semua',
+                is_pinned INTEGER NOT NULL DEFAULT 0,
+                created_at TEXT NOT NULL,
+                updated_at TEXT NOT NULL
+            )
+            """,
+            """
+            CREATE TABLE IF NOT EXISTS chat_messages (
+                message_id TEXT PRIMARY KEY,
+                session_id TEXT NOT NULL,
+                role TEXT NOT NULL,
+                content TEXT NOT NULL,
+                request_id TEXT,
+                response_json TEXT,
+                feedback TEXT,
+                created_at TEXT NOT NULL
+            )
+            """,
         )
         with self._connect() as conn:
             for stmt in ddl_statements:
@@ -132,6 +230,10 @@ class HITLStore:
                     conn.execute(
                         f"ALTER TABLE audit_logs ADD COLUMN IF NOT EXISTS {col_name} {col_ddl}"
                     )
+                for col_name, col_ddl in HITL_EXTRA_COLUMNS:
+                    conn.execute(
+                        f"ALTER TABLE hitl_tickets ADD COLUMN IF NOT EXISTS {col_name} {col_ddl}"
+                    )
             else:
                 existing_cols = {
                     row["name"]
@@ -140,6 +242,13 @@ class HITLStore:
                 for col_name, col_ddl in AUDIT_EXTRA_COLUMNS:
                     if col_name not in existing_cols:
                         conn.execute(f"ALTER TABLE audit_logs ADD COLUMN {col_name} {col_ddl}")
+                existing_hitl = {
+                    row["name"]
+                    for row in conn.execute("PRAGMA table_info(hitl_tickets)").fetchall()
+                }
+                for col_name, col_ddl in HITL_EXTRA_COLUMNS:
+                    if col_name not in existing_hitl:
+                        conn.execute(f"ALTER TABLE hitl_tickets ADD COLUMN {col_name} {col_ddl}")
 
     @staticmethod
     def _row_to_ticket(row: Mapping[str, Any]) -> Dict[str, Any]:
@@ -283,6 +392,7 @@ class HITLStore:
         reviewer_notes: str,
         approved_mazhab: Optional[str] = None,
         approved_reference: Optional[str] = None,
+        reviewer_id: Optional[str] = None,
     ) -> Optional[Dict[str, Any]]:
         reviewed_at = _utc_now_iso()
         with self._connect() as conn:
@@ -292,6 +402,7 @@ class HITLStore:
                     UPDATE hitl_tickets
                     SET status = ?,
                         reviewer_name = ?,
+                        reviewer_id = COALESCE(?, reviewer_id),
                         reviewer_notes = ?,
                         approved_mazhab = ?,
                         approved_reference = ?,
@@ -302,6 +413,7 @@ class HITLStore:
                 (
                     decision,
                     reviewer_name,
+                    reviewer_id,
                     reviewer_notes,
                     approved_mazhab,
                     approved_reference,
@@ -332,6 +444,7 @@ class HITLStore:
         answer_text: Optional[str] = None,
         normalized_tokens: Optional[List[str]] = None,
         effective_mazhab_filter: Optional[str] = None,
+        user_id: Optional[str] = None,
     ) -> str:
         log_id = f"log-{uuid.uuid4().hex[:10]}"
         with self._connect() as conn:
@@ -342,8 +455,8 @@ class HITLStore:
                         log_id, request_id, query, status, retrieval_mode, generation_mode,
                         mazhab_filter, effective_mazhab_filter, confidence_score,
                         cited_doc_ids_json, normalized_tokens_json, answer_text,
-                        hitl_escalated, hitl_ticket_id, created_at
-                    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                        hitl_escalated, hitl_ticket_id, user_id, created_at
+                    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
                     """
                 ),
                 (
@@ -361,6 +474,7 @@ class HITLStore:
                     answer_text,
                     1 if hitl_escalated else 0,
                     hitl_ticket_id,
+                    user_id,
                     _utc_now_iso(),
                 ),
             )
@@ -558,3 +672,480 @@ class HITLStore:
             }
             for item in ranked
         ]
+
+    # Users, RBAC, & Auth Sessions
+
+    @staticmethod
+    def _row_to_user(row: Mapping[str, Any]) -> Dict[str, Any]:
+        return {
+            "user_id": row["user_id"],
+            "name": row["name"],
+            "email": row["email"],
+            "role": row["role"],
+            "is_active": bool(row["is_active"]),
+            "created_at": row["created_at"],
+        }
+
+    def seed_default_accounts(self) -> None:
+        is_vercel = os.getenv("VERCEL") == "1"
+        admin_pw = os.getenv("DEFAULT_ADMIN_PASSWORD", "" if is_vercel else "admin123")
+        pakar_pw = os.getenv("DEFAULT_PAKAR_PASSWORD", "" if is_vercel else "pakar123")
+        defaults = [
+            (
+                os.getenv("DEFAULT_ADMIN_NAME", "Admin WAFIQ").strip() or "Admin WAFIQ",
+                os.getenv("DEFAULT_ADMIN_EMAIL", "admin@wafiq.ai").strip().lower(),
+                admin_pw,
+                "admin",
+            ),
+            (
+                os.getenv("DEFAULT_PAKAR_NAME", "Pakar Fikih WAFIQ").strip() or "Pakar Fikih WAFIQ",
+                os.getenv("DEFAULT_PAKAR_EMAIL", "pakar@wafiq.ai").strip().lower(),
+                pakar_pw,
+                "pakar",
+            ),
+        ]
+        with self._connect() as conn:
+            for name, email, password, role in defaults:
+                if not email or not password:
+                    continue
+                if is_vercel and password in _WEAK_DEV_PASSWORDS:
+                    logger.warning(
+                        "Skipping auto-seed for %s on Vercel because weak default password is set.",
+                        role,
+                    )
+                    continue
+                exists = conn.execute(
+                    self._q("SELECT user_id FROM users WHERE email = ?"),
+                    (email,),
+                ).fetchone()
+                if not exists:
+                    conn.execute(
+                        self._q(
+                            """
+                            INSERT INTO users (user_id, name, email, password_hash, role, is_active, created_at)
+                            VALUES (?, ?, ?, ?, ?, 1, ?)
+                            """
+                        ),
+                        (
+                            f"usr-{uuid.uuid4().hex[:8]}",
+                            name,
+                            email,
+                            _hash_password(password),
+                            role,
+                            _utc_now_iso(),
+                        ),
+                    )
+
+    def create_user(
+        self, name: str, email: str, password: str, role: str = "user"
+    ) -> Dict[str, Any]:
+        norm_email = email.strip().lower()
+        clean_name = name.strip()
+        if role not in ("user", "pakar", "admin"):
+            raise ValueError("Role tidak valid.")
+        user_id = f"usr-{uuid.uuid4().hex[:8]}"
+        created_at = _utc_now_iso()
+        with self._connect() as conn:
+            existing = conn.execute(
+                self._q("SELECT user_id FROM users WHERE email = ?"),
+                (norm_email,),
+            ).fetchone()
+            if existing:
+                raise ValueError("Email sudah terdaftar.")
+            conn.execute(
+                self._q(
+                    """
+                    INSERT INTO users (user_id, name, email, password_hash, role, is_active, created_at)
+                    VALUES (?, ?, ?, ?, ?, 1, ?)
+                    """
+                ),
+                (user_id, clean_name, norm_email, _hash_password(password), role, created_at),
+            )
+            row = conn.execute(
+                self._q("SELECT * FROM users WHERE user_id = ?"),
+                (user_id,),
+            ).fetchone()
+        return self._row_to_user(row)
+
+    def authenticate_user(self, email: str, password: str) -> Optional[Dict[str, Any]]:
+        norm_email = email.strip().lower()
+        with self._connect() as conn:
+            row = conn.execute(
+                self._q("SELECT * FROM users WHERE email = ?"),
+                (norm_email,),
+            ).fetchone()
+        if not row or not bool(row["is_active"]):
+            return None
+        if not _verify_password(password, row["password_hash"]):
+            return None
+        return self._row_to_user(row)
+
+    def create_auth_session(self, user_id: str) -> str:
+        raw_token = secrets.token_urlsafe(32)
+        token_hash = _hash_token(raw_token)
+        with self._connect() as conn:
+            conn.execute(
+                self._q(
+                    """
+                    INSERT INTO auth_sessions (token_hash, user_id, created_at, expires_at)
+                    VALUES (?, ?, ?, ?)
+                    """
+                ),
+                (token_hash, user_id, _utc_now_iso(), _utc_expires_iso()),
+            )
+        return raw_token
+
+    def get_user_by_token(self, raw_token: str) -> Optional[Dict[str, Any]]:
+        if not raw_token:
+            return None
+        token_hash = _hash_token(raw_token)
+        now_iso = _utc_now_iso()
+        with self._connect() as conn:
+            row = conn.execute(
+                self._q(
+                    """
+                    SELECT u.*
+                    FROM auth_sessions s
+                    JOIN users u ON u.user_id = s.user_id
+                    WHERE s.token_hash = ? AND s.expires_at > ? AND u.is_active = 1
+                    """
+                ),
+                (token_hash, now_iso),
+            ).fetchone()
+        return self._row_to_user(row) if row else None
+
+    def revoke_auth_session(self, raw_token: str) -> None:
+        if not raw_token:
+            return
+        token_hash = _hash_token(raw_token)
+        with self._connect() as conn:
+            conn.execute(
+                self._q("DELETE FROM auth_sessions WHERE token_hash = ?"),
+                (token_hash,),
+            )
+
+    def list_users(self, role: Optional[str] = None) -> List[Dict[str, Any]]:
+        with self._connect() as conn:
+            if role:
+                rows = conn.execute(
+                    self._q("SELECT * FROM users WHERE role = ? ORDER BY created_at DESC"),
+                    (role,),
+                ).fetchall()
+            else:
+                rows = conn.execute("SELECT * FROM users ORDER BY created_at DESC").fetchall()
+        return [self._row_to_user(r) for r in rows]
+
+    def update_user(
+        self,
+        user_id: str,
+        name: Optional[str] = None,
+        email: Optional[str] = None,
+        role: Optional[str] = None,
+        is_active: Optional[bool] = None,
+        password: Optional[str] = None,
+    ) -> Optional[Dict[str, Any]]:
+        updates: List[str] = []
+        params: List[Any] = []
+        norm_email: Optional[str] = None
+        if name is not None:
+            updates.append("name = ?")
+            params.append(name.strip())
+        if email is not None:
+            norm_email = email.strip().lower()
+            updates.append("email = ?")
+            params.append(norm_email)
+        if role is not None:
+            if role not in ("user", "pakar", "admin"):
+                raise ValueError("Role tidak valid.")
+            updates.append("role = ?")
+            params.append(role)
+        if is_active is not None:
+            updates.append("is_active = ?")
+            params.append(1 if is_active else 0)
+        if password is not None:
+            updates.append("password_hash = ?")
+            params.append(_hash_password(password))
+
+        if not updates:
+            with self._connect() as conn:
+                row = conn.execute(
+                    self._q("SELECT * FROM users WHERE user_id = ?"), (user_id,)
+                ).fetchone()
+            return self._row_to_user(row) if row else None
+
+        params.append(user_id)
+        with self._connect() as conn:
+            if norm_email is not None:
+                dup = conn.execute(
+                    self._q("SELECT user_id FROM users WHERE email = ? AND user_id != ?"),
+                    (norm_email, user_id),
+                ).fetchone()
+                if dup:
+                    raise ValueError("Email sudah digunakan akun lain.")
+            cur = conn.execute(
+                self._q(f"UPDATE users SET {', '.join(updates)} WHERE user_id = ?"),
+                tuple(params),
+            )
+            if cur.rowcount == 0:
+                return None
+            if is_active is False or role is not None or password is not None:
+                conn.execute(
+                    self._q("DELETE FROM auth_sessions WHERE user_id = ?"),
+                    (user_id,),
+                )
+            row = conn.execute(
+                self._q("SELECT * FROM users WHERE user_id = ?"), (user_id,)
+            ).fetchone()
+        return self._row_to_user(row) if row else None
+
+    def delete_user(self, user_id: str) -> bool:
+        with self._connect() as conn:
+            conn.execute(self._q("DELETE FROM auth_sessions WHERE user_id = ?"), (user_id,))
+            sessions = conn.execute(
+                self._q("SELECT session_id FROM chat_sessions WHERE user_id = ?"),
+                (user_id,),
+            ).fetchall()
+            for s in sessions:
+                conn.execute(
+                    self._q("DELETE FROM chat_messages WHERE session_id = ?"),
+                    (s["session_id"],),
+                )
+            conn.execute(self._q("DELETE FROM chat_sessions WHERE user_id = ?"), (user_id,))
+            cur = conn.execute(self._q("DELETE FROM users WHERE user_id = ?"), (user_id,))
+        return cur.rowcount > 0
+
+    def user_counts_by_role(self) -> Dict[str, int]:
+        counts = {"user": 0, "pakar": 0, "admin": 0}
+        with self._connect() as conn:
+            rows = conn.execute(
+                "SELECT role, COUNT(*) AS cnt FROM users GROUP BY role"
+            ).fetchall()
+        for r in rows:
+            counts[str(r["role"])] = int(r["cnt"])
+        return counts
+
+    # Persistent Chat History (Logged-in Users Only; Guests stay zero-profiling)
+
+    @staticmethod
+    def _row_to_chat_session(row: Mapping[str, Any]) -> Dict[str, Any]:
+        return {
+            "session_id": row["session_id"],
+            "title": row["title"],
+            "mazhab_filter": row["mazhab_filter"],
+            "is_pinned": bool(row["is_pinned"]),
+            "created_at": row["created_at"],
+            "updated_at": row["updated_at"],
+        }
+
+    @staticmethod
+    def _row_to_chat_message(row: Mapping[str, Any]) -> Dict[str, Any]:
+        return {
+            "message_id": row["message_id"],
+            "session_id": row["session_id"],
+            "role": row["role"],
+            "content": row["content"],
+            "request_id": row["request_id"],
+            "response": json.loads(row["response_json"]) if row["response_json"] else None,
+            "feedback": row["feedback"],
+            "created_at": row["created_at"],
+        }
+
+    def list_chat_sessions(self, user_id: str, limit: int = 50) -> List[Dict[str, Any]]:
+        with self._connect() as conn:
+            rows = conn.execute(
+                self._q(
+                    """
+                    SELECT * FROM chat_sessions
+                    WHERE user_id = ?
+                    ORDER BY is_pinned DESC, updated_at DESC
+                    LIMIT ?
+                    """
+                ),
+                (user_id, int(limit)),
+            ).fetchall()
+        return [self._row_to_chat_session(r) for r in rows]
+
+    def get_chat_session_detail(
+        self, user_id: str, session_id: str
+    ) -> Optional[Dict[str, Any]]:
+        with self._connect() as conn:
+            sess = conn.execute(
+                self._q(
+                    "SELECT * FROM chat_sessions WHERE session_id = ? AND user_id = ?"
+                ),
+                (session_id, user_id),
+            ).fetchone()
+            if not sess:
+                return None
+            msgs = conn.execute(
+                self._q(
+                    "SELECT * FROM chat_messages WHERE session_id = ? ORDER BY created_at ASC"
+                ),
+                (session_id,),
+            ).fetchall()
+        out = self._row_to_chat_session(sess)
+        out["messages"] = [self._row_to_chat_message(m) for m in msgs]
+        return out
+
+    def append_chat_exchange(
+        self,
+        user_id: str,
+        user_query: str,
+        assistant_answer: str,
+        mazhab_filter: str,
+        request_id: str,
+        response_payload: Dict[str, Any],
+        session_id: Optional[str] = None,
+    ) -> str:
+        now_iso = _utc_now_iso()
+        target_sid = (session_id or "").strip() or f"chat-{uuid.uuid4().hex[:10]}"
+        with self._connect() as conn:
+            existing = conn.execute(
+                self._q(
+                    "SELECT session_id FROM chat_sessions WHERE session_id = ? AND user_id = ?"
+                ),
+                (target_sid, user_id),
+            ).fetchone()
+            if existing:
+                conn.execute(
+                    self._q(
+                        "UPDATE chat_sessions SET mazhab_filter = ?, updated_at = ? WHERE session_id = ?"
+                    ),
+                    (mazhab_filter, now_iso, target_sid),
+                )
+            else:
+                if session_id:
+                    target_sid = f"chat-{uuid.uuid4().hex[:10]}"
+                conn.execute(
+                    self._q(
+                        """
+                        INSERT INTO chat_sessions (
+                            session_id, user_id, title, mazhab_filter, is_pinned, created_at, updated_at
+                        ) VALUES (?, ?, ?, ?, 0, ?, ?)
+                        """
+                    ),
+                    (
+                        target_sid,
+                        user_id,
+                        _derive_chat_title(user_query),
+                        mazhab_filter,
+                        now_iso,
+                        now_iso,
+                    ),
+                )
+
+            t_user = _utc_now_iso()
+            conn.execute(
+                self._q(
+                    """
+                    INSERT INTO chat_messages (
+                        message_id, session_id, role, content, request_id, response_json, created_at
+                    ) VALUES (?, ?, 'user', ?, ?, NULL, ?)
+                    """
+                ),
+                (f"msg-{uuid.uuid4().hex[:10]}", target_sid, user_query, request_id, t_user),
+            )
+            t_bot = (datetime.now(timezone.utc) + timedelta(milliseconds=1)).isoformat()
+            stored_payload = dict(response_payload)
+            stored_payload["session_id"] = target_sid
+            conn.execute(
+                self._q(
+                    """
+                    INSERT INTO chat_messages (
+                        message_id, session_id, role, content, request_id, response_json, created_at
+                    ) VALUES (?, ?, 'assistant', ?, ?, ?, ?)
+                    """
+                ),
+                (
+                    f"msg-{uuid.uuid4().hex[:10]}",
+                    target_sid,
+                    assistant_answer,
+                    request_id,
+                    json.dumps(stored_payload, ensure_ascii=False),
+                    t_bot,
+                ),
+            )
+        return target_sid
+
+    def update_chat_session(
+        self,
+        user_id: str,
+        session_id: str,
+        title: Optional[str] = None,
+        is_pinned: Optional[bool] = None,
+    ) -> Optional[Dict[str, Any]]:
+        updates: List[str] = []
+        params: List[Any] = []
+        if title is not None:
+            updates.append("title = ?")
+            params.append(title.strip())
+        if is_pinned is not None:
+            updates.append("is_pinned = ?")
+            params.append(1 if is_pinned else 0)
+        if not updates:
+            with self._connect() as conn:
+                row = conn.execute(
+                    self._q("SELECT * FROM chat_sessions WHERE session_id = ? AND user_id = ?"),
+                    (session_id, user_id),
+                ).fetchone()
+            return self._row_to_chat_session(row) if row else None
+
+        params.extend([session_id, user_id])
+        with self._connect() as conn:
+            cur = conn.execute(
+                self._q(
+                    f"UPDATE chat_sessions SET {', '.join(updates)} WHERE session_id = ? AND user_id = ?"
+                ),
+                tuple(params),
+            )
+            if cur.rowcount == 0:
+                return None
+            row = conn.execute(
+                self._q("SELECT * FROM chat_sessions WHERE session_id = ? AND user_id = ?"),
+                (session_id, user_id),
+            ).fetchone()
+        return self._row_to_chat_session(row) if row else None
+
+    def delete_chat_session(self, user_id: str, session_id: str) -> bool:
+        with self._connect() as conn:
+            existing = conn.execute(
+                self._q("SELECT session_id FROM chat_sessions WHERE session_id = ? AND user_id = ?"),
+                (session_id, user_id),
+            ).fetchone()
+            if not existing:
+                return False
+            conn.execute(
+                self._q("DELETE FROM chat_messages WHERE session_id = ?"),
+                (session_id,),
+            )
+            conn.execute(
+                self._q("DELETE FROM chat_sessions WHERE session_id = ? AND user_id = ?"),
+                (session_id, user_id),
+            )
+        return True
+
+    def clear_user_chat_sessions(self, user_id: str) -> int:
+        with self._connect() as conn:
+            rows = conn.execute(
+                self._q("SELECT session_id FROM chat_sessions WHERE user_id = ?"),
+                (user_id,),
+            ).fetchall()
+            for r in rows:
+                conn.execute(
+                    self._q("DELETE FROM chat_messages WHERE session_id = ?"),
+                    (r["session_id"],),
+                )
+            conn.execute(
+                self._q("DELETE FROM chat_sessions WHERE user_id = ?"),
+                (user_id,),
+            )
+        return len(rows)
+
+    def update_message_feedback_by_request(self, request_id: str, verdict: str) -> None:
+        with self._connect() as conn:
+            conn.execute(
+                self._q(
+                    "UPDATE chat_messages SET feedback = ? WHERE request_id = ? AND role = 'assistant'"
+                ),
+                (verdict, request_id),
+            )

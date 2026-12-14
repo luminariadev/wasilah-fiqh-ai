@@ -95,6 +95,13 @@ def test_sensitive_istifta_always_escalates_high_priority_hitl(tmp_path: Path) -
     assert body["ethics_audit"]["hitl_escalated"] is True
     assert "sensitive_istifta" in body["ethics_audit"]["hitl_reasons"]
 
-    queue = client.get("/hitl/queue").json()
+    pakar_tok = client.post(
+        "/auth/login",
+        json={"email": "pakar@wafiq.ai", "password": "pakar123"},
+    ).json()["token"]
+    queue = client.get(
+        "/hitl/queue",
+        headers={"Authorization": f"Bearer {pakar_tok}"},
+    ).json()
     assert len(queue) == 1
     assert queue[0]["priority"] == "high"

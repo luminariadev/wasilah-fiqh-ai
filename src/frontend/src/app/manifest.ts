@@ -2,16 +2,16 @@ import type { MetadataRoute } from "next";
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: "WAFIQ | Wasilah Fiqh Bersanad",
+    name: "WAFIQ",
     short_name: "WAFIQ",
     description:
-      "Asisten pencarian rujukan fikih bersanad berbasis kitab Mazhab Syafi'i (Safinatun Najah, Kasyifatus Saja, Fathul Qorib) dan Fatwa MUI / DSN-MUI.",
+      "WAFIQ (Wasilah Fiqih AI): Asisten pencarian rujukan fikih bersanad berbasis kitab Mazhab Syafi'i dan Fatwa MUI.",
     start_url: "/",
     scope: "/",
     display: "standalone",
     orientation: "portrait-primary",
-    background_color: "#F5F3FF",
-    theme_color: "#7C3AED",
+    background_color: "#FFFFFF",
+    theme_color: "#1D4ED8",
     lang: "id",
     categories: ["education", "books", "reference"],
     icons: [
@@ -30,11 +30,6 @@ export default function manifest(): MetadataRoute.Manifest {
         sizes: "512x512",
         type: "image/png",
         purpose: "maskable",
-      },
-      {
-        src: "/icons/icon.svg",
-        sizes: "any",
-        type: "image/svg+xml",
       },
     ],
   };

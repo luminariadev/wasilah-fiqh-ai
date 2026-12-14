@@ -28,17 +28,26 @@ from src.backend.retrieval.query_normalizer import (
 
 FIQH_TOPIC_CUES = FIQH_DOMAIN_HINTS_RE
 from src.backend.schemas import (
+    AdminCreateUserRequest,
+    AdminUpdateUserRequest,
     AskRequest,
     AskResponse,
     AuditFeedbackRequest,
     AuditLogResponse,
     AuditSummaryResponse,
+    AuthResponse,
+    ChatSessionDetail,
+    ChatSessionSummary,
+    ChatSessionUpdateRequest,
     CitationItem,
     CorpusStatsResponse,
     EthicsAuditSummary,
     HealthResponse,
     HITLReviewRequest,
     HITLTicketResponse,
+    LoginRequest,
+    RegisterRequest,
+    UserResponse,
 )
 from src.ethics_core import (
     AbstentionGate,
@@ -184,20 +193,6 @@ def create_app(
         os.getenv("WAFIQ_ADMIN_KEY", "") if admin_key is None else admin_key
     ).strip()
 
-    def require_admin(
-        x_admin_key: Optional[str] = Header(default=None),
-        admin_key_q: Optional[str] = Query(default=None, alias="admin_key"),
-    ) -> bool:
-        if not resolved_admin_key:
-            return True
-        candidate = (x_admin_key or admin_key_q or "").strip()
-        if not candidate or not hmac.compare_digest(candidate, resolved_admin_key):
-            raise HTTPException(
-                status_code=401,
-                detail="Akses Admin WAFIQ memerlukan kata sandi yang valid.",
-            )
-        return True
-
     extra_origins = [
         o.strip() for o in os.getenv("CORS_ORIGINS", "").split(",") if o.strip()
     ]
@@ -210,7 +205,7 @@ def create_app(
             "http://127.0.0.1:3001",
             *extra_origins,
         ],
-        allow_origin_regex=r"https://.*\.vercel\.app",
+        allow_origin_regex=r"https://wasilah-fiqh-ai(?:-[a-z0-9-]+)?\.vercel\.app",
         allow_credentials=True,
         allow_methods=["*"],
         allow_headers=["*"],
@@ -227,6 +222,89 @@ def create_app(
         resolved_db = Path(os.getenv("HITL_DB_PATH", str(root / "data" / "wasilah_hitl.db")))
         hitl_store = HITLStore(db_path=resolved_db)
 
+    def _extract_bearer(authorization: Optional[str]) -> Optional[str]:
+        if not authorization:
+            return None
+        parts = authorization.strip().split(" ", 1)
+        if len(parts) == 2 and parts[0].lower() == "bearer" and parts[1].strip():
+            return parts[1].strip()
+        return None
+
+    def get_optional_user(
+        authorization: Optional[str] = Header(default=None),
+    ) -> Optional[Dict[str, Any]]:
+        token = _extract_bearer(authorization)
+        if not token:
+            return None
+        return hitl_store.get_user_by_token(token)
+
+    def require_auth_user(
+        authorization: Optional[str] = Header(default=None),
+    ) -> Dict[str, Any]:
+        token = _extract_bearer(authorization)
+        if not token:
+            raise HTTPException(status_code=401, detail="Silakan login terlebih dahulu.")
+        user = hitl_store.get_user_by_token(token)
+        if not user:
+            raise HTTPException(status_code=401, detail="Sesi login tidak valid atau telah berakhir.")
+        return user
+
+    def _verify_legacy_admin_key(
+        x_admin_key: Optional[str], admin_key_q: Optional[str]
+    ) -> bool:
+        if not resolved_admin_key:
+            return False
+        candidate = (x_admin_key or admin_key_q or "").strip()
+        return bool(candidate and hmac.compare_digest(candidate, resolved_admin_key))
+
+    def require_pakar_or_admin(
+        authorization: Optional[str] = Header(default=None),
+        x_admin_key: Optional[str] = Header(default=None),
+        admin_key_q: Optional[str] = Query(default=None, alias="admin_key"),
+    ) -> Optional[Dict[str, Any]]:
+        token = _extract_bearer(authorization)
+        if token:
+            user = hitl_store.get_user_by_token(token)
+            if not user:
+                raise HTTPException(status_code=401, detail="Sesi login tidak valid atau telah berakhir.")
+            if user["role"] not in ("pakar", "admin"):
+                raise HTTPException(status_code=403, detail="Akses khusus Pakar atau Admin.")
+            return user
+        if _verify_legacy_admin_key(x_admin_key, admin_key_q):
+            return None
+        raise HTTPException(
+            status_code=401,
+            detail="Akses Pakar/Admin WAFIQ memerlukan login atau kata sandi yang valid.",
+        )
+
+    def require_admin(
+        authorization: Optional[str] = Header(default=None),
+        x_admin_key: Optional[str] = Header(default=None),
+        admin_key_q: Optional[str] = Query(default=None, alias="admin_key"),
+    ) -> Optional[Dict[str, Any]]:
+        token = _extract_bearer(authorization)
+        if token:
+            user = hitl_store.get_user_by_token(token)
+            if not user:
+                raise HTTPException(status_code=401, detail="Sesi login tidak valid atau telah berakhir.")
+            if user["role"] != "admin":
+                raise HTTPException(status_code=403, detail="Akses khusus Admin.")
+            return user
+        if _verify_legacy_admin_key(x_admin_key, admin_key_q):
+            return None
+        raise HTTPException(
+            status_code=401,
+            detail="Akses Admin WAFIQ memerlukan login Admin atau kata sandi yang valid.",
+        )
+
+    def require_strict_admin(
+        authorization: Optional[str] = Header(default=None),
+    ) -> Dict[str, Any]:
+        user = require_auth_user(authorization)
+        if user["role"] != "admin":
+            raise HTTPException(status_code=403, detail="Akses khusus Admin.")
+        return user
+
     retriever = HybridRetriever(corpus_dir=corpus_dir, persist_directory=persist_directory)
     llm_service = GroundedLLMService()
 
@@ -238,7 +316,7 @@ def create_app(
     app.state.retriever = retriever
     app.state.hitl_store = hitl_store
 
-    def _process_ask(payload: AskRequest) -> AskResponse:
+    def _process_ask(payload: AskRequest, user_id: Optional[str] = None) -> AskResponse:
         request_id = f"req-{uuid.uuid4().hex[:10]}"
         wasilah_check = wasilah_guardrail.inspect_query(payload.query)
 
@@ -258,6 +336,7 @@ def create_app(
                 answer_text=conversational_reply,
                 normalized_tokens=[],
                 effective_mazhab_filter=payload.mazhab_filter,
+                user_id=user_id,
             )
             return AskResponse(
                 request_id=request_id,
@@ -302,6 +381,7 @@ def create_app(
                 answer_text=clarification_reply,
                 normalized_tokens=analyzed_tokens,
                 effective_mazhab_filter=payload.mazhab_filter,
+                user_id=user_id,
             )
             return AskResponse(
                 request_id=request_id,
@@ -361,6 +441,7 @@ def create_app(
                 answer_text=msg,
                 normalized_tokens=analyzed_tokens,
                 effective_mazhab_filter=payload.mazhab_filter,
+                user_id=user_id,
             )
             return AskResponse(
                 request_id=request_id,
@@ -482,6 +563,7 @@ def create_app(
                 answer_text=friendly_msg,
                 normalized_tokens=analyzed_tokens,
                 effective_mazhab_filter=effective_filter,
+                user_id=user_id,
             )
             return AskResponse(
                 request_id=request_id,
@@ -540,6 +622,7 @@ def create_app(
                 answer_text=blocked_msg,
                 normalized_tokens=analyzed_tokens,
                 effective_mazhab_filter=effective_filter,
+                user_id=user_id,
             )
             return AskResponse(
                 request_id=request_id,
@@ -623,6 +706,7 @@ def create_app(
             answer_text=final_answer,
             normalized_tokens=analyzed_tokens,
             effective_mazhab_filter=effective_filter,
+            user_id=user_id,
         )
 
         return AskResponse(
@@ -672,6 +756,7 @@ def create_app(
                 "book_or_authority": doc["book_or_authority"],
                 "section_or_clause": doc["section_or_clause"],
                 "title": doc["title"],
+                "content_id": doc["content_id"],
                 "matan_ar": doc.get("matan_ar", ""),
                 "primary_dalil": doc.get("primary_dalil", ""),
                 "sanad_chain": doc.get("sanad_chain", ""),
@@ -681,19 +766,48 @@ def create_app(
             for doc in retriever.documents
         ]
 
+    def _persist_if_logged_in(
+        resp: AskResponse,
+        payload: AskRequest,
+        current_user: Optional[Dict[str, Any]],
+    ) -> AskResponse:
+        if current_user is None:
+            return resp
+        saved_sid = hitl_store.append_chat_exchange(
+            user_id=current_user["user_id"],
+            user_query=payload.query,
+            assistant_answer=resp.answer,
+            mazhab_filter=payload.mazhab_filter,
+            request_id=resp.request_id,
+            response_payload=resp.model_dump(),
+            session_id=payload.session_id,
+        )
+        resp.session_id = saved_sid
+        return resp
+
     @app.post("/ask", response_model=AskResponse)
-    def ask(payload: AskRequest) -> AskResponse:
-        return _process_ask(payload)
+    def ask(
+        payload: AskRequest,
+        current_user: Optional[Dict[str, Any]] = Depends(get_optional_user),
+    ) -> AskResponse:
+        uid = current_user["user_id"] if current_user else None
+        result = _process_ask(payload, user_id=uid)
+        return _persist_if_logged_in(result, payload, current_user)
 
     @app.post("/ask/stream")
-    async def ask_stream(payload: AskRequest) -> StreamingResponse:
-        result = _process_ask(payload)
+    async def ask_stream(
+        payload: AskRequest,
+        current_user: Optional[Dict[str, Any]] = Depends(get_optional_user),
+    ) -> StreamingResponse:
+        uid = current_user["user_id"] if current_user else None
+        result = _persist_if_logged_in(_process_ask(payload, user_id=uid), payload, current_user)
 
         async def event_generator() -> AsyncGenerator[str, None]:
             meta_evt = {
                 "type": "meta",
                 "status": result.status,
                 "confidence_score": result.confidence_score,
+                "session_id": result.session_id,
             }
             yield f"data: {json.dumps(meta_evt, ensure_ascii=False)}\n\n"
 
@@ -714,6 +828,154 @@ def create_app(
             headers={"Cache-Control": "no-cache", "X-Accel-Buffering": "no"},
         )
 
+    @app.post("/auth/register", response_model=AuthResponse)
+    def auth_register(payload: RegisterRequest) -> AuthResponse:
+        if "@" not in payload.email or "." not in payload.email.split("@")[-1]:
+            raise HTTPException(status_code=400, detail="Format email tidak valid.")
+        try:
+            user = hitl_store.create_user(
+                name=payload.name,
+                email=payload.email,
+                password=payload.password,
+                role="user",
+            )
+        except ValueError as exc:
+            raise HTTPException(status_code=409, detail=str(exc)) from exc
+        token = hitl_store.create_auth_session(user["user_id"])
+        return AuthResponse(token=token, user=UserResponse(**user))
+
+    @app.post("/auth/login", response_model=AuthResponse)
+    def auth_login(payload: LoginRequest) -> AuthResponse:
+        user = hitl_store.authenticate_user(payload.email, payload.password)
+        if not user:
+            raise HTTPException(status_code=401, detail="Email atau kata sandi salah.")
+        token = hitl_store.create_auth_session(user["user_id"])
+        return AuthResponse(token=token, user=UserResponse(**user))
+
+    @app.post("/auth/logout")
+    def auth_logout(authorization: Optional[str] = Header(default=None)) -> Dict[str, bool]:
+        token = _extract_bearer(authorization)
+        if token:
+            hitl_store.revoke_auth_session(token)
+        return {"ok": True}
+
+    @app.get("/auth/me", response_model=UserResponse)
+    def auth_me(current_user: Dict[str, Any] = Depends(require_auth_user)) -> UserResponse:
+        return UserResponse(**current_user)
+
+    @app.get("/chats", response_model=List[ChatSessionSummary])
+    def list_user_chats(
+        current_user: Dict[str, Any] = Depends(require_auth_user),
+    ) -> List[ChatSessionSummary]:
+        rows = hitl_store.list_chat_sessions(current_user["user_id"])
+        return [ChatSessionSummary(**r) for r in rows]
+
+    @app.get("/chats/{session_id}", response_model=ChatSessionDetail)
+    def get_user_chat(
+        session_id: str,
+        current_user: Dict[str, Any] = Depends(require_auth_user),
+    ) -> ChatSessionDetail:
+        detail = hitl_store.get_chat_session_detail(current_user["user_id"], session_id)
+        if not detail:
+            raise HTTPException(status_code=404, detail="Riwayat percakapan tidak ditemukan.")
+        return ChatSessionDetail(**detail)
+
+    @app.patch("/chats/{session_id}", response_model=ChatSessionSummary)
+    def update_user_chat(
+        session_id: str,
+        payload: ChatSessionUpdateRequest,
+        current_user: Dict[str, Any] = Depends(require_auth_user),
+    ) -> ChatSessionSummary:
+        updated = hitl_store.update_chat_session(
+            user_id=current_user["user_id"],
+            session_id=session_id,
+            title=payload.title,
+            is_pinned=payload.is_pinned,
+        )
+        if not updated:
+            raise HTTPException(status_code=404, detail="Riwayat percakapan tidak ditemukan.")
+        return ChatSessionSummary(**updated)
+
+    @app.delete("/chats/{session_id}")
+    def delete_user_chat(
+        session_id: str,
+        current_user: Dict[str, Any] = Depends(require_auth_user),
+    ) -> Dict[str, bool]:
+        deleted = hitl_store.delete_chat_session(current_user["user_id"], session_id)
+        if not deleted:
+            raise HTTPException(status_code=404, detail="Riwayat percakapan tidak ditemukan.")
+        return {"deleted": True}
+
+    @app.delete("/chats")
+    def clear_user_chats(
+        current_user: Dict[str, Any] = Depends(require_auth_user),
+    ) -> Dict[str, int]:
+        count = hitl_store.clear_user_chat_sessions(current_user["user_id"])
+        return {"deleted_count": count}
+
+    @app.get("/admin/users", response_model=List[UserResponse])
+    def admin_list_users(
+        role: Optional[str] = Query(default=None, pattern="^(user|pakar|admin)$"),
+        _admin: Dict[str, Any] = Depends(require_strict_admin),
+    ) -> List[UserResponse]:
+        return [UserResponse(**u) for u in hitl_store.list_users(role=role)]
+
+    @app.post("/admin/users", response_model=UserResponse)
+    def admin_create_user(
+        payload: AdminCreateUserRequest,
+        _admin: Dict[str, Any] = Depends(require_strict_admin),
+    ) -> UserResponse:
+        if "@" not in payload.email or "." not in payload.email.split("@")[-1]:
+            raise HTTPException(status_code=400, detail="Format email tidak valid.")
+        try:
+            user = hitl_store.create_user(
+                name=payload.name,
+                email=payload.email,
+                password=payload.password,
+                role=payload.role,
+            )
+        except ValueError as exc:
+            raise HTTPException(status_code=409, detail=str(exc)) from exc
+        return UserResponse(**user)
+
+    @app.patch("/admin/users/{user_id}", response_model=UserResponse)
+    def admin_update_user(
+        user_id: str,
+        payload: AdminUpdateUserRequest,
+        admin_user: Dict[str, Any] = Depends(require_strict_admin),
+    ) -> UserResponse:
+        if user_id == admin_user["user_id"] and payload.is_active is False:
+            raise HTTPException(status_code=400, detail="Tidak dapat menonaktifkan akun admin sendiri.")
+        if payload.email is not None:
+            if "@" not in payload.email or "." not in payload.email.split("@")[-1]:
+                raise HTTPException(status_code=400, detail="Format email tidak valid.")
+        try:
+            updated = hitl_store.update_user(
+                user_id=user_id,
+                name=payload.name,
+                email=payload.email,
+                role=payload.role,
+                is_active=payload.is_active,
+                password=payload.password,
+            )
+        except ValueError as exc:
+            raise HTTPException(status_code=400, detail=str(exc)) from exc
+        if not updated:
+            raise HTTPException(status_code=404, detail="Akun tidak ditemukan.")
+        return UserResponse(**updated)
+
+    @app.delete("/admin/users/{user_id}")
+    def admin_delete_user(
+        user_id: str,
+        admin_user: Dict[str, Any] = Depends(require_strict_admin),
+    ) -> Dict[str, bool]:
+        if user_id == admin_user["user_id"]:
+            raise HTTPException(status_code=400, detail="Tidak dapat menghapus akun admin sendiri.")
+        deleted = hitl_store.delete_user(user_id)
+        if not deleted:
+            raise HTTPException(status_code=404, detail="Akun tidak ditemukan.")
+        return {"deleted": True}
+
     @app.get("/citations/{doc_id}")
     def get_citation(doc_id: str) -> dict:
         doc = retriever.get_document(doc_id)
@@ -722,37 +984,43 @@ def create_app(
         return doc
 
     @app.post("/admin/verify")
-    def verify_admin(_auth: bool = Depends(require_admin)) -> Dict[str, bool]:
+    def verify_admin(_auth: Optional[Dict[str, Any]] = Depends(require_admin)) -> Dict[str, bool]:
         return {
             "authenticated": True,
-            "auth_required": bool(resolved_admin_key),
+            "auth_required": True,
         }
 
     @app.get("/admin/system", dependencies=[Depends(require_admin)])
     def admin_system_status() -> Dict[str, Any]:
         return {
             "brand": "WAFIQ (Wasilah Fiqh)",
-            "auth_required": bool(resolved_admin_key),
+            "auth_required": True,
             "database_backend": (
                 "PostgreSQL (Neon)"
                 if hitl_store._use_postgres
                 else f"SQLite ({hitl_store.db_path.name})"
             ),
-            "llm_provider": llm_service.provider,
+            "llm_provider": llm_service.active_provider_name(),
+            "vector_source": retriever.vector_source,
+            "user_counts": hitl_store.user_counts_by_role(),
             "corpus": retriever.stats(),
             "audit_summary": hitl_store.audit_summary_stats(),
             "top_gaps": hitl_store.top_corpus_gaps(limit=10),
         }
 
-    @app.get("/hitl/queue", response_model=List[HITLTicketResponse], dependencies=[Depends(require_admin)])
+    @app.get("/hitl/queue", response_model=List[HITLTicketResponse], dependencies=[Depends(require_pakar_or_admin)])
     def list_hitl_queue(
         status: Optional[str] = Query(default=None, pattern="^(pending|verified|corrected|rejected)$")
     ) -> List[HITLTicketResponse]:
         tickets = hitl_store.list_tickets(status=status)
         return [HITLTicketResponse(**t) for t in tickets]
 
-    @app.post("/hitl/review/{ticket_id}", response_model=HITLTicketResponse, dependencies=[Depends(require_admin)])
-    def review_hitl_ticket(ticket_id: str, payload: HITLReviewRequest) -> HITLTicketResponse:
+    @app.post("/hitl/review/{ticket_id}", response_model=HITLTicketResponse)
+    def review_hitl_ticket(
+        ticket_id: str,
+        payload: HITLReviewRequest,
+        reviewer: Optional[Dict[str, Any]] = Depends(require_pakar_or_admin),
+    ) -> HITLTicketResponse:
         updated = hitl_store.review_ticket(
             ticket_id=ticket_id,
             reviewer_name=payload.reviewer_name,
@@ -760,6 +1028,7 @@ def create_app(
             reviewer_notes=payload.reviewer_notes,
             approved_mazhab=payload.approved_mazhab,
             approved_reference=payload.approved_reference,
+            reviewer_id=reviewer["user_id"] if reviewer else None,
         )
         if not updated:
             raise HTTPException(status_code=404, detail=f"HITL ticket '{ticket_id}' not found")
@@ -800,6 +1069,7 @@ def create_app(
         )
         if not updated:
             raise HTTPException(status_code=404, detail=f"Audit log '{request_id}' not found")
+        hitl_store.update_message_feedback_by_request(request_id, payload.verdict)
         return AuditLogResponse(**updated)
 
     @app.get("/audit/export", dependencies=[Depends(require_admin)])

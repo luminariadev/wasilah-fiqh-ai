@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from typing import Dict, List, Literal, Optional
+from typing import Any, Dict, List, Literal, Optional
 from pydantic import BaseModel, Field
 
 
@@ -11,6 +11,7 @@ class AskRequest(BaseModel):
     mazhab_filter: str = Field(default="Semua")
     mode: Literal["hybrid", "bm25", "dense"] = Field(default="hybrid")
     top_k: int = Field(default=3, ge=1, le=10)
+    session_id: Optional[str] = Field(default=None, max_length=80)
 
 
 class CitationItem(BaseModel):
@@ -52,6 +53,7 @@ class AskResponse(BaseModel):
     confidence_score: float
     citations: List[CitationItem]
     ethics_audit: EthicsAuditSummary
+    session_id: Optional[str] = None
 
 
 class HITLReviewRequest(BaseModel):
@@ -132,3 +134,75 @@ class AuditSummaryResponse(BaseModel):
     mismatch_count: int
     unreviewed_count: int
     low_confidence_count: int
+
+
+UserRole = Literal["user", "pakar", "admin"]
+
+
+class RegisterRequest(BaseModel):
+    name: str = Field(..., min_length=2, max_length=100)
+    email: str = Field(..., min_length=5, max_length=160)
+    password: str = Field(..., min_length=6, max_length=128)
+
+
+class LoginRequest(BaseModel):
+    email: str = Field(..., min_length=5, max_length=160)
+    password: str = Field(..., min_length=1, max_length=128)
+
+
+class UserResponse(BaseModel):
+    user_id: str
+    name: str
+    email: str
+    role: UserRole
+    is_active: bool
+    created_at: str
+
+
+class AuthResponse(BaseModel):
+    token: str
+    user: UserResponse
+
+
+class AdminCreateUserRequest(BaseModel):
+    name: str = Field(..., min_length=2, max_length=100)
+    email: str = Field(..., min_length=5, max_length=160)
+    password: str = Field(..., min_length=6, max_length=128)
+    role: UserRole = "pakar"
+
+
+class AdminUpdateUserRequest(BaseModel):
+    name: Optional[str] = Field(default=None, min_length=2, max_length=100)
+    email: Optional[str] = Field(default=None, min_length=5, max_length=160)
+    role: Optional[UserRole] = None
+    is_active: Optional[bool] = None
+    password: Optional[str] = Field(default=None, min_length=6, max_length=128)
+
+
+class ChatMessageItem(BaseModel):
+    message_id: str
+    session_id: str
+    role: Literal["user", "assistant"]
+    content: str
+    request_id: Optional[str] = None
+    response: Optional[Dict[str, Any]] = None
+    feedback: Optional[str] = None
+    created_at: str
+
+
+class ChatSessionSummary(BaseModel):
+    session_id: str
+    title: str
+    mazhab_filter: str
+    is_pinned: bool
+    created_at: str
+    updated_at: str
+
+
+class ChatSessionDetail(ChatSessionSummary):
+    messages: List[ChatMessageItem] = Field(default_factory=list)
+
+
+class ChatSessionUpdateRequest(BaseModel):
+    title: Optional[str] = Field(default=None, min_length=1, max_length=160)
+    is_pinned: Optional[bool] = None

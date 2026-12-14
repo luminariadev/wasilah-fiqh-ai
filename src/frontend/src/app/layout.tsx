@@ -36,7 +36,7 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#7C3AED",
+  themeColor: "#1D4ED8",
   width: "device-width",
   initialScale: 1,
   viewportFit: "cover",
@@ -50,7 +50,7 @@ export default function RootLayout({
   return (
     <html lang="id" className={plusJakarta.variable}>
       <body
-        className={`${plusJakarta.className} ${plusJakarta.variable} aurora-bg min-h-screen font-sans antialiased text-ink-900 selection:bg-brand-100 selection:text-brand-600`}
+        className={`${plusJakarta.className} ${plusJakarta.variable} wafiq-canvas min-h-screen font-sans antialiased text-ink-900 selection:bg-brand-100 selection:text-brand-700`}
       >
         <WasilahProvider>
           <AppShell>{children}</AppShell>

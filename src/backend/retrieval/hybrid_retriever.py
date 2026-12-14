@@ -2,7 +2,9 @@
 
 from __future__ import annotations
 
+import hashlib
 import math
+import os
 import re
 import uuid
 from collections import Counter
@@ -17,7 +19,7 @@ try:
 except Exception:  # pragma: no cover - optional fallback for constrained serverless runtimes
     chromadb = None  # type: ignore[assignment]
 
-from src.backend.retrieval.corpus_loader import load_corpus
+from src.backend.retrieval.corpus_loader import default_repo_root, load_corpus
 from src.backend.retrieval.embeddings import get_embedding_function
 from src.backend.retrieval.query_normalizer import (
     FIQH_CANONICAL_MAP,
@@ -85,6 +87,8 @@ class HybridRetriever:
         corpus_dir: str | Path | None = None,
         persist_directory: str | Path | None = None,
         collection_name: Optional[str] = None,
+        artifact_path: str | Path | None = None,
+        auto_save_artifact: bool = True,
     ) -> None:
         self.documents, self.corpus_source = load_corpus(corpus_dir=corpus_dir)
         self.doc_by_id: Dict[str, Dict] = {doc["doc_id"]: doc for doc in self.documents}
@@ -92,6 +96,18 @@ class HybridRetriever:
         self.client = None
         self.collection = None
         self._doc_dense_vecs: Dict[str, np.ndarray] = {}
+        self.auto_save_artifact = auto_save_artifact
+        self.artifact_path: Optional[Path] = (
+            Path(artifact_path)
+            if artifact_path is not None
+            else (
+                default_repo_root() / "data" / "models" / "wafiq_dense_vectors.npz"
+                if corpus_dir is None
+                else None
+            )
+        )
+        self.corpus_hash: str = ""
+        self.vector_source: str = "computed_fallback"
 
         if chromadb is not None:
             try:
@@ -171,17 +187,87 @@ class HybridRetriever:
         }
         self._query_corrector = QueryCorrector(self._vocab_freq)
 
-        doc_embeddings = self.embedding_fn(docs_text)
-        self._doc_dense_vecs = {
-            did: np.asarray(vec, dtype=np.float32) for did, vec in zip(ids, doc_embeddings)
-        }
+        self.corpus_hash = self._compute_corpus_hash(ids, docs_text, self.embedding_fn.name())
+        loaded_vecs = self._load_vector_artifact(ids, self.corpus_hash)
+        if loaded_vecs is not None:
+            self._doc_dense_vecs = loaded_vecs
+            self.vector_source = "artifact_npz"
+        else:
+            doc_embeddings = self.embedding_fn(docs_text)
+            self._doc_dense_vecs = {
+                did: np.asarray(vec, dtype=np.float32) for did, vec in zip(ids, doc_embeddings)
+            }
+            self.vector_source = "computed_fallback"
+            if (
+                self.auto_save_artifact
+                and self.artifact_path is not None
+                and os.getenv("VERCEL") != "1"
+            ):
+                try:
+                    self.save_vector_artifact(self.artifact_path)
+                except OSError:
+                    pass
 
         if self.collection is not None:
             existing = self.collection.get()
             if existing and existing.get("ids"):
                 self.collection.delete(ids=existing["ids"])
 
-            self.collection.upsert(ids=ids, documents=docs_text, metadatas=metadatas)
+            self.collection.upsert(
+                ids=ids,
+                documents=docs_text,
+                embeddings=[self._doc_dense_vecs[did].tolist() for did in ids],
+                metadatas=metadatas,
+            )
+
+    @staticmethod
+    def _compute_corpus_hash(ids: List[str], docs_text: List[str], embedding_name: str) -> str:
+        hasher = hashlib.sha256()
+        hasher.update(embedding_name.encode("utf-8"))
+        for did, text in zip(ids, docs_text):
+            hasher.update(b"\x00")
+            hasher.update(did.encode("utf-8"))
+            hasher.update(b"\x01")
+            hasher.update(text.encode("utf-8"))
+        return hasher.hexdigest()
+
+    def _load_vector_artifact(
+        self, ids: List[str], expected_hash: str
+    ) -> Optional[Dict[str, np.ndarray]]:
+        if self.artifact_path is None or not self.artifact_path.exists():
+            return None
+        try:
+            with np.load(self.artifact_path, allow_pickle=False) as archive:
+                required_keys = {"doc_ids", "vectors", "corpus_hash", "embedding_name"}
+                if not required_keys.issubset(set(archive.files)):
+                    return None
+                if str(archive["corpus_hash"].item()) != expected_hash:
+                    return None
+                if str(archive["embedding_name"].item()) != self.embedding_fn.name():
+                    return None
+                saved_ids = [str(x) for x in archive["doc_ids"].tolist()]
+                vectors = np.asarray(archive["vectors"], dtype=np.float32)
+                if saved_ids != ids or vectors.ndim != 2 or vectors.shape[0] != len(ids):
+                    return None
+                return {did: vectors[idx] for idx, did in enumerate(ids)}
+        except Exception:
+            return None
+
+    def save_vector_artifact(self, target_path: str | Path | None = None) -> Path:
+        out_path = Path(target_path) if target_path is not None else self.artifact_path
+        if out_path is None:
+            out_path = default_repo_root() / "data" / "models" / "wafiq_dense_vectors.npz"
+        out_path.parent.mkdir(parents=True, exist_ok=True)
+        doc_ids = [doc["doc_id"] for doc in self.documents]
+        matrix = np.vstack([self._doc_dense_vecs[did] for did in doc_ids]).astype(np.float32)
+        np.savez_compressed(
+            out_path,
+            doc_ids=np.array(doc_ids),
+            vectors=matrix,
+            corpus_hash=np.array(self.corpus_hash),
+            embedding_name=np.array(self.embedding_fn.name()),
+        )
+        return out_path
 
     def analyze_query(self, query: str) -> Tuple[List[str], Dict[str, str]]:
         """Tokenize, expand colloquialisms, and apply bounded typo recovery against corpus vocabulary."""

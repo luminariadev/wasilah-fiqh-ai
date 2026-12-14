@@ -14,6 +14,12 @@ def _make_client(tmp_path: Path) -> TestClient:
     return TestClient(app)
 
 
+def _login_headers(client: TestClient, email: str, password: str) -> dict[str, str]:
+    res = client.post("/auth/login", json={"email": email, "password": password})
+    assert res.status_code == 200
+    return {"Authorization": f"Bearer {res.json()['token']}"}
+
+
 def test_health_and_corpus_stats(tmp_path: Path) -> None:
     client = _make_client(tmp_path)
     health = client.get("/health")
@@ -70,7 +76,8 @@ def test_conversational_greeting_no_hitl_ticket(tmp_path: Path) -> None:
     body = resp.json()
     assert body["status"] == "conversational"
     assert body["ethics_audit"]["hitl_escalated"] is False
-    assert client.get("/hitl/queue").json() == []
+    pakar_headers = _login_headers(client, "pakar@wafiq.ai", "pakar123")
+    assert client.get("/hitl/queue", headers=pakar_headers).json() == []
 
 
 def test_ask_syafii_grounded_and_fetch_citation(tmp_path: Path) -> None:
@@ -164,13 +171,15 @@ def test_out_of_domain_abstains_escalates_and_reviews_hitl(tmp_path: Path) -> No
     ticket_id = body["ethics_audit"]["hitl_ticket_id"]
     assert ticket_id is not None
 
-    queue_resp = client.get("/hitl/queue", params={"status": "pending"})
+    pakar_headers = _login_headers(client, "pakar@wafiq.ai", "pakar123")
+    queue_resp = client.get("/hitl/queue", headers=pakar_headers, params={"status": "pending"})
     assert queue_resp.status_code == 200
     tickets = queue_resp.json()
     assert any(t["ticket_id"] == ticket_id for t in tickets)
 
     review_resp = client.post(
         f"/hitl/review/{ticket_id}",
+        headers=pakar_headers,
         json={
             "reviewer_name": "Rizki Maulana (Role 1)",
             "decision": "rejected",

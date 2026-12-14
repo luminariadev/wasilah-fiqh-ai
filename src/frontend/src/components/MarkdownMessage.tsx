@@ -32,7 +32,7 @@ function renderInline(
         const label = linkMatch[1];
         const href = linkMatch[2];
         const linkCls =
-          "inline-flex items-center gap-1 px-2.5 py-0.5 rounded-lg text-[12px] font-medium bg-slate-100/90 text-brand-700 border border-slate-200/80 hover:bg-brand-50 hover:border-brand-200 transition";
+          "text-brand-600 hover:text-brand-700 hover:underline font-medium transition";
         if (href.startsWith("/")) {
           parts.push(
             <Link key={keyCounter} href={href} className={linkCls}>
@@ -74,7 +74,7 @@ function renderInline(
           key={keyCounter}
           type="button"
           onClick={() => onCitationClick?.(docId)}
-          className="inline-flex items-center mx-0.5 px-1.5 py-0.5 rounded-md text-[11px] font-semibold bg-brand-50 text-brand-600 border border-brand-100 hover:bg-brand-100 transition align-baseline"
+          className="font-semibold text-brand-600 hover:text-brand-700 hover:underline transition align-baseline"
           title={`Lihat bukti rujukan ${docId}`}
         >
           {docId}
@@ -144,12 +144,12 @@ export default function MarkdownMessage({ content, onCitationClick }: MarkdownMe
         if (isBlockquote) {
           const quoteText = lines.map((l) => l.trim().replace(/^>\s?/, "")).join(" ");
           return (
-            <blockquote
+            <p
               key={bIdx}
-              className="border-l-2 border-brand-300 pl-3 py-1 my-1 text-[12px] sm:text-[12.5px] leading-relaxed text-ink-600 bg-brand-50/40 rounded-r-xl"
+              className="italic text-[12px] sm:text-[12.5px] leading-relaxed text-ink-500 pt-1"
             >
               {renderInline(quoteText, onCitationClick)}
-            </blockquote>
+            </p>
           );
         }
 

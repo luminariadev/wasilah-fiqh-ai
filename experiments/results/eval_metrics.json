@@ -26,8 +26,8 @@
       "abstention_accuracy": 0.9667,
       "citation_faithfulness": 1.0,
       "mazhab_attribution_accuracy": 1.0,
-      "mean_latency_ms": 22.19,
-      "p95_latency_ms": 34.3
+      "mean_latency_ms": 31.93,
+      "p95_latency_ms": 57.55
     },
     {
       "mode": "dense",
@@ -41,8 +41,8 @@
       "abstention_accuracy": 0.9952,
       "citation_faithfulness": 1.0,
       "mazhab_attribution_accuracy": 1.0,
-      "mean_latency_ms": 21.19,
-      "p95_latency_ms": 33.72
+      "mean_latency_ms": 29.33,
+      "p95_latency_ms": 54.01
     },
     {
       "mode": "hybrid",
@@ -56,8 +56,8 @@
       "abstention_accuracy": 1.0,
       "citation_faithfulness": 1.0,
       "mazhab_attribution_accuracy": 1.0,
-      "mean_latency_ms": 23.32,
-      "p95_latency_ms": 37.51
+      "mean_latency_ms": 28.35,
+      "p95_latency_ms": 52.44
     }
   ]
 }

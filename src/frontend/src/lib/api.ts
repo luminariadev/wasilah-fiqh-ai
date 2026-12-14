@@ -11,14 +11,103 @@ function resolveApiBaseUrl(): string {
 }
 
 export const API_BASE_URL = resolveApiBaseUrl();
+export const AUTH_TOKEN_KEY = "wafiq_auth_token_v1";
+const PORTAL_TOKEN_KEYS = {
+  pakar: "wafiq_pakar_token_v1",
+  admin: "wafiq_admin_token_v1",
+} as const;
+
+export function getAuthToken(): string | null {
+  if (typeof window === "undefined") return null;
+  try {
+    return window.localStorage.getItem(AUTH_TOKEN_KEY);
+  } catch {
+    return null;
+  }
+}
+
+export function setAuthToken(token: string | null): void {
+  if (typeof window === "undefined") return;
+  try {
+    if (token) {
+      window.localStorage.setItem(AUTH_TOKEN_KEY, token);
+    } else {
+      window.localStorage.removeItem(AUTH_TOKEN_KEY);
+    }
+  } catch {
+    // Ignore storage errors gracefully
+  }
+}
+
+export function getPortalToken(portal: "pakar" | "admin"): string | null {
+  if (typeof window === "undefined") return null;
+  try {
+    return window.localStorage.getItem(PORTAL_TOKEN_KEYS[portal]);
+  } catch {
+    return null;
+  }
+}
+
+export function setPortalToken(portal: "pakar" | "admin", token: string | null): void {
+  if (typeof window === "undefined") return;
+  try {
+    if (token) {
+      window.localStorage.setItem(PORTAL_TOKEN_KEYS[portal], token);
+    } else {
+      window.localStorage.removeItem(PORTAL_TOKEN_KEYS[portal]);
+    }
+  } catch {
+    // Ignore storage errors gracefully
+  }
+}
 
 export type RetrievalMode = "hybrid" | "bm25" | "dense";
+export type UserRole = "user" | "pakar" | "admin";
+
+export interface UserProfile {
+  user_id: string;
+  name: string;
+  email: string;
+  role: UserRole;
+  is_active: boolean;
+  created_at: string;
+}
+
+export interface AuthResponse {
+  token: string;
+  user: UserProfile;
+}
+
+export interface ChatSessionSummary {
+  session_id: string;
+  title: string;
+  mazhab_filter: string;
+  is_pinned: boolean;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface ChatMessageItem {
+  message_id: string;
+  session_id: string;
+  role: "user" | "assistant";
+  content: string;
+  request_id: string | null;
+  response: AskResponse | null;
+  feedback: "accurate" | "mismatch" | null;
+  created_at: string;
+}
+
+export interface ChatSessionDetail extends ChatSessionSummary {
+  messages: ChatMessageItem[];
+}
 
 export interface AskRequest {
   query: string;
   mazhab_filter: string;
   mode: RetrievalMode;
   top_k: number;
+  session_id?: string | null;
 }
 
 export interface CitationItem {
@@ -60,6 +149,7 @@ export interface AskResponse {
   confidence_score: number;
   citations: CitationItem[];
   ethics_audit: EthicsAuditSummary;
+  session_id?: string | null;
 }
 
 export interface HealthResponse {
@@ -85,6 +175,7 @@ export interface CorpusListItem {
   section_or_clause: string;
   title: string;
   matan_ar?: string;
+  content_id?: string;
   primary_dalil: string;
   sanad_chain: string;
   source_repository: string;
@@ -165,52 +256,132 @@ export interface CorpusGapItem {
   last_seen: string;
 }
 
-export interface AdminVerifyResponse {
-  authenticated: boolean;
-  auth_required: boolean;
-}
-
 export interface AdminSystemResponse {
   brand: string;
   auth_required: boolean;
   database_backend: string;
   llm_provider: string;
+  vector_source?: string;
+  user_counts?: Record<string, number>;
   corpus: CorpusStatsResponse;
   audit_summary: AuditSummaryStats;
   top_gaps: CorpusGapItem[];
 }
 
-function buildAdminHeaders(adminKey?: string): Record<string, string> {
-  return adminKey?.trim() ? { "X-Admin-Key": adminKey.trim() } : {};
+function buildAuthHeaders(tokenOverride?: string | null): Record<string, string> {
+  const token = tokenOverride !== undefined ? tokenOverride : getAuthToken();
+  return token ? { Authorization: `Bearer ${token}` } : {};
 }
 
-async function fetchJson<T>(path: string, init?: RequestInit): Promise<T> {
+async function extractErrorMessage(res: Response): Promise<string> {
+  const text = await res.text();
+  try {
+    const parsed = JSON.parse(text);
+    if (typeof parsed?.detail === "string") return parsed.detail;
+  } catch {
+    // Plain text fallback
+  }
+  return text || `HTTP ${res.status}`;
+}
+
+async function fetchJson<T>(
+  path: string,
+  init?: RequestInit,
+  tokenOverride?: string | null
+): Promise<T> {
   const res = await fetch(`${resolveApiBaseUrl()}${path}`, {
     ...init,
     headers: {
       "Content-Type": "application/json",
+      ...buildAuthHeaders(tokenOverride),
       ...(init?.headers || {}),
     },
     cache: "no-store",
   });
   if (!res.ok) {
-    const text = await res.text();
-    throw new Error(`HTTP ${res.status}: ${text}`);
+    throw new Error(await extractErrorMessage(res));
   }
   return res.json() as Promise<T>;
 }
 
+// Health & Corpus
+
 export function getHealth(): Promise<HealthResponse> {
-  return fetchJson<HealthResponse>("/health");
+  return fetchJson<HealthResponse>("/health", undefined, null);
 }
 
 export function getCorpusStats(): Promise<CorpusStatsResponse> {
-  return fetchJson<CorpusStatsResponse>("/corpus/stats");
+  return fetchJson<CorpusStatsResponse>("/corpus/stats", undefined, null);
 }
 
 export function getCorpusList(): Promise<CorpusListItem[]> {
-  return fetchJson<CorpusListItem[]>("/corpus/list");
+  return fetchJson<CorpusListItem[]>("/corpus/list", undefined, null);
 }
+
+// Auth
+
+export function registerUser(payload: {
+  name: string;
+  email: string;
+  password: string;
+}): Promise<AuthResponse> {
+  return fetchJson<AuthResponse>(
+    "/auth/register",
+    { method: "POST", body: JSON.stringify(payload) },
+    null
+  );
+}
+
+export function loginUser(payload: {
+  email: string;
+  password: string;
+}): Promise<AuthResponse> {
+  return fetchJson<AuthResponse>(
+    "/auth/login",
+    { method: "POST", body: JSON.stringify(payload) },
+    null
+  );
+}
+
+export function logoutUser(token?: string | null): Promise<{ ok: boolean }> {
+  return fetchJson<{ ok: boolean }>("/auth/logout", { method: "POST" }, token);
+}
+
+export function getCurrentUser(token?: string | null): Promise<UserProfile> {
+  return fetchJson<UserProfile>("/auth/me", undefined, token);
+}
+
+// Chat History (Database - Logged-in Users)
+
+export function getChatSessions(): Promise<ChatSessionSummary[]> {
+  return fetchJson<ChatSessionSummary[]>("/chats");
+}
+
+export function getChatSessionDetail(sessionId: string): Promise<ChatSessionDetail> {
+  return fetchJson<ChatSessionDetail>(`/chats/${encodeURIComponent(sessionId)}`);
+}
+
+export function updateChatSession(
+  sessionId: string,
+  payload: { title?: string; is_pinned?: boolean }
+): Promise<ChatSessionSummary> {
+  return fetchJson<ChatSessionSummary>(`/chats/${encodeURIComponent(sessionId)}`, {
+    method: "PATCH",
+    body: JSON.stringify(payload),
+  });
+}
+
+export function deleteChatSession(sessionId: string): Promise<{ deleted: boolean }> {
+  return fetchJson<{ deleted: boolean }>(`/chats/${encodeURIComponent(sessionId)}`, {
+    method: "DELETE",
+  });
+}
+
+export function clearAllChatSessions(): Promise<{ deleted_count: number }> {
+  return fetchJson<{ deleted_count: number }>("/chats", { method: "DELETE" });
+}
+
+// Ask & Streaming
 
 export function askWasilah(payload: AskRequest): Promise<AskResponse> {
   return fetchJson<AskResponse>("/ask", {
@@ -226,7 +397,10 @@ export async function streamAskWasilah(
 ): Promise<void> {
   const res = await fetch(`${resolveApiBaseUrl()}/ask/stream`, {
     method: "POST",
-    headers: { "Content-Type": "application/json" },
+    headers: {
+      "Content-Type": "application/json",
+      ...buildAuthHeaders(),
+    },
     body: JSON.stringify(payload),
     cache: "no-store",
   });
@@ -273,36 +447,96 @@ export async function streamAskWasilah(
   }
 }
 
-export function verifyAdminKey(adminKey?: string): Promise<AdminVerifyResponse> {
-  return fetchJson<AdminVerifyResponse>("/admin/verify", {
-    method: "POST",
-    headers: buildAdminHeaders(adminKey),
-  });
-}
+// HITL (Pakar & Admin)
 
-export function getAdminSystem(adminKey?: string): Promise<AdminSystemResponse> {
-  return fetchJson<AdminSystemResponse>("/admin/system", {
-    headers: buildAdminHeaders(adminKey),
-  });
-}
-
-export function getHitlQueue(status?: string, adminKey?: string): Promise<HITLTicket[]> {
+export function getHitlQueue(
+  status?: string,
+  tokenOverride?: string | null
+): Promise<HITLTicket[]> {
   const qs = status && status !== "all" ? `?status=${encodeURIComponent(status)}` : "";
-  return fetchJson<HITLTicket[]>(`/hitl/queue${qs}`, {
-    headers: buildAdminHeaders(adminKey),
-  });
+  return fetchJson<HITLTicket[]>(`/hitl/queue${qs}`, undefined, tokenOverride);
 }
 
 export function submitHitlReview(
   ticketId: string,
   payload: HITLReviewPayload,
-  adminKey?: string
+  tokenOverride?: string | null
 ): Promise<HITLTicket> {
-  return fetchJson<HITLTicket>(`/hitl/review/${encodeURIComponent(ticketId)}`, {
-    method: "POST",
-    headers: buildAdminHeaders(adminKey),
-    body: JSON.stringify(payload),
-  });
+  return fetchJson<HITLTicket>(
+    `/hitl/review/${encodeURIComponent(ticketId)}`,
+    {
+      method: "POST",
+      body: JSON.stringify(payload),
+    },
+    tokenOverride
+  );
+}
+
+// Admin: Users, Audit, System
+
+export function getAdminUsers(
+  role?: string,
+  tokenOverride?: string | null
+): Promise<UserProfile[]> {
+  const qs = role && role !== "all" ? `?role=${encodeURIComponent(role)}` : "";
+  return fetchJson<UserProfile[]>(`/admin/users${qs}`, undefined, tokenOverride);
+}
+
+export function createAdminUser(
+  payload: {
+    name: string;
+    email: string;
+    password: string;
+    role: UserRole;
+  },
+  tokenOverride?: string | null
+): Promise<UserProfile> {
+  return fetchJson<UserProfile>(
+    "/admin/users",
+    {
+      method: "POST",
+      body: JSON.stringify(payload),
+    },
+    tokenOverride
+  );
+}
+
+export function updateAdminUser(
+  userId: string,
+  payload: {
+    name?: string;
+    email?: string;
+    role?: UserRole;
+    is_active?: boolean;
+    password?: string;
+  },
+  tokenOverride?: string | null
+): Promise<UserProfile> {
+  return fetchJson<UserProfile>(
+    `/admin/users/${encodeURIComponent(userId)}`,
+    {
+      method: "PATCH",
+      body: JSON.stringify(payload),
+    },
+    tokenOverride
+  );
+}
+
+export function deleteAdminUser(
+  userId: string,
+  tokenOverride?: string | null
+): Promise<{ deleted: boolean }> {
+  return fetchJson<{ deleted: boolean }>(
+    `/admin/users/${encodeURIComponent(userId)}`,
+    { method: "DELETE" },
+    tokenOverride
+  );
+}
+
+export function getAdminSystem(
+  tokenOverride?: string | null
+): Promise<AdminSystemResponse> {
+  return fetchJson<AdminSystemResponse>("/admin/system", undefined, tokenOverride);
 }
 
 export function getAuditLogs(
@@ -312,7 +546,7 @@ export function getAuditLogs(
     low_confidence?: boolean;
     limit?: number;
   },
-  adminKey?: string
+  tokenOverride?: string | null
 ): Promise<AuditLogItem[]> {
   const sp = new URLSearchParams();
   if (params?.status) sp.set("status", params.status);
@@ -320,15 +554,17 @@ export function getAuditLogs(
   if (params?.low_confidence) sp.set("low_confidence", "true");
   if (params?.limit) sp.set("limit", String(params.limit));
   const qs = sp.toString();
-  return fetchJson<AuditLogItem[]>(`/audit/logs${qs ? `?${qs}` : ""}`, {
-    headers: buildAdminHeaders(adminKey),
-  });
+  return fetchJson<AuditLogItem[]>(
+    `/audit/logs${qs ? `?${qs}` : ""}`,
+    undefined,
+    tokenOverride
+  );
 }
 
-export function getAuditStats(adminKey?: string): Promise<AuditSummaryStats> {
-  return fetchJson<AuditSummaryStats>("/audit/stats", {
-    headers: buildAdminHeaders(adminKey),
-  });
+export function getAuditStats(
+  tokenOverride?: string | null
+): Promise<AuditSummaryStats> {
+  return fetchJson<AuditSummaryStats>("/audit/stats", undefined, tokenOverride);
 }
 
 export function submitAuditFeedback(
@@ -341,27 +577,19 @@ export function submitAuditFeedback(
   });
 }
 
-export function getAuditExportUrl(
-  format: "jsonl" | "csv",
-  onlyMismatch = false
-): string {
-  const sp = new URLSearchParams({ format });
-  if (onlyMismatch) sp.set("only_mismatch", "true");
-  return `${resolveApiBaseUrl()}/audit/export?${sp.toString()}`;
-}
-
 export async function downloadAuditExport(
   format: "jsonl" | "csv",
   onlyMismatch = false,
-  adminKey?: string
+  tokenOverride?: string | null
 ): Promise<void> {
-  const url = getAuditExportUrl(format, onlyMismatch);
-  const res = await fetch(url, {
-    headers: buildAdminHeaders(adminKey),
+  const sp = new URLSearchParams({ format });
+  if (onlyMismatch) sp.set("only_mismatch", "true");
+  const res = await fetch(`${resolveApiBaseUrl()}/audit/export?${sp.toString()}`, {
+    headers: buildAuthHeaders(tokenOverride),
     cache: "no-store",
   });
   if (!res.ok) {
-    throw new Error(`HTTP ${res.status}`);
+    throw new Error(await extractErrorMessage(res));
   }
   const blob = await res.blob();
   const objectUrl = URL.createObjectURL(blob);

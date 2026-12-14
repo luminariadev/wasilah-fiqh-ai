@@ -1,16 +1,22 @@
 "use client";
 
-import { Download } from "lucide-react";
-import { useEffect, useState } from "react";
+import { Download, X } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
 
 interface BeforeInstallPromptEvent extends Event {
   prompt: () => Promise<void>;
   userChoice: Promise<{ outcome: "accepted" | "dismissed"; platform: string }>;
 }
 
-export default function PwaInstallControl() {
-  const [installPrompt, setInstallPrompt] = useState<BeforeInstallPromptEvent | null>(null);
+let cachedInstallPrompt: BeforeInstallPromptEvent | null = null;
+
+export default function PwaInstallControl({ compact = false }: { compact?: boolean }) {
+  const [installPrompt, setInstallPrompt] = useState<BeforeInstallPromptEvent | null>(
+    () => cachedInstallPrompt
+  );
   const [installed, setInstalled] = useState(false);
+  const [showGuide, setShowGuide] = useState(false);
+  const containerRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
     if (typeof window === "undefined") return;
@@ -20,6 +26,7 @@ export default function PwaInstallControl() {
         .register("/sw.js", { scope: "/" })
         .then((reg) => {
           document.documentElement.dataset.pwaSw = reg.active ? "active" : "registered";
+          void reg.update();
         })
         .catch(() => {
           document.documentElement.dataset.pwaSw = "error";
@@ -37,12 +44,15 @@ export default function PwaInstallControl() {
 
     function handleBeforeInstall(event: Event) {
       event.preventDefault();
-      setInstallPrompt(event as BeforeInstallPromptEvent);
+      cachedInstallPrompt = event as BeforeInstallPromptEvent;
+      setInstallPrompt(cachedInstallPrompt);
     }
 
     function handleAppInstalled() {
+      cachedInstallPrompt = null;
       setInstalled(true);
       setInstallPrompt(null);
+      setShowGuide(false);
     }
 
     window.addEventListener("beforeinstallprompt", handleBeforeInstall);
@@ -53,28 +63,70 @@ export default function PwaInstallControl() {
     };
   }, []);
 
-  async function handleInstallClick() {
-    if (!installPrompt) return;
-    await installPrompt.prompt();
-    const choice = await installPrompt.userChoice;
-    if (choice.outcome === "accepted") {
-      setInstalled(true);
-      setInstallPrompt(null);
+  useEffect(() => {
+    if (!showGuide) return;
+    function handleOutside(e: MouseEvent) {
+      if (containerRef.current && !containerRef.current.contains(e.target as Node)) {
+        setShowGuide(false);
+      }
     }
+    document.addEventListener("mousedown", handleOutside);
+    return () => document.removeEventListener("mousedown", handleOutside);
+  }, [showGuide]);
+
+  async function handleInstallClick() {
+    const promptEvt = installPrompt || cachedInstallPrompt;
+    if (promptEvt) {
+      await promptEvt.prompt();
+      const choice = await promptEvt.userChoice;
+      if (choice.outcome === "accepted") {
+        cachedInstallPrompt = null;
+        setInstalled(true);
+        setInstallPrompt(null);
+      }
+      return;
+    }
+    setShowGuide((prev) => !prev);
   }
 
-  if (installed || !installPrompt) {
+  if (installed) {
     return null;
   }
 
   return (
-    <button
-      type="button"
-      onClick={() => void handleInstallClick()}
-      className="w-full inline-flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-xl bg-brand-50 text-brand-600 border border-brand-100 hover:bg-brand-100/80 transition text-[11.5px] font-semibold"
-    >
-      <Download className="w-3.5 h-3.5" />
-      <span>Pasang Aplikasi (PWA)</span>
-    </button>
+    <div ref={containerRef} className="relative">
+      <button
+        type="button"
+        onClick={() => void handleInstallClick()}
+        className={
+          compact
+            ? "inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white text-ink-700 border border-slate-200 hover:bg-brand-50 hover:text-brand-700 hover:border-brand-200 transition text-xs font-medium shadow-sm"
+            : "w-full inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl bg-brand-50 text-brand-700 border border-brand-200 hover:bg-brand-100 transition text-xs font-semibold"
+        }
+      >
+        <Download className="w-3.5 h-3.5" />
+        <span>Download aplikasi</span>
+      </button>
+
+      {showGuide && (
+        <div className="absolute right-0 mt-2 w-72 rounded-2xl bg-white border border-slate-200 shadow-xl p-3.5 z-40 text-left view-enter">
+          <div className="flex items-start justify-between gap-2 mb-1.5">
+            <p className="text-xs font-bold text-brand-900">Pasang Aplikasi WAFIQ</p>
+            <button
+              type="button"
+              onClick={() => setShowGuide(false)}
+              className="text-ink-400 hover:text-ink-700"
+              aria-label="Tutup panduan"
+            >
+              <X className="w-3.5 h-3.5" />
+            </button>
+          </div>
+          <p className="text-[11.5px] text-ink-600 leading-relaxed">
+            Klik ikon <strong>Install</strong> di ujung kanan address bar browser Anda (atau buka{" "}
+            <strong>Menu Browser &rarr; Install WAFIQ / Tambahkan ke Layar Utama</strong>).
+          </p>
+        </div>
+      )}
+    </div>
   );
 }

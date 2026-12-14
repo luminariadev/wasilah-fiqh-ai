@@ -18,6 +18,12 @@ def _make_client(tmp_path: Path) -> TestClient:
     return TestClient(app)
 
 
+def _admin_headers(client: TestClient) -> dict[str, str]:
+    res = client.post("/auth/login", json={"email": "admin@wafiq.ai", "password": "admin123"})
+    assert res.status_code == 200
+    return {"Authorization": f"Bearer {res.json()['token']}"}
+
+
 def test_legacy_sqlite_audit_schema_migrates_idempotently(tmp_path: Path) -> None:
     db_file = tmp_path / "legacy.db"
     conn = sqlite3.connect(str(db_file))
@@ -105,14 +111,15 @@ def test_all_response_paths_are_audited_with_full_context(tmp_path: Path) -> Non
         },
     ).json()
 
-    stats = client.get("/audit/stats").json()
+    admin_headers = _admin_headers(client)
+    stats = client.get("/audit/stats", headers=admin_headers).json()
     assert stats["total_logs"] == 4
     assert stats["conversational_count"] == 2
     assert stats["grounded_count"] == 1
     assert stats["abstained_count"] == 1
     assert stats["unreviewed_count"] == 4
 
-    logs = client.get("/audit/logs").json()
+    logs = client.get("/audit/logs", headers=admin_headers).json()
     by_req = {item["request_id"]: item for item in logs}
     assert r_greet["request_id"] in by_req
     assert r_clarify["request_id"] in by_req
@@ -166,8 +173,10 @@ def test_feedback_accurate_and_mismatch_auto_escalates_hitl_and_exports(tmp_path
     assert ticket_id and ticket_id.startswith("hitl-")
     assert "Pembahasan rujukan tambahan" in (fb_bad_body["feedback_notes"] or "")
 
+    admin_headers = _admin_headers(client)
+
     # Verify auto-created ticket in HITL queue
-    queue = client.get("/hitl/queue", params={"status": "pending"}).json()
+    queue = client.get("/hitl/queue", headers=admin_headers, params={"status": "pending"}).json()
     matched = [t for t in queue if t["ticket_id"] == ticket_id]
     assert len(matched) == 1
     assert matched[0]["priority"] == "high"
@@ -175,22 +184,25 @@ def test_feedback_accurate_and_mismatch_auto_escalates_hitl_and_exports(tmp_path
     assert matched[0]["draft_answer"]
 
     # Stats & filtered queries reflect verdicts accurately
-    stats = client.get("/audit/stats").json()
+    stats = client.get("/audit/stats", headers=admin_headers).json()
     assert stats["accurate_count"] == 1
     assert stats["mismatch_count"] == 1
     assert stats["unreviewed_count"] == 0
 
-    mismatch_logs = client.get("/audit/logs", params={"feedback": "mismatch"}).json()
+    mismatch_logs = client.get(
+        "/audit/logs", headers=admin_headers, params={"feedback": "mismatch"}
+    ).json()
     assert [l["request_id"] for l in mismatch_logs] == [resp_bad["request_id"]]
 
     # Verify JSONL & CSV exports
-    jsonl_resp = client.get("/audit/export", params={"format": "jsonl"})
+    jsonl_resp = client.get("/audit/export", headers=admin_headers, params={"format": "jsonl"})
     assert jsonl_resp.status_code == 200
     jsonl_rows = [json.loads(line) for line in jsonl_resp.text.strip().splitlines()]
     assert len(jsonl_rows) == 2
 
     csv_resp = client.get(
         "/audit/export",
+        headers=admin_headers,
         params={"format": "csv", "only_mismatch": "true"},
     )
     assert csv_resp.status_code == 200
