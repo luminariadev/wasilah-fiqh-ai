@@ -7,17 +7,16 @@ Program Studi Teknik Informatika, Fakultas Sains dan Teknologi
 **Universitas Islam Negeri (UIN) Sunan Gunung Djati Bandung**, Tahun Akademik 2026/2027  
 **Kelompok 9 (Kelas D)**
 
-**Aplikasi Live (Vercel Services Beta):** [https://wasilah-fiqh-ai.vercel.app](https://wasilah-fiqh-ai.vercel.app)
+**Aplikasi Live:** [https://wafiq-ai.vercel.app](https://wafiq-ai.vercel.app)
 
----
+## 1. Latar Belakang
 
-## 1. Latar Belakang & Prinsip Dasar
+Masyarakat kini semakin sering menggunakan AI generatif umum untuk menanyakan persoalan ibadah, muamalah, dan hukum Islam kontemporer. Namun, AI umum rentan mengalami halusinasi hukum, seperti mengarang dalil atau keliru mengutip fatwa, serta berisiko melakukan *talfiq* dengan mencampur pendapat lintas mazhab tanpa sumber yang jelas. Selain itu, sistem AI yang ada belum memiliki mekanisme *tawaqquf* (menahan diri saat tidak tahu) maupun pengawasan ulama untuk menangani kasus sensitif atau di luar cakupan data.
 
-Penggunaan Large Language Model (LLM) umum pada ranah keagamaan berisiko menimbulkan halusinasi dalil, pencampuran rujukan tanpa sanad (*talfiq*), dan otorisasi fatwa sepihak oleh algoritma. **WasilahFiqh** dibangun berdasarkan **Topik A** panduan tugas besar dengan menempatkan AI secara tegas sebagai **alat bantu pencarian rujukan (*wasilah*)**, bukan mufti independen, selaras dengan kaidah fikih *al-wasail laha ahkamul maqashid* serta prinsip *Maqashid Syariah* (*Hifz al-Din* dan *Hifz al-Aql*).
-
-Korpus terkurasi sistem saat ini mencakup **396 rujukan fikih bersanad** lengkap dengan teks Arab asli (`matan_ar`), dalil primer (`primary_dalil`), dan rantai sanad (`sanad_chain`):
-* **Mazhab Syafi'i (169 dokumen):** *Matan Safinatun Najah* & syarah *Kasyifatus Saja* lengkap (`SAF-001`–`SAF-048`), *Fathul Qorib Al-Mujib Jilid 1* lengkap teraudit (`ABSY-007`, `FQ1-001`–`FQ1-042`), *Fathul Qorib Al-Mujib Jilid 2* lengkap teraudit (`ABSY-001`–`ABSY-006`, `ABSY-008`–`ABSY-015`, `FQ-001`, `FQ2-001`–`FQ2-058`), serta *Minhajut Thalibin* (`NAW-001`–`NAW-003`, `MZH-SYF-004`–`005`).
-* **Fatwa MUI & DSN-MUI (227 dokumen):** 216 dokumen fatwa resmi Komisi Fatwa MUI (`05_fatwa_mui_resmi.json`, mencakup 212 PDF teks + 4 fatwa pindaian 2022–2023 seperti Kurban PMK `MUI-32-2022`, Mushaf Rusak `MUI-21-2023`, Khatib Jumat Wanita `MUI-38-2023`) ditambah 11 fatwa MUI / DSN-MUI digital (`MUI-24-2017`, `DSN-116-2017`, `DSN-117-2018`, `MUI-IJTIMA-2021`, `DSN-146-2021`, dll.), dengan seluruh **227 dokumen** (**120 Bagian 3A** periode 1975–2009/digital dan **107 Bagian 3B** periode 2010–2023) tuntas diaudit verbatim terhadap PDF asli. Catatan: komparatif Hanafi/Maliki/Hanbali sementara dinonaktifkan agar fokus akurasi keilmuan terjaga pada Mazhab Syafi'i dan Fatwa MUI.
+### Solusi yang Ditawarkan
+1. **Prinsip Wasilah:** Berperan murni sebagai alat bantu pencarian rujukan kitab dan fatwa bersanad, bukan sebagai mufti independen (QS. An-Nahl: 43).
+2. **Terkurasi:** Hanya merujuk pada 396 dokumen terverifikasi, terdiri dari 169 dokumen Kitab Mazhab Syafi'i (*Safinatun Najah*, *Kasyifatus Saja*, *Fathul Qorib*, *Minhajut Thalibin*) dan 227 Fatwa resmi MUI & DSN-MUI.
+3. **Keamanan Berlapis:** Memverifikasi setiap sitasi, menolak mengarang jawaban (*tawaqquf*, QS. Al-Isra: 36), serta meneruskan pertanyaan sensitif atau belum terjawab ke Pakar Fikih untuk ditelaah dan disimpan sebagai rujukan berikutnya.
 
 Dokumentasi teknis lengkap:
 * Arsitektur Sistem: [docs/architecture.md](docs/architecture.md)
@@ -25,36 +24,32 @@ Dokumentasi teknis lengkap:
 * Panduan Deploy Vercel: [docs/DEPLOY_VERCEL.md](docs/DEPLOY_VERCEL.md)
 * Laporan Ilmiah (IEEE/Teknofisika): [paper/Laporan_Ilmiah_WAFIQ_Kelompok_9.docx](paper/Laporan_Ilmiah_WAFIQ_Kelompok_9.docx)
 
----
-
 ## 2. Tampilan Aplikasi (*Live Production*)
 
-Berikut cuplikan antarmuka multi-portal **WAFIQ** pada deployment produksi ([https://wasilah-fiqh-ai.vercel.app](https://wasilah-fiqh-ai.vercel.app)):
+Berikut cuplikan antarmuka multi-portal **WAFIQ** pada deployment produksi ([https://wafiq-ai.vercel.app](https://wafiq-ai.vercel.app)):
 
 <table>
   <tr>
     <td width="50%" align="center">
       <img src="docs/screenshots/portal-user-chat.png" alt="Portal User Chat WAFIQ" /><br />
-      <sub><b>(a) Portal User Chat (<code>/</code>)</b> — Jawaban streaming terikat sitasi &amp; peringatan <i>wasilah</i></sub>
+      <sub><b>(a) Portal User Chat (<code>/</code>):</b> Jawaban streaming terikat sitasi &amp; peringatan <i>wasilah</i></sub>
     </td>
     <td width="50%" align="center">
       <img src="docs/screenshots/portal-pustaka-lpmq.png" alt="Pustaka Rujukan WAFIQ LPMQ" /><br />
-      <sub><b>(b) Pustaka Rujukan (<code>/pustaka?doc=FQ1-002</code>)</b> — 396 rujukan dengan matan Arab standar LPMQ Isep Misbah</sub>
+      <sub><b>(b) Pustaka Rujukan (<code>/pustaka?doc=FQ1-002</code>):</b> 396 rujukan dengan matan Arab standar LPMQ Isep Misbah</sub>
     </td>
   </tr>
   <tr>
     <td width="50%" align="center">
       <img src="docs/screenshots/portal-pakar-hitl.png" alt="Portal Pakar HITL WAFIQ" /><br />
-      <sub><b>(c) Portal Pakar (<code>/pakar</code>)</b> — Antrean tiket HITL &amp; eskalasi prioritas <i>sensitive_istifta</i></sub>
+      <sub><b>(c) Portal Pakar (<code>/pakar</code>):</b> Antrean tiket HITL &amp; eskalasi prioritas <i>sensitive_istifta</i></sub>
     </td>
     <td width="50%" align="center">
       <img src="docs/screenshots/portal-admin-sistem.png" alt="Portal Admin WAFIQ" /><br />
-      <sub><b>(d) Portal Admin (<code>/admin/sistem</code>)</b> — Manajemen akun, audit log/ekspor, &amp; telemetri Neon PostgreSQL / <code>.npz</code></sub>
+      <sub><b>(d) Portal Admin (<code>/admin/sistem</code>):</b> Manajemen akun, audit log/ekspor, &amp; telemetri Neon PostgreSQL / <code>.npz</code></sub>
     </td>
   </tr>
 </table>
-
----
 
 ## 3. Tim Pengembang & Pembagian Peran
 
@@ -63,8 +58,6 @@ Berikut cuplikan antarmuka multi-portal **WAFIQ** pada deployment produksi ([htt
 | **Role 1:** Project Leader, Sharia Compliance, QA & Frontend | **Rizki Maulana** | `1237050088` | [@rizkimauln](https://github.com/rizkimauln) | Manajemen milestone, verifikasi dalil/korpus (`sharia-verified`), *Ethics-in-Code Matrix*, pengembangan & integrasi **Frontend** (portal Auth, Pakar HITL, Admin, & responsivitas), serta pengujian kepatuhan etika |
 | **Role 2:** AI Engineer & Backend | **Rizkia Nuari Fujiana** | `1237050063` | [@luminariadev](https://github.com/luminariadev) | Arsitektur sistem, *Hybrid RAG* (BM25 + Dense Vector / ChromaDB), `query_normalizer.py`, modul `src/ethics_core/`, FastAPI backend + RBAC/HITL/Audit Store & Neon PostgreSQL, serta evaluasi terotomasi |
 | **Role 3:** UI/UX, Data Engineer & Technical Writer | **Rifky Daffa Pratama** | `1237050095` | [@rifkyprataama](https://github.com/rifkyprataama) | Kurasi & ingesti 396 dokumen kitab Syafi'i + Fatwa MUI, perancangan **UI/UX** (*Aurora Glassmorphism*, tipografi LPMQ, & tata letak multi-portal), grafik & laporan ilmiah IEEE (8-12 hlm), serta video demo 1080p |
-
----
 
 ## 4. Arsitektur *Ethics-in-Code* & Fitur Utama
 
@@ -77,8 +70,6 @@ Berikut cuplikan antarmuka multi-portal **WAFIQ** pada deployment produksi ([htt
 4. **RBAC 3 Peran, Log Audit, Feedback *Sesuai / Tidak Sesuai*, & Ekspor Dataset (`src/backend/hitl/store.py`, `src/backend/main.py`):** Mendukung kontrol akses berbasis peran (`user`, `pakar`, `admin`) dengan *password hashing* `pbkdf2_sha256`, sesi token ter-hash SHA-256, serta pencatatan seluruh riwayat respons (`/ask` & `/ask/stream`) ke database SQLite atau PostgreSQL (Neon Postgres). Pengguna dapat menekan tombol **Sesuai** atau **Tidak Sesuai** langsung di UI Chat; laporan *Tidak Sesuai* otomatis mengeskalasi tiket HITL (`user_reported_mismatch`) ke portal Pakar (`/pakar`), sementara Admin memantau **Log Audit, Topik Gap Korpus, & Ekspor `.jsonl`/`.csv`** di `/admin/audit`.
 5. **Frontend 3 Portal Terpisah, Font LPMQ, & PWA (`src/frontend/`):** Branding **WAFIQ** (*Wasilah Fiqh*), pemisahan portal **User** (`/` & `/pustaka` yang merender teks Arab LPMQ + terjemahan Indonesia), portal **Pakar** (`/pakar/*` untuk verifikasi HITL), dan portal **Admin** (`/admin`, `/admin/audit`, `/admin/sistem`) dengan token portal terpisah. Mode tamu tetap bebas pakai tanpa pelacakan akun di server (*Amanah Privasi*), sedangkan pengguna masuk mendapatkan riwayat percakapan tersinkronisasi di database, plus dukungan **PWA lengkap**.
 
----
-
 ## 5. Stack Teknologi & Hasil Verifikasi
 
 * **Backend & AI/RAG:** Python, FastAPI, Pydantic, `rank-bm25`, `scikit-learn`, `numpy`, `httpx`, `psycopg[binary]` (`requirements.txt` ramping untuk Vercel serverless; `requirements-dev.txt` menambahkan `chromadb` dan `pytest` untuk pengembangan lokal).
@@ -90,9 +81,7 @@ Berikut cuplikan antarmuka multi-portal **WAFIQ** pada deployment produksi ([htt
 * `Recall@3`: `0.9665` | `Recall@5`: `0.9700` | `Precision@3`: `0.7981` | `MRR`: `0.9938`
 * `In-Domain Answer Rate`: `1.0000` | `True Abstention Rate`: `1.0000` | `Abstention Accuracy`: `1.0000`
 * `Citation Faithfulness`: `1.0000` | `Mazhab Attribution`: `1.0000` | `Mean Latency`: `28.74 ms`
-* **Suite Pengujian Fungsional, RBAC & Etika (`pytest -v`):** `54/54` lulus (`78.28 s`); `npx tsc --noEmit` (`0` galat); build produksi Next.js (`npm run build`) lulus bersih untuk seluruh 18 rute statis.
-
----
+* **Suite Pengujian Fungsional, RBAC & Etika (`pytest -v`):** `55/55` lulus (`110.18 s`); `npx tsc --noEmit` (`0` galat); build produksi Next.js (`npm run build`) lulus bersih untuk seluruh 18 rute statis.
 
 ## 6. Cara Menjalankan Secara Lokal
 
@@ -129,8 +118,6 @@ python experiments/run_eval.py
 ### D. Deploy Full Vercel (Opsi B: Vercel Services Beta + Neon Postgres)
 Ikuti panduan lengkap di [docs/DEPLOY_VERCEL.md](docs/DEPLOY_VERCEL.md).
 
----
-
 ## 7. Struktur Repositori
 
 ```text
@@ -153,8 +140,6 @@ wasilah-fiqh-ai/
 ├── requirements-dev.txt      # Dependensi pengembangan lokal (ChromaDB & pytest)
 └── vercel.json               # Konfigurasi Vercel Services Beta (frontend + backend /api/*)
 ```
-
----
 
 ## 8. Alur Kerja & Integritas Akademik
 
