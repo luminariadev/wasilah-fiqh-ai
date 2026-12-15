@@ -239,3 +239,70 @@ def test_vercel_production_skips_weak_default_seeds_and_npz_cache(
     assert r2.corpus_hash == r1.corpus_hash
     hits = r2.retrieve("syarat sah wudhu", top_k=3, mode="hybrid", mazhab_filter="Syafi'i")
     assert hits and hits[0].doc_id == "SAF-018"
+
+
+def test_hitl_reviewed_answer_reused_without_re_escalation(tmp_path: Path) -> None:
+    client = _make_client(tmp_path)
+
+    # 1. User asks out-of-corpus question -> abstains and creates 1 pending HITL ticket
+    q1 = "Apa hukum shalat di stasiun luar angkasa ISS saat mengorbit bumi?"
+    first = client.post(
+        "/ask",
+        json={"query": q1, "mazhab_filter": "Semua", "mode": "hybrid", "top_k": 3},
+    )
+    assert first.status_code == 200
+    first_body = first.json()
+    assert first_body["status"] == "abstained_escalated"
+    ticket_id = first_body["ethics_audit"]["hitl_ticket_id"]
+    assert ticket_id
+
+    # Asking exact same question while still pending reuses existing pending ticket (no spam)
+    retry = client.post(
+        "/ask",
+        json={"query": q1, "mazhab_filter": "Semua", "mode": "hybrid", "top_k": 3},
+    )
+    assert retry.json()["ethics_audit"]["hitl_ticket_id"] == ticket_id
+
+    # 2. Pakar logs in and answers the ticket
+    pakar_login = client.post(
+        "/auth/login",
+        json={"email": "pakar@wafiq.ai", "password": "pakar123"},
+    )
+    pakar_headers = {"Authorization": f"Bearer {pakar_login.json()['token']}"}
+    review = client.post(
+        f"/hitl/review/{ticket_id}",
+        headers=pakar_headers,
+        json={
+            "reviewer_name": "Pakar Fikih WAFIQ",
+            "decision": "corrected",
+            "approved_mazhab": "Syafi'i & Fatwa MUI",
+            "approved_reference": "Pedoman Ibadah di Luar Angkasa (JAKIM / Kajian Fikih Kontemporer)",
+            "reviewer_notes": "Astronot Muslim tetap wajib melaksanakan shalat lima waktu dengan mengikuti waktu tempat peluncuran dan menghadap arah bumi semampunya.",
+        },
+    )
+    assert review.status_code == 200
+    assert review.json()["status"] == "corrected"
+
+    # 3. User asks the same question again (different casing/punctuation) -> answered directly, NO new HITL ticket
+    second = client.post(
+        "/ask",
+        json={
+            "query": "apa hukum shalat di stasiun luar angkasa iss saat mengorbit bumi",
+            "mazhab_filter": "Semua",
+            "mode": "hybrid",
+            "top_k": 3,
+        },
+    )
+    assert second.status_code == 200
+    second_body = second.json()
+    assert second_body["status"] == "grounded"
+    assert second_body["generation_mode"] == "hitl_expert_verified"
+    assert second_body["ethics_audit"]["hitl_escalated"] is False
+    assert second_body["ethics_audit"]["hitl_ticket_id"] is None
+    assert "Astronot Muslim tetap wajib melaksanakan shalat lima waktu" in second_body["answer"]
+    assert "Pakar Fikih WAFIQ" in second_body["answer"]
+
+    # Queue still contains ONLY the original reviewed ticket (zero new pending tickets)
+    queue = client.get("/hitl/queue", headers=pakar_headers).json()
+    assert len(queue) == 1
+    assert queue[0]["ticket_id"] == ticket_id

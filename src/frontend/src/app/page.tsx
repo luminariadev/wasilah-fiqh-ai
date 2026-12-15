@@ -463,10 +463,17 @@ export default function UserChatDashboard() {
                           Tawaqquf &bull; Eskalasi Pakar
                         </span>
                       ) : resp.status === "grounded" ? (
-                        <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-brand-50 text-brand-700 border border-brand-200">
-                          <ShieldCheck className="w-3 h-3" />
-                          Terverifikasi Korpus ({Math.round(resp.confidence_score * 100)}%)
-                        </span>
+                        resp.generation_mode === "hitl_expert_verified" ? (
+                          <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">
+                            <ShieldCheck className="w-3 h-3" />
+                            Terverifikasi Pakar
+                          </span>
+                        ) : (
+                          <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-brand-50 text-brand-700 border border-brand-200">
+                            <ShieldCheck className="w-3 h-3" />
+                            Terverifikasi Korpus ({Math.round(resp.confidence_score * 100)}%)
+                          </span>
+                        )
                       ) : null}
 
                       {audit?.sensitive_istifta && (

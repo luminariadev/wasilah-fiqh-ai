@@ -7,6 +7,7 @@ import hmac
 import json
 import logging
 import os
+import re
 import secrets
 import sqlite3
 import tempfile
@@ -14,7 +15,7 @@ import uuid
 from contextlib import contextmanager
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
-from typing import Any, Dict, Iterator, List, Mapping, Optional
+from typing import Any, Dict, Iterator, List, Mapping, Optional, Set
 
 logger = logging.getLogger(__name__)
 
@@ -35,6 +36,45 @@ HITL_EXTRA_COLUMNS = (
 PBKDF2_ITERATIONS = 180_000
 SESSION_TTL_DAYS = 14
 _WEAK_DEV_PASSWORDS = {"admin123", "pakar123", "123456", "password"}
+
+_HITL_NON_WORD_RE = re.compile(r"[^\w\s]", re.UNICODE)
+_HITL_STOPWORDS: Set[str] = {
+    "apa", "apakah", "bagaimana", "gimana", "boleh", "bolehkah", "bisa", "bisakah",
+    "yang", "yg", "di", "ke", "dari", "dan", "atau", "dengan", "dgn", "untuk", "utk",
+    "pada", "dalam", "dlm", "itu", "ini", "saya", "aku", "kita", "kami", "nya", "ya",
+    "kah", "dong", "tolong", "jelaskan", "sebutkan", "menurut", "tentang", "soal",
+    "hukum", "hukumnya", "mohon", "tanya", "nanya", "mau", "ingin",
+}
+
+
+def _normalize_hitl_query(text: str) -> str:
+    cleaned = _HITL_NON_WORD_RE.sub(" ", (text or "").lower())
+    return re.sub(r"\s+", " ", cleaned).strip()
+
+
+def _hitl_token_set(text: str) -> Set[str]:
+    norm = _normalize_hitl_query(text)
+    tokens = [t for t in norm.split() if len(t) >= 2 and t not in _HITL_STOPWORDS]
+    return set(tokens) if tokens else set(norm.split())
+
+
+def _mazhab_compatible(requested: Optional[str], ticket: Dict[str, Any]) -> bool:
+    req = (requested or "").strip().lower()
+    if not req or req in ("semua", "all"):
+        return True
+    approved = (ticket.get("approved_mazhab") or "").strip().lower()
+    orig = (ticket.get("mazhab_filter") or "").strip().lower()
+    if not approved and orig in ("", "semua", "all"):
+        return True
+    if "semua" in approved or ("syafi" in approved and "mui" in approved):
+        return True
+    if req in approved or req in orig:
+        return True
+    if "syafi" in req and ("syafi" in approved or "syafi" in orig):
+        return True
+    if "mui" in req and ("mui" in approved or "mui" in orig):
+        return True
+    return False
 
 
 def _utc_now_iso() -> str:
@@ -348,7 +388,17 @@ class HITLStore:
         draft_answer: Optional[str] = None,
         cited_doc_ids: Optional[List[str]] = None,
     ) -> Dict[str, Any]:
+        target_norm = _normalize_hitl_query(query)
         with self._connect() as conn:
+            if target_norm:
+                pending_rows = conn.execute(
+                    "SELECT * FROM hitl_tickets WHERE status = 'pending' ORDER BY created_at DESC"
+                ).fetchall()
+                for prow in pending_rows:
+                    existing = self._row_to_ticket(prow)
+                    if _normalize_hitl_query(existing["query"]) == target_norm:
+                        return existing
+
             return self._insert_ticket_row(
                 conn=conn,
                 request_id=request_id,
@@ -360,6 +410,57 @@ class HITLStore:
                 draft_answer=draft_answer,
                 cited_doc_ids=cited_doc_ids,
             )
+
+    def find_reviewed_match(
+        self,
+        query: str,
+        mazhab_filter: Optional[str] = None,
+    ) -> Optional[Dict[str, Any]]:
+        """Return the most recent verified/corrected HITL ticket matching this query."""
+        target_norm = _normalize_hitl_query(query)
+        if not target_norm:
+            return None
+        target_tokens = _hitl_token_set(query)
+
+        with self._connect() as conn:
+            rows = conn.execute(
+                """
+                SELECT * FROM hitl_tickets
+                WHERE status IN ('verified', 'corrected')
+                ORDER BY COALESCE(reviewed_at, created_at) DESC
+                """
+            ).fetchall()
+
+        best_ticket: Optional[Dict[str, Any]] = None
+        best_score = 0.0
+        for row in rows:
+            ticket = self._row_to_ticket(row)
+            has_answer = bool(
+                (ticket.get("reviewer_notes") or "").strip()
+                or (ticket.get("draft_answer") or "").strip()
+            )
+            if not has_answer:
+                continue
+            if not _mazhab_compatible(mazhab_filter, ticket):
+                continue
+
+            cand_norm = _normalize_hitl_query(ticket["query"])
+            if cand_norm == target_norm:
+                return ticket
+
+            cand_tokens = _hitl_token_set(ticket["query"])
+            if not target_tokens or not cand_tokens:
+                continue
+            if target_tokens == cand_tokens and len(target_tokens) >= 1:
+                return ticket
+            overlap = target_tokens & cand_tokens
+            union = target_tokens | cand_tokens
+            jaccard = len(overlap) / max(len(union), 1)
+            if len(overlap) >= 2 and jaccard >= 0.78 and jaccard > best_score:
+                best_score = jaccard
+                best_ticket = ticket
+
+        return best_ticket
 
     def list_tickets(self, status: Optional[str] = None) -> List[Dict[str, Any]]:
         with self._connect() as conn:

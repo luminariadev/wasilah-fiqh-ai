@@ -58,14 +58,40 @@ from src.ethics_core import (
 )
 
 
+_GREETING_UNIT = (
+    r"ass?alam+u?['’\s-]*alaikum(?:\s+warahmatullah(?:i)?(?:\s+wabarakatuh)?|\s+wr\.?\s*wb\.?)?"
+    r"|wa['’]?alaikum(?:us)?\s*salam(?:\s+warahmatullah(?:i)?(?:\s+wabarakatuh)?|\s+wr\.?\s*wb\.?)?"
+    r"|aslm|askum|assalam|salam(?:\s+sejahtera|\s+kenal)?"
+    r"|h+a+l+o+|h+e+l+o+|h+a+i+|h+a+y+|h+e+y+|hi+|p+|ping|tes+|test+|cek+"
+    r"|permisi|punten|spada|woy|oi"
+    r"|(?:selamat|met)\s+(?:pagi|siang|sore|malam|subuh|datang)"
+    r"|pagi|siang|sore|malam|good\s+(?:morning|afternoon|evening|night)"
+    r"|apa\s+kabar(?:nya)?|gimana\s+kabar(?:nya)?|bagaimana\s+kabar(?:nya)?|kabar\s+baik|sehat"
+    r"|(?:apakah\s+)?(?:boleh|bisa)\s+(?:saya\s+|aku\s+)?(?:ber)?(?:tanya|nanya)"
+    r"|(?:saya\s+|aku\s+)?mau\s+(?:ber)?(?:tanya|nanya)"
+    r"|(?:bisa|tolong)\s+bantu(?:\s+(?:saya|aku))?|ada\s+yang\s+mau\s+(?:saya\s+|aku\s+)?tanya(?:kan)?"
+    r"|terima\s*kasih(?:\s+banyak)?|makasih(?:\s+banyak|\s+banget)?|makasi|trims|thanks?|thank\s+you|thx|tq"
+    r"|syukr[oa]n(?:\s+katsir(?:an|on)?)?|jazak(?:a|i|umu)?llah(?:u)?(?:\s+khair(?:an|on)?)?"
+    r"|oke+|ok+|baik(?:lah)?|siap|sip+|paham|mengerti|mantap|bagus|keren|alhamdulillah|a+mi+n|sama[\s-]?sama|sampai\s+jumpa|dadah|bye+"
+    r"|siapa\s+(?:kamu|anda|nama\s+kamu|namamu)|(?:kamu|anda)\s+siapa"
+    r"|apa\s+itu\s+(?:wafiq|wasilahfiqh|wasilah\s+fiqih(?:\s+ai)?)|(?:wafiq|wasilah)\s+itu\s+apa"
+    r"|(?:kamu|anda|wafiq)\s+bisa\s+(?:apa|bantu\s+apa)(?:\s+(?:aja|saja))?|bisa\s+bantu\s+apa(?:\s+(?:aja|saja))?"
+    r"|perkenalkan\s+diri(?:mu)?|kamu\s+(?:ai|bot)\s+apa"
+    r"|wafiq(?:\s+ai)?"
+)
+
+_VOCATIVE_UNIT = (
+    r"wafiq(?:\s+ai)?|wasilah(?:\s+fiqih(?:\s+ai)?)?|wasilahfiqh|min|admin"
+    r"|kak(?:ak)?|bang|mas|mbak?|bro|sis|pak|bu|ibu|bapak|ustad[zh]?|ust|kyai|kiai|ai|bot|semua(?:nya)?"
+    r"|ya|yah|dong|nih|deh|kan|dan|juga"
+)
+
 GREETING_PATTERN = re.compile(
-    r"^(assalamu['’]?alaikum(?:\s+warahmatullahi(?:\s+wabarakatuh)?|\s+wr\.?\s*wb\.?)?|askum|salam|"
-    r"p|halo(?:\s+(?:min|wasilah|kak|ustadz?))?|hai(?:\s+(?:min|wasilah))?|hello|hi|tes|test|cek|"
-    r"(?:selamat\s+)?(?:pagi|siang|sore|malam)|"
-    r"terima\s+kasih|makasih|syukron|siapa\s+kamu|kamu\s+siapa|apa\s+itu\s+(?:wafiq|wasilahfiqh)|"
-    r"kamu\s+bisa\s+apa|bisa\s+bantu\s+apa)[\s!?.]*$",
+    rf"^(?:{_GREETING_UNIT})(?:[\s,!?.~-]+(?:{_GREETING_UNIT}|{_VOCATIVE_UNIT}))*[\s!?.~]*$",
     re.IGNORECASE,
 )
+
+_NON_TEXT_SYMBOL_RE = re.compile(r"[^\w\s'’.,!?;:~-]", re.UNICODE)
 
 META_CONVERSATION_RE = re.compile(
     r"^(?:apakah\s+)?(?:bisa|boleh|tolong)?\s*(?:di\s*)?(?:persingkat|ringkas|pendekkan|singkat(?:kan)?|ulangi|jelaskan\s+lagi)(?:\s+jawabannya)?[\s!?.]*$",
@@ -89,17 +115,41 @@ def _build_conversational_reply(query: str) -> Optional[str]:
             "2. `inti hukum laki-laki memakai gelang dan emas`\n"
             "3. `syarat sah penyembelihan hewan` atau `kesimpulan fatwa bedah plastik`."
         )
-    if not GREETING_PATTERN.match(cleaned):
+    greeting_candidate = re.sub(r"\s+", " ", _NON_TEXT_SYMBOL_RE.sub(" ", cleaned)).strip()
+    if not greeting_candidate or not GREETING_PATTERN.match(greeting_candidate):
         return None
-    lower = cleaned.lower()
-    if any(w in lower for w in ("terima kasih", "makasih", "syukron")):
+    lower = greeting_candidate.lower()
+    if any(
+        w in lower
+        for w in (
+            "terima kasih",
+            "terimakasih",
+            "makasih",
+            "makasi",
+            "trims",
+            "syukron",
+            "syukran",
+            "jazak",
+            "thank",
+            "thx",
+            "tq",
+        )
+    ):
         return (
-            "Sama-sama. Jika Anda ingin menelusuri rujukan fikih lainnya dari kitab Mazhab Syafi'i "
+            "Sama-sama, *wa iyyakum*. Jika Anda ingin menelusuri rujukan fikih lainnya dari kitab Mazhab Syafi'i "
             "atau fatwa MUI dan DSN-MUI, silakan ketikkan pertanyaan Anda kapan saja."
+        )
+    if re.match(
+        rf"^(?:oke+|ok+|baik(?:lah)?|siap|sip+|paham|mengerti|mantap|bagus|keren|alhamdulillah|a+mi+n|sama[\s-]?sama|sampai\s+jumpa|dadah|bye+)(?:[\s,!?.~-]+(?:oke+|ok+|baik(?:lah)?|siap|sip+|paham|mengerti|mantap|bagus|keren|alhamdulillah|a+mi+n|sama[\s-]?sama|sampai\s+jumpa|dadah|bye+|{_VOCATIVE_UNIT}))*[\s!?.~]*$",
+        lower,
+    ):
+        return (
+            "Baik, silakan ketikkan pertanyaan fikih lainnya kapan saja jika Anda membutuhkan rujukan "
+            "dari kitab Mazhab Syafi'i atau Fatwa MUI."
         )
     greeting_prefix = (
         "Wa'alaikumussalam warahmatullahi wabarakatuh. Saya"
-        if any(w in lower for w in ("assalam", "askum", "salam"))
+        if any(w in lower for w in ("assalam", "asalam", "askum", "aslm", "salam"))
         else "Halo! Saya"
     )
     extra_salam_hint = (
@@ -118,6 +168,45 @@ def _build_conversational_reply(query: str) -> Optional[str]:
         "muamalah, hingga fatwa MUI kontemporer."
         f"{extra_salam_hint}"
     )
+
+
+def _build_hitl_verified_answer(ticket: Dict[str, Any]) -> str:
+    """Format a Pakar-verified or Pakar-corrected HITL review into a clear user-facing answer."""
+    notes = (ticket.get("reviewer_notes") or "").strip()
+    draft = (ticket.get("draft_answer") or "").strip()
+    reviewer = (ticket.get("reviewer_name") or "Pakar Fikih WAFIQ").strip()
+    mazhab = (ticket.get("approved_mazhab") or "").strip()
+    ref = (ticket.get("approved_reference") or "").strip()
+    status = ticket.get("status", "verified")
+
+    parts: List[str] = []
+    if status == "verified" and draft:
+        parts.append(draft)
+        if notes:
+            parts.append(f"**Catatan Verifikasi Pakar ({reviewer}):**\n{notes}")
+    else:
+        if notes:
+            parts.append(notes)
+        elif draft:
+            parts.append(draft)
+
+    meta_lines: List[str] = []
+    if mazhab and ref:
+        meta_lines.append(f"**Rujukan:** {mazhab} — {ref}")
+    elif ref:
+        meta_lines.append(f"**Rujukan:** {ref}")
+    elif mazhab:
+        meta_lines.append(f"**Mazhab / Otoritas:** {mazhab}")
+    meta_lines.append(f"Ditinjau oleh **{reviewer}**.")
+    parts.append("\n".join(meta_lines))
+
+    joined = "\n\n".join(p for p in parts if p)
+    if "Catatan WAFIQ:" not in joined:
+        joined += (
+            "\n\n*Catatan WAFIQ: Jawaban ini bersumber dari hasil telaah pakar WAFIQ sebagai "
+            "bahan rujukan (wasilah), bukan fatwa hukum pribadi yang mengikat.*"
+        )
+    return joined
 
 
 def _build_clarification_reply(query: str) -> str:
@@ -205,7 +294,7 @@ def create_app(
             "http://127.0.0.1:3001",
             *extra_origins,
         ],
-        allow_origin_regex=r"https://wasilah-fiqh-ai(?:-[a-z0-9-]+)?\.vercel\.app",
+        allow_origin_regex=r"https://(?:wasilah-fiqh-ai|wafiq-ai)(?:-[a-z0-9-]+)?\.vercel\.app",
         allow_credentials=True,
         allow_methods=["*"],
         allow_headers=["*"],
@@ -350,6 +439,81 @@ def create_app(
                 retrieval_mode=payload.mode,
                 confidence_score=1.0,
                 citations=[],
+                ethics_audit=EthicsAuditSummary(
+                    abstained=False,
+                    citations_verified=True,
+                    mazhab_attribution_ok=True,
+                    sensitive_istifta=False,
+                    hitl_escalated=False,
+                    hitl_ticket_id=None,
+                    hitl_reasons=[],
+                ),
+            )
+
+        reviewed_ticket = hitl_store.find_reviewed_match(
+            query=payload.query,
+            mazhab_filter=payload.mazhab_filter,
+        )
+        if reviewed_ticket is not None:
+            expert_answer = _build_hitl_verified_answer(reviewed_ticket)
+            cited_items: List[CitationItem] = []
+            resolved_ids: List[str] = []
+            for cid in reviewed_ticket.get("cited_doc_ids") or []:
+                doc = retriever.get_document(cid)
+                if doc:
+                    resolved_ids.append(cid)
+                    cited_items.append(
+                        CitationItem(
+                            doc_id=doc["doc_id"],
+                            mazhab=doc["mazhab"],
+                            source_type=doc["source_type"],
+                            book_or_authority=doc["book_or_authority"],
+                            section_or_clause=doc["section_or_clause"],
+                            title=doc["title"],
+                            excerpt=doc["content_id"],
+                            matan_ar=doc.get("matan_ar", ""),
+                            primary_dalil=doc.get("primary_dalil", ""),
+                            sanad_chain=doc.get("sanad_chain", ""),
+                            source_repository=doc.get("source_repository", ""),
+                            relevance_score=1.0,
+                            verification_status="pakar-verified",
+                        )
+                    )
+
+            approved_mazhab = (reviewed_ticket.get("approved_mazhab") or "").strip()
+            if approved_mazhab:
+                mazhab_detected = [m.strip() for m in approved_mazhab.split("&") if m.strip()]
+            else:
+                mazhab_detected = list(dict.fromkeys(c.mazhab for c in cited_items))
+
+            hitl_store.log_audit(
+                request_id=request_id,
+                query=payload.query,
+                status="grounded",
+                retrieval_mode=payload.mode,
+                generation_mode="hitl_expert_verified",
+                mazhab_filter=payload.mazhab_filter,
+                confidence_score=1.0,
+                cited_doc_ids=resolved_ids,
+                hitl_escalated=False,
+                hitl_ticket_id=reviewed_ticket["ticket_id"],
+                answer_text=expert_answer,
+                normalized_tokens=[],
+                effective_mazhab_filter=approved_mazhab or payload.mazhab_filter,
+                user_id=user_id,
+            )
+            return AskResponse(
+                request_id=request_id,
+                status="grounded",
+                query=payload.query,
+                answer=expert_answer,
+                wasilah_disclaimer=wasilah_check.disclaimer,
+                mazhab_detected=mazhab_detected,
+                is_multi_mazhab=len(mazhab_detected) > 1,
+                generation_mode="hitl_expert_verified",
+                retrieval_mode=payload.mode,
+                confidence_score=1.0,
+                citations=cited_items,
                 ethics_audit=EthicsAuditSummary(
                     abstained=False,
                     citations_verified=True,

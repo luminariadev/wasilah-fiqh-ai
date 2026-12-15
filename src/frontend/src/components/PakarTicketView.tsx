@@ -406,15 +406,15 @@ export default function PakarTicketView({ status }: { status: PakarFilterStatus 
 
                 <div>
                   <label className="block text-xs font-semibold text-ink-700 mb-1">
-                    Catatan Keilmuan Pakar
+                    Jawaban &amp; Catatan Keilmuan Pakar
                   </label>
                   <textarea
-                    rows={3}
+                    rows={4}
                     required
                     minLength={2}
                     value={notes}
                     onChange={(e) => setNotes(e.target.value)}
-                    placeholder="Tuliskan hasil telaah, koreksi, atau arahan pembaruan korpus..."
+                    placeholder="Tuliskan jawaban keilmuan atau koreksi rujukan. Saat disetujui/dikoreksi, jawaban ini tersimpan dan langsung menjawab pertanyaan serupa dari pengguna..."
                     className="w-full px-3 py-2 rounded-xl bg-slate-50/70 focus:bg-white border border-slate-200 text-xs outline-none focus:border-brand-500"
                   />
                 </div>

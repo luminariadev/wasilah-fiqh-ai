@@ -60,9 +60,9 @@ Berikut cuplikan antarmuka multi-portal **WAFIQ** pada deployment produksi ([htt
 
 | Peran | Anggota | NIM | GitHub | Tanggung Jawab Utama |
 | :--- | :--- | :---: | :--- | :--- |
-| **Role 1:** Project Leader, Sharia Compliance Analyst & QA Lead | **Rizki Maulana** | `1237050088` | [@rizkimauln](https://github.com/rizkimauln) | Manajemen milestone, verifikasi dalil/korpus (`sharia-verified`), *Ethics-in-Code Matrix*, pengujian kepatuhan etika, & koordinasi sidang Q&A |
-| **Role 2:** Lead Software / AI Developer | **Rizkia Nuari Fujiana** | `1237050063` | [@luminariadev](https://github.com/luminariadev) | Arsitektur sistem, *Hybrid Retrieval* (BM25 + Dense Vector / ChromaDB), `query_normalizer.py`, modul `src/ethics_core/`, FastAPI backend + HITL & Audit Log, serta evaluasi terotomasi |
-| **Role 3:** Data Engineer, UI/UX & Technical Writer | **Rifky Daffa Pratama** | `1237050095` | [@rifkyprataama](https://github.com/rifkyprataama) | Kurasi & ingesti 396 dokumen kitab Syafi'i + Fatwa MUI, frontend Next.js/React + Tailwind (Chat, Panel Sitasi, Pustaka paginasi + deep-link, Dashboard HITL & Audit, PWA), grafik & naskah IEEE (8-12 hlm), serta video demo 1080p |
+| **Role 1:** Project Leader, Sharia Compliance, QA & Frontend | **Rizki Maulana** | `1237050088` | [@rizkimauln](https://github.com/rizkimauln) | Manajemen milestone, verifikasi dalil/korpus (`sharia-verified`), *Ethics-in-Code Matrix*, pengembangan & integrasi **Frontend** (portal Auth, Pakar HITL, Admin, & responsivitas), serta pengujian kepatuhan etika |
+| **Role 2:** AI Engineer & Backend | **Rizkia Nuari Fujiana** | `1237050063` | [@luminariadev](https://github.com/luminariadev) | Arsitektur sistem, *Hybrid RAG* (BM25 + Dense Vector / ChromaDB), `query_normalizer.py`, modul `src/ethics_core/`, FastAPI backend + RBAC/HITL/Audit Store & Neon PostgreSQL, serta evaluasi terotomasi |
+| **Role 3:** UI/UX, Data Engineer & Technical Writer | **Rifky Daffa Pratama** | `1237050095` | [@rifkyprataama](https://github.com/rifkyprataama) | Kurasi & ingesti 396 dokumen kitab Syafi'i + Fatwa MUI, perancangan **UI/UX** (*Aurora Glassmorphism*, tipografi LPMQ, & tata letak multi-portal), grafik & laporan ilmiah IEEE (8-12 hlm), serta video demo 1080p |
 
 ---
 
